@@ -109,12 +109,138 @@
 </nav>
 
 <main>
-  <section id="home" class="welcome">
-    <h2>Welcome!</h2>
-    <p>Explore financial products and access our partners through their official links.</p>
-    <p><strong>Simple. Accessible. Transparent.</strong></p>
-  
+  <div class="fin-market-strip" role="status" aria-live="polite">
+  <div class="fin-market-item"><span class="fin-market-name">NIFTY 50</span><strong id="niftyValue">Loading…</strong><span id="niftyValueChange" class="fin-change">--</span></div>
+  <div class="fin-market-item"><span class="fin-market-name">SENSEX</span><strong id="sensexValue">Loading…</strong><span id="sensexValueChange" class="fin-change">--</span></div>
+  <div class="fin-market-meta"><span id="tickerState">Delayed ~15 min</span><small>Last updated: <span id="tickerUpdated">Waiting for data</span></small></div>
+</div>
+<section id="home" class="welcome fin-home-dashboard">
+  <div class="fin-home-heading"><div><span class="fin-eyebrow">FINEDUCATION FINANCE</span><h2>Financial Tools &amp; Daily Rates</h2><p>Calculators, market information and useful daily updates.</p></div><span class="fin-home-mark" aria-hidden="true">₹</span></div>
+  <div id="homeTabs" class="fin-home-tabs" role="tablist" aria-label="Home dashboard">
+    <button type="button" data-home-tab="calculators" class="active" role="tab" aria-selected="true">Calculators</button>
+    <button type="button" data-home-tab="markets" role="tab" aria-selected="false">Market Rates</button>
+    <button type="button" data-home-tab="mandi" role="tab" aria-selected="false">Mandi Rates</button>
+    <button type="button" data-home-tab="weather" role="tab" aria-selected="false">Weather</button>
+    <button type="button" data-home-tab="trains" role="tab" aria-selected="false">Trains</button>
+  </div>
 
+  <section data-home-panel="calculators" class="fin-home-panel">
+    <div class="fin-section-title"><div><span class="fin-eyebrow">PLAN WITH CLARITY</span><h3>Financial Calculators</h3></div><span class="fin-mini-badge">Live results</span></div>
+    <div class="fin-subtabs" role="tablist" aria-label="Calculator type">
+      <button type="button" data-calc-tab="tax" class="active" role="tab" aria-selected="true">Income Tax</button>
+      <button type="button" data-calc-tab="sip" role="tab" aria-selected="false">SIP</button>
+      <button type="button" data-calc-tab="emi" role="tab" aria-selected="false">EMI / Loan</button>
+      <button type="button" data-calc-tab="fd" role="tab" aria-selected="false">FD</button>
+    </div>
+
+    <div data-calc-panel="tax" class="fin-calc-panel">
+      <div class="fin-calc-intro"><h4>Income Tax Calculator</h4><p>Compare estimated tax under the Old and New Tax Regimes for FY 2026–27.</p></div>
+      <div class="fin-input-card"><label for="taxSalary">Gross salary <span id="taxGrossLabel" class="fin-input-value">₹12,00,000 yearly</span></label><div class="fin-input-row"><input id="taxSalary" type="number" min="0" max="100000000" step="10000" value="1200000"><label class="fin-toggle"><input id="taxMonthly" type="checkbox"> Enter monthly salary</label></div><input id="taxSalaryRange" type="range" min="0" max="5000000" step="10000" value="1200000" aria-label="Gross annual salary slider"></div>
+      <div class="fin-result-grid">
+        <div class="fin-result-card"><small>Old regime · No optional savings</small><strong id="taxOldNoSavings">₹0</strong></div>
+        <div class="fin-result-card"><small>New regime · Estimated tax</small><strong id="taxNewValue">₹0</strong></div>
+        <div class="fin-result-card fin-result-highlight"><small>Minimum estimated yearly tax</small><strong id="taxMinValue">₹0</strong></div>
+        <div class="fin-result-card"><small>Potential yearly tax saved</small><strong id="taxSaveValue">₹0</strong><small>Monthly equivalent: <b id="taxMonthlySave">₹0</b></small></div>
+      </div>
+      <div class="fin-regime-note"><strong id="taxBestRegime">Comparing both regimes…</strong><p id="taxNote">Simplified educational estimate. Verify with official sources.</p></div>
+      <h5>Section-wise savings guide</h5>
+      <p class="fin-muted">Estimated benefit depends on your taxable income, eligibility and the applicable marginal tax rate.</p>
+      <div id="taxSavingsTable"></div>
+      <details class="fin-details"><summary>What I already invest or pay</summary><p class="fin-muted">Enter eligible amounts to estimate tax after your existing deductions under the Old Regime.</p><div class="fin-input-grid">
+        <label>80C investments<input id="tax80c" type="number" min="0" max="150000" value="0"></label>
+        <label>Additional NPS · 80CCD(1B)<input id="taxNps" type="number" min="0" max="50000" value="0"></label>
+        <label>Health insurance · 80D<input id="tax80d" type="number" min="0" max="100000" value="0"></label>
+        <label>Home-loan interest · 24(b)<input id="taxHomeLoan" type="number" min="0" max="200000" value="0"></label>
+        <label>Education-loan interest · 80E<input id="tax80e" type="number" min="0" value="0"></label>
+        <label>Savings interest · 80TTA<input id="tax80tta" type="number" min="0" max="10000" value="0"></label>
+        <label>Eligible donations · 80G<input id="tax80g" type="number" min="0" value="0"></label>
+      </div><div class="fin-result-card"><small>Estimated Old Regime tax with entered amounts</small><strong id="taxEnteredValue">₹0</strong></div></details>
+      <p class="fin-footnote">Simplified salaried-individual estimate. Surcharge marginal relief, special-rate income, age-based old-regime exemption limits and individual eligibility conditions may change the result. Verify with official sources.</p>
+    </div>
+
+    <div data-calc-panel="sip" class="fin-calc-panel" hidden>
+      <div class="fin-calc-intro"><h4>SIP Calculator</h4><p>Estimate long-term growth with or without an annual step-up.</p></div>
+      <div class="fin-input-grid">
+        <div class="fin-input-card"><label>Monthly investment</label><input id="sipAmount" type="number" min="0" value="5000"><input id="sipAmountRange" type="range" min="500" max="100000" step="500" value="5000"></div>
+        <div class="fin-input-card"><label>Expected annual return (%)</label><input id="sipReturn" type="number" min="0" max="40" step=".5" value="12"><input id="sipReturnRange" type="range" min="0" max="30" step=".5" value="12"></div>
+        <div class="fin-input-card"><label>Investment period (years)</label><input id="sipYears" type="number" min="1" max="40" value="10"><input id="sipYearsRange" type="range" min="1" max="40" value="10"></div>
+        <label class="fin-input-card">Annual step-up (%)<input id="sipStep" type="number" min="0" max="50" value="10"></label>
+        <label class="fin-input-card">Inflation (%)<input id="sipInflation" type="number" min="0" max="20" step=".5" value="6"></label>
+      </div>
+      <div class="fin-result-grid"><div class="fin-result-card"><small>Total invested</small><strong id="sipInvested">₹0</strong></div><div class="fin-result-card fin-result-highlight"><small>Future value</small><strong id="sipFuture">₹0</strong></div><div class="fin-result-card"><small>Wealth gained</small><strong id="sipGain">₹0</strong></div><div class="fin-result-card"><small>Inflation-adjusted value</small><strong id="sipReal">₹0</strong></div></div>
+      <div id="sipCompare" class="fin-compare-grid"></div><div class="fin-chart-card"><h5>Investment growth</h5><div id="sipChart" class="fin-chart"></div></div><h5>Year-wise projection</h5><div id="sipTable"></div>
+      <p class="fin-footnote">Returns are assumed, not guaranteed. Actual mutual fund returns vary and are subject to market risk.</p>
+    </div>
+
+    <div data-calc-panel="emi" class="fin-calc-panel" hidden>
+      <div class="fin-calc-intro"><h4>EMI / Loan Calculator</h4><p>Understand your monthly payment and the total cost of borrowing.</p></div>
+      <div class="fin-input-grid">
+        <div class="fin-input-card"><label>Loan amount</label><input id="emiAmount" type="number" min="0" value="500000"><input id="emiAmountRange" type="range" min="50000" max="5000000" step="10000" value="500000"></div>
+        <div class="fin-input-card"><label>Annual interest rate (%)</label><input id="emiRate" type="number" min="0" max="40" step=".1" value="10"><input id="emiRateRange" type="range" min="0" max="30" step=".1" value="10"></div>
+        <div class="fin-input-card"><label>Loan tenure</label><input id="emiTenure" type="number" min="1" max="360" value="5"><input id="emiTenureRange" type="range" min="1" max="30" value="5"><select id="emiUnit"><option value="years">Years</option><option value="months">Months</option></select></div>
+      </div>
+      <div class="fin-result-grid"><div class="fin-result-card fin-result-highlight"><small>Monthly EMI</small><strong id="emiMonthly">₹0</strong></div><div class="fin-result-card"><small>Total interest</small><strong id="emiInterest">₹0</strong></div><div class="fin-result-card"><small>Total payment</small><strong id="emiTotal">₹0</strong></div><div class="fin-result-card"><small>Interest share</small><strong id="emiShare">0%</strong></div></div>
+      <div class="fin-chart-card"><h5>Principal vs interest</h5><div id="emiDonut" class="fin-donut-wrap"></div></div><h5>Year-wise amortization</h5><div id="emiTable"></div>
+    </div>
+
+    <div data-calc-panel="fd" class="fin-calc-panel" hidden>
+      <div class="fin-calc-intro"><h4>Fixed Deposit Calculator</h4><p>Estimate maturity value using your bank's stated compounding frequency.</p></div>
+      <div class="fin-input-grid">
+        <div class="fin-input-card"><label>Deposit amount</label><input id="fdAmount" type="number" min="0" value="500000"><input id="fdAmountRange" type="range" min="10000" max="5000000" step="10000" value="500000"></div>
+        <div class="fin-input-card"><label>Annual interest rate (%)</label><input id="fdRate" type="number" min="0" max="20" step=".1" value="7"><input id="fdRateRange" type="range" min="0" max="15" step=".1" value="7"></div>
+        <div class="fin-input-card"><label>Tenure (years)</label><input id="fdYears" type="number" min="1" max="20" value="5"><input id="fdYearsRange" type="range" min="1" max="10" value="5"></div>
+        <label class="fin-input-card">Compounding<select id="fdCompounding"><option value="4" selected>Quarterly</option><option value="12">Monthly</option><option value="2">Half-yearly</option><option value="1">Yearly</option></select></label>
+        <label class="fin-input-card fin-check-card"><input id="fdSenior" type="checkbox"> Senior citizen rate bonus (+0.5%)</label>
+      </div>
+      <div class="fin-result-grid"><div class="fin-result-card fin-result-highlight"><small>Maturity amount</small><strong id="fdMaturity">₹0</strong></div><div class="fin-result-card"><small>Interest earned</small><strong id="fdInterest">₹0</strong></div><div class="fin-result-card"><small>5-year value</small><strong id="fdFive">₹0</strong></div><div class="fin-result-card"><small>10-year value</small><strong id="fdTen">₹0</strong></div></div>
+      <div class="fin-chart-card"><h5>Deposit growth</h5><div id="fdChart" class="fin-chart"></div></div><h5>Year-wise growth</h5><div id="fdTable"></div>
+      <p class="fin-footnote">Illustrative estimate. Actual bank compounding, payout options, TDS and premature-withdrawal rules may differ.</p>
+    </div>
+  </section>
+
+  <section data-home-panel="markets" class="fin-home-panel" hidden>
+    <div class="fin-section-title"><div><span class="fin-eyebrow">DAILY INDICATORS</span><h3>Market Rates</h3></div><span class="fin-mini-badge">Indicative</span></div>
+    <div class="fin-market-grid">
+      <article class="fin-rate-card"><span class="fin-rate-icon">Au</span><small>Gold · Approximate rate</small><strong id="goldRate">Loading…</strong><p>Indicative spot conversion · INR per 10 grams</p></article>
+      <article class="fin-rate-card"><span class="fin-rate-icon">Ag</span><small>Silver · Approximate rate</small><strong id="silverRate">Loading…</strong><p>Indicative spot conversion · INR per 10 grams</p></article>
+      <article class="fin-rate-card"><span class="fin-rate-icon">P</span><small>Petrol</small><strong id="petrolRate">Select a city</strong><p>Retail price per litre</p></article>
+      <article class="fin-rate-card"><span class="fin-rate-icon">D</span><small>Diesel</small><strong id="dieselRate">Select a city</strong><p>Retail price per litre</p></article>
+    </div>
+    <p id="metalsUpdated" class="fin-muted">Waiting for daily price update</p>
+    <div class="fin-input-card fin-city-search"><label for="fuelCity">City-wise fuel prices</label><div class="fin-inline-form"><input id="fuelCity" type="search" placeholder="Enter city name"><button type="button" id="fuelSearch">View rates</button></div><p id="fuelUpdated" class="fin-muted">Fuel prices are entered by the administrator.</p><p id="fuelStatus" class="fin-status" role="status"></p></div>
+    <p class="fin-footnote">Gold and silver rates are approximate USD spot-price conversions. Fuel rates are manually entered by the administrator. Market data may be delayed.</p>
+  </section>
+
+  <section data-home-panel="mandi" class="fin-home-panel" hidden>
+    <div class="fin-section-title"><div><span class="fin-eyebrow">AGMARKNET DATA</span><h3>Mandi Rates</h3></div><span class="fin-mini-badge">Wholesale</span></div>
+    <p class="fin-muted">Wholesale mandi price · Prices are shown per quintal and per kilogram.</p>
+    <div class="fin-input-grid">
+      <label class="fin-input-card">State<select id="mandiState"><option value="">Loading states…</option></select></label>
+      <label class="fin-input-card">District<select id="mandiDistrict"><option value="">Select state first</option></select></label>
+      <label class="fin-input-card">Market (Mandi)<select id="mandiMarket"><option value="">Select district first</option></select></label>
+      <label class="fin-input-card">Commodity<select id="mandiCommodity"><option value="">Select market first</option></select></label>
+    </div>
+    <div id="mandiRateCards" class="fin-mandi-rate-grid"></div><p id="mandiStatus" class="fin-status" role="status">Select all four filters to view the latest saved mandi rate.</p>
+    <p class="fin-footnote">Source: data.gov.in / Agmarknet. Publication may lag by 2–3 days. Arrival date is shown with each result.</p>
+  </section>
+
+  <section data-home-panel="weather" class="fin-home-panel" hidden>
+    <div class="fin-section-title"><div><span class="fin-eyebrow">LOCAL FORECAST</span><h3>Weather</h3></div><span class="fin-mini-badge">5-day forecast</span></div>
+    <div class="fin-input-card"><label for="weatherCity">Search city</label><div class="fin-inline-form"><input id="weatherCity" type="search" value="Tekkali" placeholder="Enter city name"><button type="button" id="weatherSearch">Search</button></div></div>
+    <div class="fin-weather-card"><div><small id="weatherPlace">Tekkali</small><strong id="weatherTemp">--°C</strong><span id="weatherCondition">Current conditions</span></div><div class="fin-weather-stats"><div><small>Humidity</small><strong id="weatherHumidity">--</strong></div><div><small>Wind</small><strong id="weatherWind">--</strong></div><div><small>Feels like</small><strong id="weatherFeels">--</strong></div></div></div>
+    <h5>5-day forecast</h5><div id="weatherForecast" class="fin-forecast-grid"><div class="fin-skeleton"></div><div class="fin-skeleton"></div><div class="fin-skeleton"></div><div class="fin-skeleton"></div><div class="fin-skeleton"></div></div>
+    <p id="weatherStatus" class="fin-status" role="status">Weather updates are cached for 30 minutes.</p>
+    <p class="fin-footnote">Weather data provided by Open-Meteo. Forecasts are estimates and may change.</p>
+  </section>
+
+  <section data-home-panel="trains" class="fin-home-panel" hidden>
+    <div class="fin-section-title"><div><span class="fin-eyebrow">OFFICIAL RAILWAY SERVICES</span><h3>Trains</h3></div><span class="fin-mini-badge">Official links</span></div>
+    <p class="fin-muted">Continue to the official Indian Railways websites for train information and ticket booking.</p>
+    <a class="fin-official-link" href="https://www.ntes.indianrail.gov.in/" target="_blank" rel="noopener noreferrer"><span class="fin-train-icon">🚆</span><span><strong>NTES · National Train Enquiry System</strong><small>Official train enquiry website</small></span><b>↗</b></a>
+    <a class="fin-official-link" href="https://www.irctc.co.in/" target="_blank" rel="noopener noreferrer"><span class="fin-train-icon">🎟</span><span><strong>IRCTC · Online Train Ticket Booking</strong><small>Official ticket booking website</small></span><b>↗</b></a>
+    <p class="fin-footnote">This app does not provide PNR, live train status or seat availability APIs. Use the official railway services above.</p>
+  </section>
+  <div class="fin-dashboard-footer">For information and education only. Not investment or tax advice. Market data is delayed. Rates are approximate. <a href="./privacy.html">Privacy Policy</a></div>
 </section>
 
   <section id="products">
@@ -342,7 +468,7 @@
     analytics = null;
   });
 
-  window.showSection = function (id) {
+  window.getFirebaseIdToken = async function () { return auth.currentUser ? auth.currentUser.getIdToken() : null; };\n\n  window.showSection = function (id) {
     const section = document.getElementById(id);
     if (section) section.scrollIntoView({ behavior: "smooth" });
   };
@@ -756,5 +882,5 @@ if ("serviceWorker" in navigator) {
 <a class="fin-whatsapp-fab" href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE%2C%20I%20need%20information%20about%20your%20financial%20services." target="_blank" rel="noopener noreferrer" aria-label="Chat with FINEDUCATION on WhatsApp" title="WhatsApp Enquiry">
   <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.02 3.2A12.7 12.7 0 0 0 5.1 22.38L3.3 28.9l6.68-1.75A12.7 12.7 0 1 0 16.02 3.2Zm0 23.1c-1.95 0-3.86-.52-5.53-1.5l-.4-.23-3.96 1.04 1.06-3.86-.26-.42a10.5 10.5 0 1 1 9.09 4.97Zm5.76-7.86c-.31-.16-1.85-.91-2.14-1.02-.29-.1-.5-.16-.71.16-.21.31-.81 1.02-.99 1.23-.18.21-.36.23-.67.08-.31-.16-1.32-.49-2.52-1.55-.93-.83-1.56-1.85-1.74-2.16-.18-.31-.02-.48.14-.64.14-.14.31-.36.47-.54.16-.18.21-.31.31-.52.1-.21.05-.39-.03-.55-.08-.16-.71-1.7-.97-2.33-.26-.61-.52-.53-.71-.54h-.61c-.21 0-.55.08-.84.39-.29.31-1.1 1.07-1.1 2.61s1.13 3.03 1.29 3.24c.16.21 2.22 3.39 5.38 4.75.75.32 1.34.52 1.8.66.76.24 1.45.21 2 .13.61-.09 1.85-.76 2.11-1.49.26-.73.26-1.36.18-1.49-.08-.13-.29-.21-.6-.37Z"/></svg>
 </a>
-</body>
+<script src="./functions/calculators.js" defer></script>\n<script src="./home-dashboard.js" defer></script>\n</body>
 </html>
