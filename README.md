@@ -140,3 +140,12 @@ Phase 2 adds a strict sender allow-list parser for bank/card/UPI/wallet/broker S
 **Platform integration is not yet live:** this repository is a browser-based static PWA, not an Android native application. The UI exposes explicit per-source consent and calls an optional `window.FinMoneyWrappedNative` bridge (`readTransactions` / `readTransactionalEmails`) only when a host app supplies it. No Android SMS permission is requested by this website, no Gmail OAuth token flow is configured, and no email/SMS source can be connected until those native/OAuth integrations are supplied. Do not treat the bridge as an implementation of Android permissions or Gmail OAuth. SMS permission is subject to Google Play policy approval; Gmail restricted scopes require Google verification and security assessment before public launch.
 
 Tests: `node --test tests/money-wrapped-phase1.test.js tests/money-wrapped-phase2.test.js`.
+
+
+## Money Wrapped — Phase 3
+
+Phase 3 adds deterministic, offline mood captions in Telugu, Hindi and English; a numeric-output guard; neutral handling for sensitive categories; minimum-data readiness calculations; IST schedule-window and quiet-hour helpers; max-two-per-week nudge gating; and 1080x1920 / 1080x1080 PNG story-card export with amounts hidden by default. The UI exposes weekly, monthly, yearly and nudge preference toggles.
+
+**Important deployment boundary:** this static PWA has no server scheduler, push-notification backend, registered service-worker push subscription, or background job. The reminder controls currently save preferences only; they do not send scheduled notifications. Captions are template-generated; no LLM API is called. Browser-only story image export is available when the story is open. The current app still stores transaction records in browser localStorage.
+
+Phase 3 tests: `node --test tests/money-wrapped-phase1.test.js tests/money-wrapped-phase2.test.js tests/money-wrapped-phase3.test.js`.
