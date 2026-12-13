@@ -110,3 +110,35 @@ body{font-family:Inter,system-ui,sans-serif!important;color:var(--fd-ink)}h1,h2,
 .fin-market-meta small{max-width:58%;font-size:8px;white-space:nowrap}
 .fin-forecast-empty{grid-column:1/-1;padding:18px 12px;border:1px dashed var(--fd-border);border-radius:12px;background:#fff;color:var(--fd-muted);font-size:11px;text-align:center}
 @media(max-width:390px){.fin-market-strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 9px}.fin-market-item strong{font-size:12px}.fin-change{font-size:8px}.fin-market-meta{grid-column:1/-1;flex-direction:row;justify-content:space-between}.fin-market-meta small{max-width:58%}}
+
+/* Launcher, calculator screen and monthly budget planner */
+body>nav:not(.fin-bottom-nav){display:flex!important}
+.fin-launcher-screen{min-height:55vh;display:flex;align-items:center;justify-content:center}
+.fin-launcher-grid{display:grid;grid-template-columns:1fr;gap:16px;width:100%;max-width:620px;margin:18px auto}
+.fin-launcher-button{min-height:132px;padding:20px 16px;border:1px solid #dbe8f5;border-radius:20px;background:linear-gradient(125deg,#e8f4ff,#fff 60%,#e6f7f4);color:#12385e;box-shadow:0 6px 20px #173d6512;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;cursor:pointer}
+.fin-launcher-icon{font-size:28px}.fin-launcher-te{font-size:18px;font-weight:800}.fin-launcher-en{font-size:12px;color:#63748b;font-weight:600}
+.fin-screen-view{padding:4px 0 20px}.fin-screen-heading{display:flex;align-items:center;gap:12px;margin:0 0 16px}.fin-screen-heading h2{font-size:20px;margin:0}
+.fin-back-button{border:1px solid #d7e3ef;background:#f2f7fc;color:#174b7b;padding:10px 14px;border-radius:12px;font-weight:700;min-height:42px}
+.fin-calculator-category-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.fin-calculator-category-list button{min-height:74px;border-radius:15px;background:#edf5fc;color:#174b7b;font-weight:800;font-size:16px;border:1px solid #dce9f5}
+#calculator-detail{margin-top:8px}#calculator-detail>.fin-back-button{margin:0 0 14px}
+.fin-planner-card,.fin-mindmap-card{background:var(--fin-card,#fff);border:1px solid #e4ebf3;border-radius:18px;padding:15px;margin:12px 0;box-shadow:0 5px 18px #173d650d}
+.fin-planner-card h3,.fin-mindmap-card h3{font-size:17px;margin:0 0 13px}
+.fin-planner-salary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.fin-planner-salary label{font-weight:700}.fin-planner-salary input{width:46%;max-width:180px;padding:10px;border:1px solid #d8e3ef;font-weight:700}
+.fin-planner-remaining{display:flex;flex-direction:column;gap:3px;border-radius:13px;padding:13px;margin:10px 0;font-weight:800}
+.fin-planner-remaining.is-balanced{background:#e3f7eb;color:#167346}.fin-planner-remaining.is-left{background:#fff3d9;color:#895b00}.fin-planner-remaining.is-over{background:#fde8e7;color:#b42318}
+.fin-planner-smart:empty{display:none}.fin-planner-smart-button{width:100%;padding:13px 12px;margin:0 0 12px;border:0;border-radius:12px;background:#1769aa;color:white;font-weight:800;font-size:15px;min-height:48px}
+.fin-planner-allocations{display:grid;gap:12px}.fin-budget-row{display:grid;grid-template-columns:1fr auto;gap:5px 10px;align-items:center}.fin-budget-row label{font-size:13px;font-weight:700}.fin-budget-row strong{font-size:13px;font-variant-numeric:tabular-nums}.fin-budget-row input{grid-column:1/-1;width:100%;accent-color:#1769aa;margin:0}
+.fin-planner-stacked{display:flex;height:15px;width:100%;overflow:hidden;border-radius:20px;background:#edf1f5;margin:18px 0 9px}.fin-planner-stacked span{height:100%;min-width:0}
+.fin-planner-legend{display:flex;flex-wrap:wrap;gap:7px 12px;font-size:10px;color:#63748b}.fin-planner-legend span{display:flex;align-items:center;gap:4px}.fin-planner-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.fin-planner-whatsapp{width:100%;min-height:46px;margin-top:15px;background:#14875a;color:#fff;font-weight:800;border:0;border-radius:12px}
+.fin-mindmap-wrap{max-width:100%;overflow:hidden}.fin-mind-headings{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center;font-size:10px;margin-bottom:8px}.expense-heading{color:#c86d4e}.future-heading{color:#16836f}
+.fin-mind-diagram{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);gap:4px;align-items:center;min-height:270px}
+.fin-mind-diagram>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:#718096}
+.fin-mind-side{z-index:1;display:flex;flex-direction:column;justify-content:space-between;gap:12px}.fin-mind-node{min-height:70px;padding:7px 4px;border:1px solid #e2e9f1;border-radius:11px;background:#fff;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:3px;box-shadow:0 2px 8px #173d650a}
+.fin-mind-left .fin-mind-node{border-left:3px solid #e58a68}.fin-mind-right .fin-mind-node{border-right:3px solid #36a98c}.fin-mind-node strong{font-size:10px;line-height:1.25}.fin-mind-node b{font-size:11px;color:#1769aa}.fin-mind-node small{font-size:10px;color:#63748b}
+.fin-mind-center{z-index:2;width:62px;height:62px;border-radius:50%;background:#1769aa;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 4px 12px #1769aa44}.fin-mind-center strong{font-size:19px}.fin-mind-center small{font-size:8px}
+.fin-mind-extra,.fin-mind-warning{text-align:center;font-size:12px;font-weight:800;margin:10px 0 0}.fin-mind-extra{color:#946200}.fin-mind-warning{color:#b42318}.fin-mindmap-caption{text-align:center;font-size:10px;color:#718096;margin:10px 0 0}.fin-planner-disclaimer{font-size:10px;line-height:1.5;color:#718096;margin:12px 4px}
+.fin-product-target{outline:3px solid #e7ae45;outline-offset:3px;scroll-margin:100px}
+@media(min-width:600px){.fin-launcher-grid{grid-template-columns:1fr 1fr}.fin-launcher-button{min-height:180px}.fin-planner-card,.fin-mindmap-card{padding:20px}.fin-mind-diagram{min-height:300px;grid-template-columns:1fr 80px 1fr}.fin-mind-node{min-height:78px}}
+@media(prefers-color-scheme:dark){.fin-planner-card,.fin-mindmap-card,.fin-mind-node{background:#142b43;border-color:#29445f;color:#e8f0f8}.fin-launcher-button{background:linear-gradient(125deg,#173b5e,#18384c);color:#e8f0f8;border-color:#29445f}.fin-launcher-en,.fin-mind-node small,.fin-mindmap-caption{color:#b5c4d4}.fin-back-button,.fin-calculator-category-list button{background:#183b5b;color:#e8f0f8;border-color:#315372}}
