@@ -1,7 +1,7 @@
 (function(root){'use strict';
 const C=root.MoneyJarConfig||(typeof require==='function'?require('./money-jar-config'):null);
 function assertPaise(n){if(!Number.isSafeInteger(n)||n<0)throw new Error('Amount must be non-negative integer paise.');return n;}
-function createMandate({memberId,groupId,installmentPaise,cycles=C.cycles,bufferCycles=C.bufferMandateCycles},provider){assertPaise(installmentPaise);if(!memberId||!groupId||cycles!==11||bufferCycles!==1)throw new Error('Invalid mandate terms.');return provider.createMandate({memberId,groupId,amountPaise:installmentPaise,maxCycles:cycles+bufferCycles});}
+function createMandate({memberId,groupId,installmentPaise,cycles=C.cycles,bufferCycles=C.bufferMandateCycles},provider){assertPaise(installmentPaise);if(!memberId||!groupId||cycles!==11||bufferCycles!==1)throw new Error('Invalid mandate terms.');return provider.createMandate({memberId,groupId,amountPaise:installmentPaise,maxCycles:cycles+bufferCycles}).then(result=>({...result,maxAmountPaise:installmentPaise,maxCycles:cycles+bufferCycles}));}
 async function collectCycle({group,members,cycle,attempt=1},provider){
  if(!group||group.status!=='ACTIVE'||cycle<1||cycle>11)throw new Error('Group or cycle is not collectible.');
  if(members.length!==11||members.some(m=>m.mandateStatus!=='ACTIVE'))throw new Error('All 11 active mandates are required.');
