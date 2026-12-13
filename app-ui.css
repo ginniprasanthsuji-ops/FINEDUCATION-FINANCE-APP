@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 /* Compact, native-app style for FINEDUCATION FINANCE */
 :root{--fin-navy:#102b50;--fin-blue:#1769aa;--fin-ink:#172b4d;--fin-muted:#63748b}
 html{scroll-behavior:smooth;scroll-padding-top:70px}
@@ -84,7 +85,6 @@ main{min-height:calc(100dvh - 150px)}
 @media(max-width:390px){.fin-profile-main{gap:10px;padding:15px 12px 10px}.fin-profile-photo{width:88px;height:88px;flex-basis:88px}.fin-profile-identity h3{font-size:16px}.fin-profile-role{font-size:11px}.fin-profile-chip{font-size:11px}.fin-detail-tile{padding:10px 8px;gap:7px}.fin-detail-icon{flex-basis:29px;height:29px}.fin-detail-tile strong{font-size:11px}}
 
 /* Five-tab financial dashboard */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 :root{--fd-ink:#142b49;--fd-navy:#102b50;--fd-blue:#1769aa;--fd-teal:#0c918b;--fd-amber:#e7ae45;--fd-muted:#687b91;--fd-soft:#f2f7fc;--fd-border:#e2eaf3;--fd-green:#168454;--fd-red:#c33b45}
 body{font-family:Inter,system-ui,sans-serif!important;color:var(--fd-ink)}h1,h2,h3,h4,h5,.fin-eyebrow{font-family:'Plus Jakarta Sans',Inter,sans-serif}
 .fin-market-strip{position:sticky;top:0;z-index:200;display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:8px;padding:8px 12px;background:#0b2443;color:#fff;box-shadow:0 3px 14px #091d3650;margin:0 -12px 12px}.fin-market-item{display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 8px;min-width:0}.fin-market-name{grid-column:1/-1;color:#b7cce5;font-size:9px;font-weight:800;letter-spacing:.8px}.fin-market-item strong{font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;white-space:nowrap}.fin-change{font-size:10px;font-weight:800;white-space:nowrap;color:#b7cce5}.fin-change.up{color:#50d69a}.fin-change.down{color:#ff858b}.fin-market-meta{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:9px;color:#f3c96f;text-align:right;white-space:nowrap}.fin-market-meta small{max-width:112px;overflow:hidden;text-overflow:ellipsis;color:#c5d5e7;font-size:8px}
@@ -98,3 +98,5 @@ body{font-family:Inter,system-ui,sans-serif!important;color:var(--fd-ink)}h1,h2,
 @media(min-width:640px){.fin-market-strip{margin:0 -18px 15px;padding:10px 18px}.fin-market-item strong{font-size:17px}.fin-home-heading h2{font-size:25px}.fin-home-tabs button{font-size:12px;padding:12px 7px}.fin-result-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.fin-input-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.fin-market-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.fin-home-dashboard{max-width:920px;margin:0 auto!important}.fin-home-panel{padding:0 4px 18px}.fin-mandi-rate-grid{max-width:680px}.fin-market-meta small{max-width:190px}}
 @media(max-width:390px){.fin-market-strip{grid-template-columns:1fr 1fr;gap:6px}.fin-market-meta{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}.fin-market-item strong{font-size:13px}.fin-change{font-size:9px}.fin-home-tabs{gap:2px;padding:5px}.fin-home-tabs button{font-size:9px;padding:9px 1px}.fin-result-card strong{font-size:15px}.fin-input-grid{grid-template-columns:1fr}.fin-forecast-day small:last-child{display:none}}
 :focus-visible{outline:3px solid #e7ae45!important;outline-offset:2px}
+
+.fin-market-strip{margin:0!important;width:100%}.fin-amount-words{display:block;margin-top:3px;color:#77889a;font:600 9px Inter,sans-serif}
