@@ -81,3 +81,5 @@ test('NPS salary growth increases later monthly contributions',()=>{
  assert.equal(flat.corpus,24000);
  assert.ok(growing.corpus>flat.corpus);
 });
+
+// Regression suite includes CAPF floor and NPS salary-growth checks.
