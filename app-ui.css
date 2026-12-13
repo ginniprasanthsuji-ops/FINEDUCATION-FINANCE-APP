@@ -112,7 +112,6 @@ body{font-family:Inter,system-ui,sans-serif!important;color:var(--fd-ink)}h1,h2,
 @media(max-width:390px){.fin-market-strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 9px}.fin-market-item strong{font-size:12px}.fin-change{font-size:8px}.fin-market-meta{grid-column:1/-1;flex-direction:row;justify-content:space-between}.fin-market-meta small{max-width:58%}}
 
 /* Launcher, calculator screen and monthly budget planner */
-body>nav:not(.fin-bottom-nav){display:flex!important}
 .fin-launcher-screen{min-height:55vh;display:flex;align-items:center;justify-content:center}
 .fin-launcher-grid{display:grid;grid-template-columns:1fr;gap:16px;width:100%;max-width:620px;margin:18px auto}
 .fin-launcher-button{min-height:132px;padding:20px 16px;border:1px solid #dbe8f5;border-radius:20px;background:linear-gradient(125deg,#e8f4ff,#fff 60%,#e6f7f4);color:#12385e;box-shadow:0 6px 20px #173d6512;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;cursor:pointer}
