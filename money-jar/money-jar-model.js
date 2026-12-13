@@ -14,7 +14,7 @@ function validateGroupInput(input,now=new Date()){
  if(!['PUBLIC','PRIVATE'].includes(input.visibility))throw new Error('Choose public or private visibility.');
  return {name,installmentPaise:input.installmentPaise,frequency:input.frequency,startDate:input.startDate,visibility:input.visibility};
 }
-function monthlyCommitmentPaise(groups){return groups.filter(g=>!['COMPLETED','DISSOLVED'].includes(g.status)).reduce((sum,g)=>sum+g.installmentPaise*(g.frequency==='WEEKLY'?52:12)/12,0);}
+function monthlyCommitmentPaise(groups){return groups.filter(g=>!['COMPLETED','DISSOLVED'].includes(g.status)).reduce((sum,g)=>sum+Math.ceil(g.installmentPaise*(g.frequency==='WEEKLY'?52:12)/12),0);}
 function incomeLimitPaise(monthlyIncomeLowerPaise){return Math.floor(monthlyIncomeLowerPaise*C.monthlyIncomeCommitmentBps/10000);}
 function canJoin({groups,installmentPaise,frequency,monthlyIncomeLowerPaise}){validateInstallment(installmentPaise);const additional=installmentPaise*(frequency==='WEEKLY'?52:12)/12;return monthlyCommitmentPaise(groups)+additional<=incomeLimitPaise(monthlyIncomeLowerPaise);}
 function transition(group,action,now=new Date()){
