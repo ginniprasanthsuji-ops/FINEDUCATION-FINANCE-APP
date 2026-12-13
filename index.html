@@ -1,132 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="manifest" href="./manifest.json">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102b50">
-  <title>FINEDUCATION FINANCE APP</title>
-  <meta name="description" content="Explore financial products and partner services with FINEDUCATION FINANCE.">
-
+  <title>FINEDUCATION Finance Calculators</title>
+  <meta name="description" content="Free financial calculators for income tax, SIP, EMI and fixed deposits.">
+  <link rel="stylesheet" href="./app-ui.css">
   <style>
     * { box-sizing: border-box; }
+    html { min-width: 320px; }
     body {
       margin: 0;
       font-family: Arial, sans-serif;
       background: #f3f6fb;
       color: #172b4d;
     }
-    header {
-      background: linear-gradient(135deg, #102b50, #1769aa);
-      color: white;
-      padding: 25px 18px;
-      text-align: center;
+    main { width: 100%; max-width: 1000px; margin: 0 auto; padding: 20px 14px; }
+    .fin-home-dashboard { width: 100%; }
+    @media (max-width: 480px) {
+      main { padding: 12px 10px; }
     }
-    header h1 { margin: 0 0 8px; font-size: 25px; }
-    header p { margin: 0; line-height: 1.5; }
-    nav {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      flex-wrap: wrap;
-      padding: 14px;
-      background: white;
-      box-shadow: 0 2px 8px #0000000c;
-    }
-    button {
-      border: 0;
-      border-radius: 9px;
-      padding: 11px 15px;
-      background: #1769aa;
-      color: white;
-      font-weight: bold;
-      cursor: pointer;
-      margin: 3px;
-    }
-    button.danger { background: #b42318; }
-    input, select, textarea {
-      display: block;
-      width: 100%;
-      padding: 11px;
-      margin: 6px 0 14px;
-      border: 1px solid #bdc9d8;
-      border-radius: 8px;
-      background: white;
-      color: #172b4d;
-      font: inherit;
-    }
-    main { max-width: 1000px; margin: auto; padding: 20px 14px; }
-    .welcome, .card, .status {
-      background: white;
-      padding: 20px;
-      border-radius: 14px;
-      margin-bottom: 20px;
-      box-shadow: 0 3px 14px #102b5010;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 15px;
-    }
-    .emoji { font-size: 32px; }
-    .card h3 { margin: 12px 0 8px; }
-    .card p { color: #53657c; line-height: 1.5; min-height: 45px; }
-    .status { background: #e7f0fc; line-height: 1.6; }
-    .metric {
-      background: white;
-      padding: 14px;
-      margin: 10px 0;
-      border-radius: 10px;
-    }
-    .metric h3 { margin: 0 0 6px; }
-    .metric p { font-size: 20px; font-weight: bold; margin: 0; }
-    .hidden { display: none !important; }
-    .notice { font-size: 14px; color: #53657c; }
-    footer {
-      text-align: center;
-      padding: 22px;
-      color: #65748b;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-    #leadSearch { margin-top: 12px; }
-    .lead-actions { margin-top: 12px; }
-    .lead-actions button { min-width: 75px; }
   </style>
 </head>
-
 <body>
-<div class="fin-market-strip" role="status" aria-live="polite">
-  <div class="fin-market-item"><span class="fin-market-name">NIFTY 50</span><strong id="niftyValue">Loading…</strong><span id="niftyValueChange" class="fin-change">--</span></div>
-  <div class="fin-market-item"><span class="fin-market-name">SENSEX</span><strong id="sensexValue">Loading…</strong><span id="sensexValueChange" class="fin-change">--</span></div>
-  <div class="fin-market-meta"><span id="tickerState">Delayed ~15 min</span><small>Last updated: <span id="tickerUpdated">Waiting for data</span></small></div>
-</div>
-
-<header>
-  <h1>FINEDUCATION FINANCE</h1>
-  <p>Your financial services access point</p>
-</header>
-
-<nav>
-  <button type="button" onclick="showSection('home')">Home</button>
-  <button type="button" onclick="showSection('products')">Financial Products</button>
-  <button type="button" onclick="showSection('about')">About Us</button>
-  <button type="button" onclick="showSection('admin-login')">Admin Login</button>
-</nav>
-
 <main>
-  
-<section id="home" class="welcome fin-home-dashboard">
-  <div class="fin-home-heading"><div><span class="fin-eyebrow">FINEDUCATION FINANCE</span><h2>Financial Tools &amp; Daily Rates</h2><p>Calculators, market information and useful daily updates.</p></div><span class="fin-home-mark" aria-hidden="true">₹</span></div>
-  <div id="homeTabs" class="fin-home-tabs" role="tablist" aria-label="Home dashboard">
-    <button type="button" data-home-tab="calculators" class="active" role="tab" aria-selected="true">Calculators</button>
-    <button type="button" data-home-tab="markets" role="tab" aria-selected="false">Market Rates</button>
-    <button type="button" data-home-tab="mandi" role="tab" aria-selected="false">Mandi Rates</button>
-    <button type="button" data-home-tab="weather" role="tab" aria-selected="false">Weather</button>
-    <button type="button" data-home-tab="trains" role="tab" aria-selected="false">Trains</button>
-  </div>
-
-  <section data-home-panel="calculators" class="fin-home-panel">
+<section class="fin-home-panel fin-home-dashboard">
     <div class="fin-section-title"><div><span class="fin-eyebrow">PLAN WITH CLARITY</span><h3>Financial Calculators</h3></div><span class="fin-mini-badge">Live results</span></div>
     <div class="fin-subtabs" role="tablist" aria-label="Calculator type">
       <button type="button" data-calc-tab="tax" class="active" role="tab" aria-selected="true">Income Tax</button>
@@ -199,268 +98,11 @@
       <p class="fin-footnote">Illustrative estimate. Actual bank compounding, payout options, TDS and premature-withdrawal rules may differ.</p>
     </div>
   </section>
-
-  <section data-home-panel="markets" class="fin-home-panel" hidden>
-    <div class="fin-section-title"><div><span class="fin-eyebrow">DAILY INDICATORS</span><h3>Market Rates</h3></div><span class="fin-mini-badge">Indicative</span></div>
-    <div class="fin-market-grid">
-      <article class="fin-rate-card"><span class="fin-rate-icon">Au</span><small>Gold · Approximate rate</small><strong id="goldRate">Loading…</strong><p>Indicative spot conversion · INR per 10 grams</p></article>
-      <article class="fin-rate-card"><span class="fin-rate-icon">Ag</span><small>Silver · Approximate rate</small><strong id="silverRate">Loading…</strong><p>Indicative spot conversion · INR per 10 grams</p></article>
-      <article class="fin-rate-card"><span class="fin-rate-icon">P</span><small>Petrol</small><strong id="petrolRate">Select a city</strong><p>Retail price per litre</p></article>
-      <article class="fin-rate-card"><span class="fin-rate-icon">D</span><small>Diesel</small><strong id="dieselRate">Select a city</strong><p>Retail price per litre</p></article>
-    </div>
-    <p id="metalsUpdated" class="fin-muted">Waiting for daily price update</p>
-    <div class="fin-input-card fin-city-search"><label for="fuelCity">City-wise fuel prices</label><div class="fin-inline-form"><input id="fuelCity" type="search" placeholder="Enter city name"><button type="button" id="fuelSearch">View rates</button></div><p id="fuelUpdated" class="fin-muted">Fuel prices are entered by the administrator.</p><p id="fuelStatus" class="fin-status" role="status"></p></div>
-    <p class="fin-footnote">Gold and silver rates are approximate USD spot-price conversions. Fuel rates are manually entered by the administrator. Market data may be delayed.</p>
-  </section>
-
-  <section data-home-panel="mandi" class="fin-home-panel" hidden>
-    <div class="fin-section-title"><div><span class="fin-eyebrow">AGMARKNET DATA</span><h3>Mandi Rates</h3></div><span class="fin-mini-badge">Wholesale</span></div>
-    <p class="fin-muted">Wholesale mandi price · Prices are shown per quintal and per kilogram.</p>
-    <div class="fin-input-grid">
-      <label class="fin-input-card">State<select id="mandiState"><option value="">Loading states…</option></select></label>
-      <label class="fin-input-card">District<select id="mandiDistrict"><option value="">Select state first</option></select></label>
-      <label class="fin-input-card">Market (Mandi)<select id="mandiMarket"><option value="">Select district first</option></select></label>
-      <label class="fin-input-card">Commodity<select id="mandiCommodity"><option value="">Select market first</option></select></label>
-    </div>
-    <div id="mandiRateCards" class="fin-mandi-rate-grid"></div><p id="mandiStatus" class="fin-status" role="status">Select all four filters to view the latest saved mandi rate.</p>
-    <p class="fin-footnote">Source: data.gov.in / Agmarknet. Publication may lag by 2–3 days. Arrival date is shown with each result.</p>
-  </section>
-
-  <section data-home-panel="weather" class="fin-home-panel" hidden>
-    <div class="fin-section-title"><div><span class="fin-eyebrow">LOCAL FORECAST</span><h3>Weather</h3></div><span class="fin-mini-badge">5-day forecast</span></div>
-    <div class="fin-input-card"><label for="weatherCity">Search city</label><div class="fin-inline-form"><input id="weatherCity" type="search" value="Tekkali" placeholder="Enter city name"><button type="button" id="weatherSearch">Search</button></div></div>
-    <div class="fin-weather-card"><div><small id="weatherPlace">Tekkali</small><strong id="weatherTemp">--°C</strong><span id="weatherCondition">Current conditions</span></div><div class="fin-weather-stats"><div><small>Humidity</small><strong id="weatherHumidity">--</strong></div><div><small>Wind</small><strong id="weatherWind">--</strong></div><div><small>Feels like</small><strong id="weatherFeels">--</strong></div></div></div>
-    <h5>5-day forecast</h5><div id="weatherForecast" class="fin-forecast-grid"><div class="fin-skeleton"></div><div class="fin-skeleton"></div><div class="fin-skeleton"></div><div class="fin-skeleton"></div><div class="fin-skeleton"></div></div>
-    <p id="weatherStatus" class="fin-status" role="status">Weather updates are cached for 30 minutes.</p>
-    <p class="fin-footnote">Weather data provided by Open-Meteo. Forecasts are estimates and may change.</p>
-  </section>
-
-  <section data-home-panel="trains" class="fin-home-panel" hidden>
-    <div class="fin-section-title"><div><span class="fin-eyebrow">OFFICIAL RAILWAY SERVICES</span><h3>Trains</h3></div><span class="fin-mini-badge">Official links</span></div>
-    <p class="fin-muted">Continue to the official Indian Railways websites for train information and ticket booking.</p>
-    <a class="fin-official-link" href="https://www.ntes.indianrail.gov.in/" target="_blank" rel="noopener noreferrer"><span class="fin-train-icon">🚆</span><span><strong>NTES · National Train Enquiry System</strong><small>Official train enquiry website</small></span><b>↗</b></a>
-    <a class="fin-official-link" href="https://www.irctc.co.in/" target="_blank" rel="noopener noreferrer"><span class="fin-train-icon">🎟</span><span><strong>IRCTC · Online Train Ticket Booking</strong><small>Official ticket booking website</small></span><b>↗</b></a>
-    <p class="fin-footnote">This app does not provide PNR, live train status or seat availability APIs. Use the official railway services above.</p>
-  </section>
-  <div class="fin-dashboard-footer">For information and education only. Not investment or tax advice. Market data is delayed. Rates are approximate. <a href="./privacy.html">Privacy Policy</a></div>
-</section>
-
-  <section id="products">
-    <h2>Explore Products</h2>
-    <div class="grid">
-      <article class="card">
-        <div class="emoji">📈</div>
-        <h3>Mutual Funds</h3>
-        <p>Explore mutual fund services through our partner.</p>
-        <button type="button" onclick="openPartner('mutual_funds')">Explore</button>
-      </article>
-
-      <article class="card">
-        <div class="emoji">🏦</div>
-        <h3>Loans</h3>
-        <p>Access loan enquiry services through our partner.</p>
-        <button type="button" onclick="openPartner('loans')">Explore</button>
-      </article>
-
-      <article class="card">
-        <div class="emoji">🛡️</div>
-        <h3>Insurance</h3>
-        <p>Explore insurance information through our partner.</p>
-        <button type="button" onclick="openPartner('insurance')">Explore</button>
-      </article>
-
-      <article class="card">
-        <div class="emoji">💳</div>
-        <h3>Credit Cards</h3>
-        <p>View credit card options through our partner.</p>
-        <button type="button" onclick="openPartner('credit_cards')">Explore</button>
-      </article>
-
-      <article class="card">
-        <div class="emoji">📜</div>
-        <h3>Bonds</h3>
-        <p>Bond services will be added after an authorized partner is configured.</p>
-        <button type="button" onclick="alert('Bond partner setup is pending.')">Coming Soon</button>
-      </article>
-    </div>
-  </section>
-
-  <section id="about" class="fin-profile-screen">
-    <article class="fin-profile-card">
-      <header class="fin-profile-banner">
-        <div>
-          <h2>My Professional Profile</h2>
-          <p>FINEDUCATION INSTITUTE · Financial Services &amp; Education</p>
-        </div>
-        <span class="fin-profile-banner-icon" aria-hidden="true">♙</span>
-      </header>
-      <div class="fin-profile-main">
-        <img class="fin-profile-photo" src="https://fineducation.space/assets/prasanth.jpg" alt="FINEDUCATION INSTITUTE proprietor profile photograph" loading="lazy" decoding="async">
-        <div class="fin-profile-identity">
-          <h3>FINEDUCATION INSTITUTE</h3>
-          <p class="fin-profile-role">Proprietor · Financial Education &amp; Mutual Fund Distribution</p>
-          <span class="fin-arn-pill">AMFI ARN: 277739</span>
-          <span class="fin-profile-chip">MBA – Finance</span>
-          <span class="fin-profile-chip">AMFI-Registered Mutual Fund Distributor</span>
-        </div>
-      </div>
-      <div class="fin-profile-details">
-        <div class="fin-detail-tile"><span class="fin-detail-icon">☎</span><div><small>Mobile Number</small><strong><a href="tel:+917794097864">+91 77940 97864</a></strong></div></div>
-        <div class="fin-detail-tile"><span class="fin-detail-icon">✉</span><div><small>Email</small><strong><a href="mailto:ginniprasanthsuji@gmail.com">ginniprasanthsuji@gmail.com</a></strong></div></div>
-        <div class="fin-detail-tile"><span class="fin-detail-icon">⌖</span><div><small>Address</small><strong>Meghavaram Village, Seethapuram Post, Tekkali, Andhra Pradesh – 532201</strong></div></div>
-        <div class="fin-detail-tile"><span class="fin-detail-icon">▤</span><div><small>Professional Focus</small><strong>Mutual Fund Distribution, Financial Education, Financial Awareness &amp; Business Support</strong></div></div>
-      </div>
-      <div class="fin-profile-mission">
-        <h3>Our Mission</h3>
-        <p>To make financial information accessible and help people connect with relevant financial services through clear, practical guidance.</p>
-      </div>
-      <div class="fin-profile-disclaimer">
-        <strong>Important:</strong> This app does not guarantee returns, loan approval, insurance acceptance, or credit card approval. Investments are subject to risk. Verify details with the relevant authorized provider before applying.
-      </div>
-    </article>
-  </section>
-
-  <section id="admin-login" class="status">
-    <h2>Admin Login</h2>
-    <form id="adminLoginForm">
-      <label for="adminPassword">Cloudflare Admin Token</label>
-      <input type="password" id="adminPassword"
-             autocomplete="current-password" required>
-
-      <button type="submit">Login</button>
-      <p id="loginMessage" role="status"></p>
-    </form>
-  </section>
-
-  <section id="admin-dashboard" class="status hidden">
-    <h2>Admin Dashboard</h2>
-
-    <div class="metric">
-      <h3>Total Referral Clicks</h3>
-      <p id="totalClicks">Loading...</p>
-      <p id="clickMessage" class="notice">
-        Counts are loaded from Cloudflare D1.
-      </p>
-    </div>
-
-    <div class="metric">
-      <h3>Applications / Leads</h3>
-      <p id="totalApplications">0</p>
-    </div>
-
-    <div class="metric">
-      <h3>Commission Due</h3>
-      <p id="commissionDue">₹0</p>
-    </div>
-
-    <div class="metric">
-      <h3>Commission Received</h3>
-      <p id="commissionReceived">₹0</p>
-    </div>
-
-    <h3>Register Lead / Application</h3>
-    <form id="leadForm">
-      <label for="leadProduct">Product</label>
-      <select id="leadProduct" required>
-        <option value="mutual_funds">Mutual Funds</option>
-        <option value="loans">Loans</option>
-        <option value="insurance">Insurance</option>
-        <option value="credit_cards">Credit Cards</option>
-      </select>
-
-      <label for="leadReference">Internal reference (avoid sensitive data)</label>
-      <input id="leadReference" maxlength="80" required>
-
-      <label for="leadStatus">Application status</label>
-      <select id="leadStatus" required>
-        <option value="New">New</option>
-        <option value="Submitted">Submitted</option>
-        <option value="Approved">Approved</option>
-        <option value="Rejected">Rejected</option>
-        <option value="Completed">Completed</option>
-      </select>
-
-      <button type="submit">Save Lead</button>
-    </form>
-
-    <h3>Register Commission</h3>
-    <form id="commissionForm">
-      <label for="commissionReference">Internal lead reference</label>
-      <input id="commissionReference" maxlength="80" required>
-
-      <label for="commissionDueInput">Commission due (₹)</label>
-      <input id="commissionDueInput" type="number" min="0" step="0.01" required>
-
-      <label for="commissionReceivedInput">Commission received (₹)</label>
-      <input id="commissionReceivedInput" type="number" min="0" step="0.01" required>
-
-      <button type="submit">Save Commission</button>
-    </form>
-
-    <section class="fin-admin-fuel">
-      <h3>Daily City Fuel Prices</h3>
-      <p class="notice">Enter the retail petrol and diesel prices for a city. Customers can view the saved rates in Market Rates.</p>
-      <form id="fuelAdminForm">
-        <label for="fuelAdminToken">Cloudflare admin token</label><input id="fuelAdminToken" type="password" autocomplete="off" required placeholder="Enter admin token">
-        <label for="fuelAdminCity">City</label><input id="fuelAdminCity" maxlength="80" required placeholder="e.g. Tekkali">
-        <label for="fuelAdminPetrol">Petrol price per litre (₹)</label><input id="fuelAdminPetrol" type="number" min="1" step="0.01" required>
-        <label for="fuelAdminDiesel">Diesel price per litre (₹)</label><input id="fuelAdminDiesel" type="number" min="1" step="0.01" required>
-        <button type="submit">Save Daily Fuel Prices</button><p id="fuelAdminStatus" class="fin-status" role="status"></p>
-      </form>
-    </section>
-    <p id="adminMessage" role="status"></p>
-
-    <h3>Saved Leads</h3>
-    <label for="leadSearch">Search Saved Leads</label>
-    <input id="leadSearch" type="search"
-           placeholder="Search by reference, product or status..."
-           autocomplete="off">
-    <p id="leadSearchMessage" class="notice" aria-live="polite"></p>
-    <div id="leadList"></div>
-
-    <button type="button" id="adminLogout">Logout</button>
-  </section>
 </main>
-
-<footer>
-  FINEDUCATION FINANCE APP · Financial awareness and partner access
-</footer>
-
-<script type="module">
-  const API=window.FINEDUCATION_CONFIG?.API_BASE_URL||'';
-  const $=id=>document.getElementById(id);
-  let adminToken='',savedLeadDocs=[];
-  const productLabels={mutual_funds:'Mutual Funds',loans:'Loans',insurance:'Insurance',credit_cards:'Credit Cards'};
-  const money=v=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(v)||0);
-  async function api(path,options={}){const response=await fetch(API+'/api'+path,{...options,headers:{'Content-Type':'application/json',...(adminToken?{Authorization:'Bearer '+adminToken}:{}),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Request failed ('+response.status+')');return data;}
-  window.showSection=id=>$(id)?.scrollIntoView({behavior:'smooth'});
-  window.openPartner=async product=>{const links={mutual_funds:'https://zfunds.in/visiting-card/caa2db3c-242b-4631-8726-de28a1b8a923',loans:'https://crm.oneandro.com/short/O6BeN8',insurance:'https://advisor.turtlemintinsurance.com/profile/GIN3217335/ginni_prasanth',credit_cards:'https://leads.banksathi.com/?h=M29DSC9uZi9ONG1Jc3J5RUtRUGhMdz09'};const url=links[product];if(!url){alert('Partner link is not configured.');return;}const tab=window.open(url,'_blank','noopener');try{await fetch(API+'/api/referrals/click',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product})});}catch(e){console.warn('Referral tracking unavailable.');}if(!tab)window.location.href=url;};
-  function showAdmin(allowed){$('admin-dashboard').classList.toggle('hidden',!allowed);$('adminLoginForm').classList.toggle('hidden',allowed);$('adminLogout').classList.toggle('hidden',!allowed);}
-  function renderLeads(){const q=$('leadSearch').value.trim().toLowerCase(),host=$('leadList');host.replaceChildren();const rows=savedLeadDocs.filter(x=>[x.reference,x.product,productLabels[x.product],x.status].join(' ').toLowerCase().includes(q));$('leadSearchMessage').textContent=rows.length+' lead(s) shown';if(!rows.length){host.textContent=q?'No matching leads found.':'No saved leads yet.';return;}rows.forEach(x=>{const card=document.createElement('div');card.className='metric';const title=document.createElement('strong');title.textContent=x.reference;const detail=document.createElement('p');detail.textContent=(productLabels[x.product]||x.product)+' — '+x.status;const actions=document.createElement('div');actions.className='lead-actions';const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.onclick=async()=>{const reference=prompt('Internal lead reference:',x.reference);if(reference===null)return;const product=prompt('Product key: mutual_funds, loans, insurance, credit_cards',x.product);if(product===null)return;const status=prompt('Status: New, Submitted, Approved, Rejected, Completed',x.status);if(status===null)return;try{await api('/admin/leads/'+encodeURIComponent(x.id),{method:'PATCH',body:JSON.stringify({reference,product,status})});await loadAdminData();$('adminMessage').textContent='Lead updated.';}catch(e){$('adminMessage').textContent=e.message;}};const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='Delete';del.onclick=async()=>{if(!confirm('Permanently delete lead '+x.reference+'?'))return;try{await api('/admin/leads/'+encodeURIComponent(x.id),{method:'DELETE'});await loadAdminData();$('adminMessage').textContent='Lead deleted.';}catch(e){$('adminMessage').textContent=e.message;}};actions.append(edit,del);card.append(title,detail,actions);host.append(card);});}
-  async function loadAdminData(){const [summary,leads,commissions]=await Promise.all([api('/admin/summary'),api('/admin/leads'),api('/admin/commissions')]);$('totalClicks').textContent=Number(summary.totalClicks||0).toLocaleString('en-IN');$('clickMessage').textContent='Referral click records saved in D1.';$('totalApplications').textContent=summary.totalApplications||0;$('commissionDue').textContent=money(summary.commissionDue);$('commissionReceived').textContent=money(summary.commissionReceived);savedLeadDocs=leads.rows||[];renderLeads();}
-  $('adminLoginForm').addEventListener('submit',async e=>{e.preventDefault();adminToken=$('adminPassword').value.trim();$('loginMessage').textContent='Checking admin access…';try{await api('/admin/session',{method:'POST'});showAdmin(true);$('loginMessage').textContent='Admin login successful.';$('fuelAdminToken').value=adminToken;$('adminPassword').value='';await loadAdminData();}catch(err){adminToken='';showAdmin(false);$('loginMessage').textContent='Login failed. Check the Cloudflare admin token.';}});
-  $('leadSearch').addEventListener('input',renderLeads);
-  $('leadForm').addEventListener('submit',async e=>{e.preventDefault();try{await api('/admin/leads',{method:'POST',body:JSON.stringify({product:$('leadProduct').value,reference:$('leadReference').value.trim(),status:$('leadStatus').value})});$('leadForm').reset();$('adminMessage').textContent='Lead saved successfully.';await loadAdminData();}catch(err){$('adminMessage').textContent=err.message;}});
-  $('commissionForm').addEventListener('submit',async e=>{e.preventDefault();try{await api('/admin/commissions',{method:'POST',body:JSON.stringify({reference:$('commissionReference').value.trim(),due:Number($('commissionDueInput').value),received:Number($('commissionReceivedInput').value)})});$('commissionForm').reset();$('adminMessage').textContent='Commission details saved.';await loadAdminData();}catch(err){$('adminMessage').textContent=err.message;}});
-  $('adminLogout').addEventListener('click',()=>{adminToken='';savedLeadDocs=[];showAdmin(false);$('leadList').replaceChildren();$('totalClicks').textContent='—';$('totalApplications').textContent='0';$('commissionDue').textContent='₹0';$('commissionReceived').textContent='₹0';$('loginMessage').textContent='Logged out.';$('fuelAdminToken').value='';});
-</script>
-
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .then((registration) => {
-        console.log("PWA Service Worker registered:", registration.scope);
-      })
-      .catch((error) => {
-        console.error("Service Worker registration failed:", error);
-      });
-  });
-}
-</script>
 <a class="fin-whatsapp-fab" href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE%2C%20I%20need%20information%20about%20your%20financial%20services." target="_blank" rel="noopener noreferrer" aria-label="Chat with FINEDUCATION on WhatsApp" title="WhatsApp Enquiry">
   <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.02 3.2A12.7 12.7 0 0 0 5.1 22.38L3.3 28.9l6.68-1.75A12.7 12.7 0 1 0 16.02 3.2Zm0 23.1c-1.95 0-3.86-.52-5.53-1.5l-.4-.23-3.96 1.04 1.06-3.86-.26-.42a10.5 10.5 0 1 1 9.09 4.97Zm5.76-7.86c-.31-.16-1.85-.91-2.14-1.02-.29-.1-.5-.16-.71.16-.21.31-.81 1.02-.99 1.23-.18.21-.36.23-.67.08-.31-.16-1.32-.49-2.52-1.55-.93-.83-1.56-1.85-1.74-2.16-.18-.31-.02-.48.14-.64.14-.14.31-.36.47-.54.16-.18.21-.31.31-.52.1-.21.05-.39-.03-.55-.08-.16-.71-1.7-.97-2.33-.26-.61-.52-.53-.71-.54h-.61c-.21 0-.55.08-.84.39-.29.31-1.1 1.07-1.1 2.61s1.13 3.03 1.29 3.24c.16.21 2.22 3.39 5.38 4.75.75.32 1.34.52 1.8.66.76.24 1.45.21 2 .13.61-.09 1.85-.76 2.11-1.49.26-.73.26-1.36.18-1.49-.08-.13-.29-.21-.6-.37Z"/></svg>
 </a>
-<script src="./functions/calculators.js" defer></script>\n<script src="./api-config.js?v=1"></script>
-<script src="./home-dashboard.js?v=3" defer></script>\n</body>
+<script src="./functions/calculators.js" defer></script>
+<script src="./home-dashboard.js?v=4" defer></script>
+</body>
 </html>
