@@ -46,7 +46,7 @@ async function updateMandi(){
   const p=await jsonFetch(base+'?api-key='+encodeURIComponent(key)+'&format=json&limit=1000&offset='+offset),records=p.records||[];if(!records.length)break;
   let batch=db.batch(),writes=0;const commit=async()=>{if(writes){await batch.commit();batch=db.batch();writes=0;}};
   for(const row of records){
-   const state=row.state||'',district=row.district||'',market=row.market||'',commodity=row.commodity||'',date=row.arrival_date||'',parts=String(date).split(/[\\/.-]/),arrivalDateSort=parts.length===3&&parts[2].length===4?parts[2]+'-'+parts[1].padStart(2,'0')+'-'+parts[0].padStart(2,'0'):date;
+   const state=row.state||'',district=row.district||'',market=row.market||'',commodity=row.commodity||'',date=row.arrival_date||'',dateParts=String(date).trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/),arrivalDateSort=dateParts?dateParts[3]+'-'+dateParts[2].padStart(2,'0')+'-'+dateParts[1].padStart(2,'0'):/^\d{4}-\d{2}-\d{2}$/.test(String(date).trim())?String(date).trim():String(date).trim();
    const id=crypto.createHash('sha1').update([state,district,market,commodity,row.variety||'',date].join('|')).digest('hex');
    batch.set(db.collection('mandiRates').doc(id),{state,district,market,commodity,variety:row.variety||'',arrivalDate:date,arrivalDateSort,minPrice:Number(row.min_price),maxPrice:Number(row.max_price),modalPrice:Number(row.modal_price),source:'data.gov.in Agmarknet',fetchedAt:FieldValue.serverTimestamp()});writes++;
    for(const lookup of [{type:'state',value:state},{type:'district',state,value:district},{type:'market',state,district,value:market},{type:'commodity',state,district,market,value:commodity}]){
