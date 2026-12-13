@@ -1,12 +1,12 @@
 
-const CACHE_NAME = "fineducation-v15";
+const CACHE_NAME = "fineducation-v16";
 
 const OFFLINE_URL = "./offline.html";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(["./", OFFLINE_URL, "./app-ui.css?v=12", "./language.js?v=3", "./forces-pension-rules.js?v=1", "./forces-pension-calculations.js?v=1", "./forces-pension.js?v=2", "./money-jar/money-jar.css?v=1", "./money-jar/money-jar-config.js?v=1", "./money-jar/money-jar-model.js?v=1", "./money-jar/money-jar-mock-adapters.js?v=1", "./money-jar/money-jar.js?v=1"]);
+      return cache.addAll(["./", OFFLINE_URL, "./app-ui.css?v=12", "./language.js?v=3", "./forces-pension-rules.js?v=1", "./forces-pension-calculations.js?v=1", "./forces-pension.js?v=2", "./money-jar/money-jar.css?v=1", "./money-jar/money-jar-config.js?v=1", "./money-jar/money-jar-model.js?v=1", "./money-jar/money-jar-mock-adapters.js?v=1", "./money-jar/money-jar.js?v=1", "./money-jar/money-jar-phase2.js?v=1"]);
     })
   );
 
