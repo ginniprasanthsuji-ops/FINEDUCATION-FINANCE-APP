@@ -9,10 +9,10 @@ function servicePension({force='army',rank='PBOR',serviceYears=0,lastEmoluments=
  const floor=army?Number(r.armyMinimumPension.value)||0:0;
  return {eligible:true,monthly:Math.max(floor,base*rate),reckonableEmoluments:base};
 }
-function projectNps({openingBalance=0,monthlyContribution=0,annualReturn=0,years=0}){
- const b=Math.max(0,Number(openingBalance)||0),c=Math.max(0,Number(monthlyContribution)||0),y=Math.max(0,Math.floor(Number(years)||0)),r=Math.max(-99,Number(annualReturn)||0)/100;
- let corpus=b;
- for(let m=0;m<y*12;m++)corpus=corpus*(1+r)**(1/12)+c;
+function projectNps({openingBalance=0,monthlyContribution=0,annualReturn=0,salaryGrowth=0,years=0}){
+ const b=Math.max(0,Number(openingBalance)||0),c=Math.max(0,Number(monthlyContribution)||0),y=Math.max(0,Math.floor(Number(years)||0)),r=Math.max(-99,Number(annualReturn)||0)/100,g=Math.max(-99,Number(salaryGrowth)||0)/100;
+ let corpus=b,contribution=c;
+ for(let m=0;m<y*12;m++){if(m>0&&m%12===0)contribution*=1+g;corpus=corpus*(1+r)**(1/12)+contribution;}
  return {corpus:Math.round(corpus),lumpSum:Math.round(corpus*rules().npsLumpSumMaximum.value),annuityCorpus:Math.round(corpus*rules().npsAnnuityMinimum.value)};
 }
 function allocateLumpSum({amount=0,percentages=[]}){
