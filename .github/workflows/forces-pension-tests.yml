@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'forces-pension-*.js'
+      - 'forces-pension*.js'
       - 'tests/forces-pension.test.js'
       - '.github/workflows/forces-pension-tests.yml'
   pull_request:
@@ -19,4 +19,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node --check forces-pension.js && node --check forces-pension-rules.js && node --check forces-pension-calculations.js
       - run: node --test tests/forces-pension.test.js
