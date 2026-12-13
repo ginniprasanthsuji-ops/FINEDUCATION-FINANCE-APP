@@ -15,14 +15,14 @@ app.use(cors({origin(origin,cb){if(!origin||ORIGINS.has(origin))return cb(null,t
 app.use(express.json({limit:'32kb'}));
 async function jsonFetch(url,options={}){const r=await fetch(url,{...options,headers:{'User-Agent':'FINEDUCATION-FINANCE/1.0',...(options.headers||{})},signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error('Provider HTTP '+r.status);return r.json();}
 function safeKey(v){return String(v||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);}
-function isMarketWindow(d=new Date()){const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Kolkata',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d),g=t=>p.find(x=>x.type===t)?.value,day=({Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6})[g('weekday')],mins=Number(g('hour'))*60+Number(g('minute'));return day>=1&&day<=5&&mins>=555&&mins<=930;}
+function indiaMinute(d=new Date()){const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d),g=t=>p.find(x=>x.type===t)?.value;return Number(g('hour'))*60+Number(g('minute'));}\nfunction isMarketWindow(d=new Date()){const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Kolkata',weekday:'short'}).formatToParts(d),day=({Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6})[p.find(x=>x.type==='weekday')?.value],mins=indiaMinute(d);return day>=1&&day<=5&&mins>=555&&mins<=931;}
 async function saveLastGood(ref,data,source){await ref.set({...data,source,updatedAt:FieldValue.serverTimestamp(),updatedAtIso:new Date().toISOString(),stale:false},{merge:true});}
 async function markStale(ref,error){const snap=await ref.get();if(snap.exists)await ref.set({stale:true,lastError:String(error.message||error).slice(0,240),checkedAt:FieldValue.serverTimestamp()},{merge:true});else await ref.set({stale:true,unavailable:true,lastError:String(error.message||error).slice(0,240),checkedAt:FieldValue.serverTimestamp()},{merge:true});}
 async function updateTicker(){
  const ref=db.doc('publicData/marketTicker');if(!isMarketWindow())return;
  const symbols=[{key:'nifty50',symbol:'%5ENSEI',label:'NIFTY 50'},{key:'sensex',symbol:'%5EBSESN',label:'SENSEX'}],existing=(await ref.get()).data()||{},indices={...(existing.indices||{})};let any=false;
  for(const item of symbols){try{
-  const p=await jsonFetch('https://query1.finance.yahoo.com/v8/finance/chart/'+item.symbol+'?range=1d&interval=1m'),r=p.chart?.result?.[0],closes=r?.indicators?.quote?.[0]?.close||[],times=r?.timestamp||[],cutoff=Math.floor(Date.now()/1000)-900;let selected=-1;
+  const p=await jsonFetch('https://query1.finance.yahoo.com/v8/finance/chart/'+item.symbol+'?range=1d&interval=1m'),r=p.chart?.result?.[0],closes=r?.indicators?.quote?.[0]?.close||[],times=r?.timestamp||[],cutoff=Math.floor(Date.now()/1000)-(indiaMinute()===931?0:900);let selected=-1;
   for(let i=0;i<Math.min(closes.length,times.length);i++)if(times[i]<=cutoff&&Number.isFinite(closes[i]))selected=i;
   const last=selected>=0?closes[selected]:Number(r?.meta?.chartPreviousClose||r?.meta?.previousClose),previous=Number(r?.meta?.chartPreviousClose||r?.meta?.previousClose);
   if(!Number.isFinite(last)||!Number.isFinite(previous)||previous<=0)throw new Error('No usable delayed quote');
