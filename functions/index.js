@@ -19,10 +19,10 @@ function indiaMinute(d=new Date()){const p=new Intl.DateTimeFormat('en-US',{time
 async function saveLastGood(ref,data,source){await ref.set({...data,source,updatedAt:FieldValue.serverTimestamp(),updatedAtIso:new Date().toISOString(),stale:false},{merge:true});}
 async function markStale(ref,error){const snap=await ref.get();if(snap.exists)await ref.set({stale:true,lastError:String(error.message||error).slice(0,240),checkedAt:FieldValue.serverTimestamp()},{merge:true});else await ref.set({stale:true,unavailable:true,lastError:String(error.message||error).slice(0,240),checkedAt:FieldValue.serverTimestamp()},{merge:true});}
 async function updateTicker(){
- const ref=db.doc('publicData/marketTicker');if(!isMarketWindow())return;
+ const ref=db.doc('publicData/marketTicker');
  const symbols=[{key:'nifty50',symbol:'%5ENSEI',label:'NIFTY 50'},{key:'sensex',symbol:'%5EBSESN',label:'SENSEX'}],existing=(await ref.get()).data()||{},indices={...(existing.indices||{})};let any=false;
  for(const item of symbols){try{
-  const p=await jsonFetch('https://query1.finance.yahoo.com/v8/finance/chart/'+item.symbol+'?range=1d&interval=1m'),r=p.chart?.result?.[0],closes=r?.indicators?.quote?.[0]?.close||[],times=r?.timestamp||[],cutoff=Math.floor(Date.now()/1000)-(indiaMinute()===931?0:900);let selected=-1;
+  const p=await jsonFetch('https://query1.finance.yahoo.com/v8/finance/chart/'+item.symbol+'?range=5d&interval=15m'),r=p.chart?.result?.[0],closes=r?.indicators?.quote?.[0]?.close||[],times=r?.timestamp||[],cutoff=Math.floor(Date.now()/1000)-(isMarketWindow()?900:0);let selected=-1;
   for(let i=0;i<Math.min(closes.length,times.length);i++)if(times[i]<=cutoff&&Number.isFinite(closes[i]))selected=i;
   const last=selected>=0?closes[selected]:Number(r?.meta?.chartPreviousClose||r?.meta?.previousClose),previous=Number(r?.meta?.chartPreviousClose||r?.meta?.previousClose);
   if(!Number.isFinite(last)||!Number.isFinite(previous)||previous<=0)throw new Error('No usable delayed quote');
