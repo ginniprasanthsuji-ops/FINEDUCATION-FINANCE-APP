@@ -6,6 +6,7 @@ on:
       - 'forces-pension*.js'
       - 'money-jar/**'
       - 'tests/money-jar-phase1.test.js'
+      - 'tests/money-jar-phase2.test.js'
       - 'tests/forces-pension.test.js'
       - '.github/workflows/forces-pension-tests.yml'
   pull_request:
