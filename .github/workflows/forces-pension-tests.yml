@@ -3,12 +3,12 @@ on:
   push:
     branches: [main]
     paths:
-      - 'forces-pension*.js'
+      - 'forces-pension*.js'\n      - 'money-jar/**'\n      - 'tests/money-jar-phase1.test.js'
       - 'tests/forces-pension.test.js'
       - '.github/workflows/forces-pension-tests.yml'
   pull_request:
     paths:
-      - 'forces-pension-*.js'
+      - 'forces-pension-*.js'\n      - 'money-jar/**'\n      - 'tests/money-jar-phase1.test.js'
       - 'tests/forces-pension.test.js'
       - '.github/workflows/forces-pension-tests.yml'
 jobs:
@@ -20,4 +20,4 @@ jobs:
         with:
           node-version: 22
       - run: node --check forces-pension.js && node --check forces-pension-rules.js && node --check forces-pension-calculations.js
-      - run: node --test tests/forces-pension.test.js
+      - run: node --check money-jar/money-jar-config.js && node --check money-jar/money-jar-model.js && node --check money-jar/money-jar-mock-adapters.js && node --check money-jar/money-jar.js\n      - run: node --test tests/forces-pension.test.js tests/money-jar-phase1.test.js
