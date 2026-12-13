@@ -42,3 +42,11 @@ input,select,textarea{border-radius:11px}
 button{border-radius:11px}
 @media(min-width:640px){main{padding:20px 18px 30px!important}.grid{grid-auto-flow:initial;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-columns:initial;overflow:visible}.card .emoji{height:145px}.welcome{padding:26px!important}.fin-bottom-nav{left:50%;right:auto;width:min(600px,100%);transform:translateX(-50%);border:1px solid #e4eaf2;border-bottom:0;border-radius:18px 18px 0 0}}
 @media(min-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+
+/* Native app screens: show one destination at a time */
+body>nav:not(.fin-bottom-nav){display:none!important}
+main>section:not(.fin-active-view){display:none!important}
+main>section.fin-active-view{display:block!important;animation:fin-screen-in .18s ease-out}
+@keyframes fin-screen-in{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+main{min-height:calc(100dvh - 150px)}
+#admin-login #admin-dashboard{margin-top:14px}
