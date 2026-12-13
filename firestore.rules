@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Public, read-only data written exclusively by trusted backend Admin SDK code.
+    match /publicData/{document} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /mandiLookups/{document} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /mandiRates/{document} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /weatherCache/{document} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /fuelPrices/{document} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // All application/private collections remain inaccessible to client SDKs.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
