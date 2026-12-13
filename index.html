@@ -3,6 +3,7 @@
 <head>
   <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="./app-ui.css?v=12">
+  <link rel="stylesheet" href="./money-jar/money-jar.css?v=1">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102b50">
@@ -104,6 +105,7 @@
 
 <nav>
   <button type="button" onclick="showSection('home')">Home</button>
+  <button type="button" onclick="showSection('money-jar')">Money Jar</button>
   <button type="button" onclick="showSection('products')">Financial Products</button>
   <button type="button" onclick="showSection('about')">About Us</button>
   <button type="button" onclick="showSection('admin-login')">Admin Login</button>
@@ -117,9 +119,11 @@
 <button type="button" class="fin-launcher-button" onclick="showSection('financial-calculators')"><span class="fin-launcher-icon" aria-hidden="true">🧮</span><span class="fin-launcher-label" data-i18n="homeCalc">ఫైనాన్షియల్ క్యాలిక్యులేటర్స్</span></button>
 <button type="button" class="fin-launcher-button" onclick="showSection('monthly-planner')"><span class="fin-launcher-icon" aria-hidden="true">📊</span><span class="fin-launcher-label" data-i18n="homePlanner">నెల బడ్జెట్ ప్లానర్</span></button>
 <button type="button" class="fin-launcher-button" onclick="showSection('forces-pension')"><span class="fin-launcher-icon" aria-hidden="true">🎖️</span><span class="fin-launcher-label" data-i18n="homeForcesPension">ఫోర్సెస్ పెన్షన్</span></button>
+<button type="button" class="fin-launcher-button" onclick="showSection('money-jar')"><span class="fin-launcher-icon" aria-hidden="true">🫙</span><span class="fin-launcher-label" data-i18n="homeMoneyJar">మనీ జార్</span></button>
 </div>
 </section>
 <section id="forces-pension" class="fin-screen-view" aria-label="Forces Pension"></section>
+<section id="money-jar" class="fin-screen-view" aria-label="Money Jar"></section>
 <section id="financial-calculators" class="fin-screen-view">
 <div class="fin-screen-heading"><button type="button" class="fin-back-button" onclick="showSection('home')">← Home</button><h2>Financial Calculators</h2></div>
 <section data-home-panel="calculators" class="fin-home-panel">
@@ -886,5 +890,9 @@ if ("serviceWorker" in navigator) {
 <script src="./forces-pension-rules.js?v=1" defer></script>
 <script src="./forces-pension-calculations.js?v=1" defer></script>
 <script src="./forces-pension.js?v=2" defer></script>
+<script src="./money-jar/money-jar-config.js?v=1" defer></script>
+<script src="./money-jar/money-jar-model.js?v=1" defer></script>
+<script src="./money-jar/money-jar-mock-adapters.js?v=1" defer></script>
+<script src="./money-jar/money-jar.js?v=1" defer></script>
 </body>
 </html>
