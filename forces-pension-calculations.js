@@ -6,7 +6,7 @@ function servicePension({force='army',rank='PBOR',serviceYears=0,lastEmoluments=
  if(!qualifying)return {eligible:false,monthly:0,serviceYears:Number(serviceYears)||0,reason:'Below minimum qualifying service'};
  const rate=army?r.armyServicePensionRate.value:r.capfOpsPensionRate.value;
  const base=Math.max(0,Number(lastEmoluments)||0,Number(averageEmoluments)||0);
- return {eligible:true,monthly:Math.max(r.armyMinimumPension.value,base*rate),reckonableEmoluments:base};
+ const floor=army?Number(r.armyMinimumPension.value)||0:0;\n return {eligible:true,monthly:Math.max(floor,base*rate),reckonableEmoluments:base};
 }
 function projectNps({openingBalance=0,monthlyContribution=0,annualReturn=0,years=0}){
  const b=Math.max(0,Number(openingBalance)||0),c=Math.max(0,Number(monthlyContribution)||0),y=Math.max(0,Math.floor(Number(years)||0)),r=Math.max(-99,Number(annualReturn)||0)/100;
