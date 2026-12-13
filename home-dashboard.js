@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const API='https://asia-south1-fineducation-finance-app-86376.cloudfunctions.net/api', $=id=>document.getElementById(id), C=window.FinCalculators;
+const API=window.FINEDUCATION_CONFIG?.API_BASE_URL||'', $=id=>document.getElementById(id), C=window.FinCalculators;
 const fmt=(v,d=0)=>new Intl.NumberFormat('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d}).format(Number(v)||0), money=v=>'₹'+fmt(v), showMoney=(id,v)=>{const e=$(id);if(e)e.innerHTML=money(v)+(words(v)?'<small class="fin-amount-words">'+words(v)+'</small>':'');};
 const words=v=>Math.abs(v)>=1e7?'₹'+(v/1e7).toFixed(2)+' crore':Math.abs(v)>=1e5?'₹'+(v/1e5).toFixed(2)+' lakh':'';
 const dateText=v=>v?new Date(v).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}):'Not available';
