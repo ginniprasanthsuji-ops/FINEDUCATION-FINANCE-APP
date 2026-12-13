@@ -45,4 +45,5 @@ root.ForcesPensionRules={
     familyGuide:[{title:'Family pension',text:'Confirm the applicable ordinary/special/liberalised category, eligibility, nomination and PPO records.'},{title:'Ex-gratia',text:'Eligibility depends on duty circumstances, category, official sanction and current orders.'},{title:'Scholarships',text:'Check current education assistance schemes and application windows with the relevant welfare directorate.'},{title:'Compassionate appointment',text:'Not automatic; depends on applicable recruitment rules, eligibility, vacancy and competent-authority assessment.'}]
   }
 };
+if(typeof module!=='undefined'&&module.exports)module.exports=root.ForcesPensionRules;
 })(typeof window!=='undefined'?window:globalThis);
