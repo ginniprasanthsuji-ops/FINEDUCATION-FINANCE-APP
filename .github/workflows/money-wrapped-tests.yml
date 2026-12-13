@@ -5,6 +5,7 @@ on:
     paths:
       - 'money-wrapped/**'
       - 'tests/money-wrapped-phase1.test.js'
+      - 'tests/money-wrapped-phase2.test.js'
       - '.github/workflows/money-wrapped-tests.yml'
   pull_request:
     paths:
@@ -21,4 +22,5 @@ jobs:
       - run: node --check money-wrapped/i18n.js
       - run: node --check money-wrapped/engine.js
       - run: node --check money-wrapped/money-wrapped.js
-      - run: node --test tests/money-wrapped-phase1.test.js
+      - run: node --check money-wrapped/parsers.js
+      - run: node --test tests/money-wrapped-phase1.test.js tests/money-wrapped-phase2.test.js
