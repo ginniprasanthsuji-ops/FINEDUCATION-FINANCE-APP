@@ -9,13 +9,14 @@ const express=require('express'),cors=require('cors'),crypto=require('node:crypt
 initializeApp();
 const db=getFirestore(),DATA_GOV_IN_API_KEY=defineSecret('DATA_GOV_IN_API_KEY'),REGION='asia-south1';
 const ADMIN_UID=process.env.ADMIN_UID||'3moc9nQJlnVD32IQ6SzbxW6n2T03';
-const ORIGINS=new Set(['https://fineducationinstitute.online','https://www.fineducationinstitute.online','http://fineducationinstitute.online','http://www.fineducationinstitute.online','http://localhost:5000','http://127.0.0.1:5500']);
+const ORIGINS=new Set(['https://fineducationinstitute.online','https://www.fineducationinstitute.online','http://localhost:5000','http://127.0.0.1:5500']);
 const app=express();
 app.use(cors({origin(origin,cb){if(!origin||ORIGINS.has(origin))return cb(null,true);return cb(new Error('Origin not allowed'));},methods:['GET','POST','OPTIONS'],allowedHeaders:['Content-Type','Authorization']}));
 app.use(express.json({limit:'32kb'}));
 async function jsonFetch(url,options={}){const r=await fetch(url,{...options,headers:{'User-Agent':'FINEDUCATION-FINANCE/1.0',...(options.headers||{})},signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error('Provider HTTP '+r.status);return r.json();}
 function safeKey(v){return String(v||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);}
-function indiaMinute(d=new Date()){const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d),g=t=>p.find(x=>x.type===t)?.value;return Number(g('hour'))*60+Number(g('minute'));}\nfunction isMarketWindow(d=new Date()){const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Kolkata',weekday:'short'}).formatToParts(d),day=({Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6})[p.find(x=>x.type==='weekday')?.value],mins=indiaMinute(d);return day>=1&&day<=5&&mins>=555&&mins<=931;}
+function indiaMinute(d=new Date()){const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d),g=t=>p.find(x=>x.type===t)?.value;return Number(g('hour'))*60+Number(g('minute'));}
+function isMarketWindow(d=new Date()){const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Kolkata',weekday:'short'}).formatToParts(d),day=({Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6})[p.find(x=>x.type==='weekday')?.value],mins=indiaMinute(d);return day>=1&&day<=5&&mins>=555&&mins<=931;}
 async function saveLastGood(ref,data,source){await ref.set({...data,source,updatedAt:FieldValue.serverTimestamp(),updatedAtIso:new Date().toISOString(),stale:false},{merge:true});}
 async function markStale(ref,error){const snap=await ref.get();if(snap.exists)await ref.set({stale:true,lastError:String(error.message||error).slice(0,240),checkedAt:FieldValue.serverTimestamp()},{merge:true});else await ref.set({stale:true,unavailable:true,lastError:String(error.message||error).slice(0,240),checkedAt:FieldValue.serverTimestamp()},{merge:true});}
 async function updateTicker(){
@@ -58,7 +59,7 @@ async function updateMandi(){
  }
  await saveLastGood(db.doc('publicData/mandiStatus'),{totalSaved,pages,refreshedAt:new Date().toISOString()},'data.gov.in Agmarknet');
 }
-app.get('/health',(req,res)=>res.json({ok:true,service:'fineducation-finance-api',region:REGION}));
+app.get('/health',(req,res)=>res.status(200).json({status:'ok',time:new Date().toISOString(),service:'fineducation-finance-api',region:REGION}));
 app.get('/home',async(req,res)=>{try{const ids=['marketTicker','metals','mandiStatus'],docs=await Promise.all(ids.map(id=>db.doc('publicData/'+id).get())),data={};docs.forEach((d,i)=>data[ids[i]]=d.exists?d.data():null);res.set('Cache-Control','public, max-age=30, stale-while-revalidate=120').json(data);}catch(e){res.status(503).json({error:'Dashboard data is temporarily unavailable.'});}});
 app.get('/fuel',async(req,res)=>{const city=String(req.query.city||'').trim();if(!city||city.length>80)return res.status(400).json({error:'Enter a valid city.'});try{const s=await db.doc('fuelPrices/'+safeKey(city)).get();if(!s.exists)return res.status(404).json({error:'No fuel price has been entered for this city yet.'});res.set('Cache-Control','public, max-age=60').json(s.data());}catch(e){res.status(503).json({error:'Fuel prices are temporarily unavailable.'});}});
 app.get('/mandi/filters',async(req,res)=>{const {state='',district='',market=''}=req.query,type=!state?'state':!district?'district':!market?'market':'commodity';try{let q=db.collection('mandiLookups').where('type','==',type);if(state)q=q.where('state','==',String(state));if(district)q=q.where('district','==',String(district));if(market)q=q.where('market','==',String(market));const s=await q.limit(3000).get(),options=[...new Set(s.docs.map(d=>d.data().value).filter(Boolean))].sort();res.set('Cache-Control','public, max-age=300').json({options,count:options.length});}catch(e){res.status(503).json({error:'Mandi filters are temporarily unavailable.'});}});
