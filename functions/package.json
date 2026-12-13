@@ -2,11 +2,14 @@
   "name": "fineducation-finance-functions",
   "private": true,
   "main": "index.js",
-  "engines": { "node": "22" },
+  "engines": {
+    "node": "22"
+  },
   "scripts": {
-    "test": "node --test ../tests/*.test.js",
+    "test": "node --test ../tests/*.test.js test/*.test.js",
     "emulate": "firebase emulators:start --only functions,firestore",
-    "deploy": "firebase deploy --only functions"
+    "deploy": "firebase deploy --only functions",
+    "test:rules": "firebase emulators:exec --config ../firebase.json --only firestore --project demo-fineducation-rules \"node --test test/firestore.rules.test.js\""
   },
   "dependencies": {
     "cors": "^2.8.5",
@@ -14,5 +17,9 @@
     "firebase-admin": "^13.0.2",
     "firebase-functions": "^6.3.2"
   },
-  "devDependencies": { "firebase-tools": "^14.7.0" }
+  "devDependencies": {
+    "firebase-tools": "^14.7.0",
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.0.2"
+  }
 }
