@@ -1,0 +1,23 @@
+/* Money Jar — isolated Phase 1 styles */
+#money-jar{--mj-green:#087f5b;color:#163b32;padding-bottom:22px}
+#money-jar .mj-head{display:flex;gap:12px;align-items:center;margin:5px 0 14px}
+#money-jar .mj-head h2{margin:0;font-size:24px}#money-jar .mj-head p{margin:4px 0;color:#64748b;font-size:13px}
+#money-jar .mj-back{background:#e9f5ef;color:#087f5b;min-height:42px}
+#money-jar .mj-test{background:#fff4d6;color:#795500;border:1px solid #f1d58a;padding:12px;border-radius:12px;font-size:12px;font-weight:900;text-align:center}
+#money-jar .mj-notice{margin:10px 0;padding:12px;background:#f1f8f5;border-radius:12px;font-size:12px;line-height:1.55}
+#money-jar .mj-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+#money-jar .mj-summary>div{background:#e9f5ef;padding:14px;border-radius:14px;display:grid;gap:5px}
+#money-jar .mj-summary small{font-size:11px;color:#4e6a60}#money-jar .mj-summary strong{font-size:25px;color:#087f5b}
+#money-jar .mj-tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 12px}
+#money-jar .mj-tabs button{flex:0 0 auto;background:#edf5f1;color:#23624c;min-height:44px;font-size:12px}
+#money-jar .mj-card{background:#fff;border:1px solid #e3eee8;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 4px 14px #0b49300d}
+#money-jar .mj-card h3{margin:0 0 12px;font-size:19px}
+#money-jar label{display:block;font-size:13px;font-weight:700;margin:12px 0}
+#money-jar input,#money-jar select{min-height:46px;border:1px solid #cadbd2}
+#money-jar .mj-primary{background:#087f5b;color:white;min-height:48px;width:100%;margin:8px 0}
+#money-jar .mj-group{display:grid;text-align:left;width:100%;gap:5px;padding:14px;background:white;color:#163b32;border:1px solid #e0ece5;margin:7px 0;border-radius:13px}
+#money-jar .mj-group strong{font-size:16px}#money-jar .mj-group small,#money-jar .mj-muted{color:#64748b;font-size:12px}
+#money-jar .mj-stats{display:grid;gap:8px;padding:12px;background:#eff8f3;border-radius:12px;font-weight:800}
+#money-jar .mj-empty{text-align:center;padding:26px 16px;color:#64748b}
+#money-jar .mj-footer{font-size:11px;line-height:1.5;color:#64748b;text-align:center;padding:15px 4px}
+@media(prefers-color-scheme:dark){#money-jar .mj-card,#money-jar .mj-group{background:#142b43;color:#e8f0f8;border-color:#29445f}#money-jar .mj-notice,#money-jar .mj-stats,#money-jar .mj-summary>div{background:#183b37;color:#e8f0f8}#money-jar .mj-head p,#money-jar .mj-muted,#money-jar .mj-footer{color:#b5c4d4}}
