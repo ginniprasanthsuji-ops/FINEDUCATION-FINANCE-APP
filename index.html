@@ -110,17 +110,26 @@
 
 <main>
   
-<section id="home" class="welcome fin-home-dashboard">
-  <section data-home-panel="calculators" class="fin-home-panel">
+<section id="home" class="fin-active-view fin-launcher-screen">
+<div class="fin-launcher-grid">
+<button type="button" class="fin-launcher-button" onclick="showSection('financial-calculators')"><span class="fin-launcher-icon" aria-hidden="true">🧮</span><span class="fin-launcher-te">ఫైనాన్షియల్ క్యాలిక్యులేటర్స్</span><span class="fin-launcher-en">Financial Calculators</span></button>
+<button type="button" class="fin-launcher-button" onclick="showSection('monthly-planner')"><span class="fin-launcher-icon" aria-hidden="true">📊</span><span class="fin-launcher-te">నెల బడ్జెట్ ప్లానర్</span><span class="fin-launcher-en">Monthly Planner</span></button>
+</div>
+</section>
+<section id="financial-calculators" class="fin-screen-view">
+<div class="fin-screen-heading"><button type="button" class="fin-back-button" onclick="showSection('home')">← Home</button><h2>Financial Calculators</h2></div>
+<section data-home-panel="calculators" class="fin-home-panel">
     <div class="fin-section-title"><div><span class="fin-eyebrow">PLAN WITH CLARITY</span><h3>Financial Calculators</h3></div><span class="fin-mini-badge">Live results</span></div>
-    <div class="fin-subtabs" role="tablist" aria-label="Calculator type">
-      <button type="button" data-calc-tab="tax" class="active" role="tab" aria-selected="true">Income Tax</button>
-      <button type="button" data-calc-tab="sip" role="tab" aria-selected="false">SIP</button>
-      <button type="button" data-calc-tab="emi" role="tab" aria-selected="false">EMI / Loan</button>
-      <button type="button" data-calc-tab="fd" role="tab" aria-selected="false">FD</button>
-    </div>
+    <div id="calculator-categories" class="fin-subtabs fin-calculator-category-list" role="group" aria-label="Calculator categories">
+<button type="button" data-calc-tab="fd">FD</button>
+<button type="button" data-calc-tab="sip">SIP</button>
+<button type="button" data-calc-tab="emi">EMI</button>
+<button type="button" data-calc-tab="tax">Income Tax</button>
+</div>
+<div id="calculator-detail" hidden>
+<button type="button" id="calculator-back" class="fin-back-button">← Back to calculators</button>
 
-    <div data-calc-panel="tax" class="fin-calc-panel"><div class="fin-calc-intro"><h4>Income Tax Calculator</h4><p>Estimate income tax under the New Tax Regime for FY 2026–27.</p></div><div class="fin-input-card"><label for="taxSalary">Gross salary <span id="taxGrossLabel" class="fin-input-value">₹12,00,000 yearly</span></label><div class="fin-input-row"><input id="taxSalary" type="number" min="0" max="100000000" step="10000" value="1200000"><label class="fin-toggle"><input id="taxMonthly" type="checkbox"> Enter monthly salary</label></div><input id="taxSalaryRange" type="range" min="0" max="5000000" step="10000" value="1200000" aria-label="Gross annual salary slider"></div><div class="fin-result-grid"><div class="fin-result-card fin-result-highlight"><small>New Regime · Estimated yearly tax</small><strong id="taxNewValue">₹0</strong></div></div><div class="fin-regime-note"><strong>New Tax Regime calculation</strong><p id="taxNote">Simplified educational estimate. Verify with official sources.</p></div><p class="fin-footnote">Illustrative estimate for salaried individuals. Actual tax may vary based on income type, surcharge and applicable rules.</p></div>
+    <div data-calc-panel="tax" class="fin-calc-panel" hidden><div class="fin-calc-intro"><h4>Income Tax Calculator</h4><p>Estimate income tax under the New Tax Regime for FY 2026–27.</p></div><div class="fin-input-card"><label for="taxSalary">Gross salary <span id="taxGrossLabel" class="fin-input-value">₹12,00,000 yearly</span></label><div class="fin-input-row"><input id="taxSalary" type="number" min="0" max="100000000" step="10000" value="1200000"><label class="fin-toggle"><input id="taxMonthly" type="checkbox"> Enter monthly salary</label></div><input id="taxSalaryRange" type="range" min="0" max="5000000" step="10000" value="1200000" aria-label="Gross annual salary slider"></div><div class="fin-result-grid"><div class="fin-result-card fin-result-highlight"><small>New Regime · Estimated yearly tax</small><strong id="taxNewValue">₹0</strong></div></div><div class="fin-regime-note"><strong>New Tax Regime calculation</strong><p id="taxNote">Simplified educational estimate. Verify with official sources.</p></div><p class="fin-footnote">Illustrative estimate for salaried individuals. Actual tax may vary based on income type, surcharge and applicable rules.</p></div>
     <div data-calc-panel="sip" class="fin-calc-panel" hidden>
       <div class="fin-calc-intro"><h4>SIP Calculator</h4><p>Estimate long-term growth with or without an annual step-up.</p></div>
       <div class="fin-input-grid">
@@ -159,50 +168,68 @@
       <div class="fin-chart-card"><h5>Deposit growth</h5><div id="fdChart" class="fin-chart"></div></div><h5>Year-wise growth</h5><div id="fdTable"></div>
       <p class="fin-footnote">Illustrative estimate. Actual bank compounding, payout options, TDS and premature-withdrawal rules may differ.</p>
     </div>
-  </section>
-
-  
-
-  
-
-  
-
-  
-  
+  </div>
+</section>
+</section>
+<section id="monthly-planner" class="fin-screen-view">
+<div class="fin-screen-heading"><button type="button" class="fin-back-button" onclick="showSection('home')">← Home</button><h2>నెల బడ్జెట్ ప్లానర్</h2></div>
+<div class="fin-planner-card">
+<h3>నెల బడ్జెట్</h3>
+<div class="fin-planner-salary"><label for="plannerSalary">నెల జీతం (₹)</label><input id="plannerSalary" type="number" min="0" step="500" value="50000" inputmode="numeric"></div>
+<div id="plannerRemaining" class="fin-planner-remaining" aria-live="polite"></div>
+<div id="plannerSmartRedirect" class="fin-planner-smart" aria-live="polite"></div>
+<div id="plannerAllocations" class="fin-planner-allocations">
+<div class="fin-budget-row" data-budget="home"><label for="budgetHome">ఇంటి ఖర్చులు</label><strong id="budgetHomeValue">₹20,000</strong><input id="budgetHome" type="range" min="0" max="50000" step="500" value="20000"></div>
+<div class="fin-budget-row" data-budget="emi"><label for="budgetEmi">EMI</label><strong id="budgetEmiValue">₹10,000</strong><input id="budgetEmi" type="range" min="0" max="50000" step="500" value="10000"></div>
+<div class="fin-budget-row" data-budget="sip"><label for="budgetSip">SIP</label><strong id="budgetSipValue">₹8,000</strong><input id="budgetSip" type="range" min="0" max="50000" step="500" value="8000"></div>
+<div class="fin-budget-row" data-budget="emergency"><label for="budgetEmergency">ఎమర్జెన్సీ ఫండ్</label><strong id="budgetEmergencyValue">₹4,000</strong><input id="budgetEmergency" type="range" min="0" max="50000" step="500" value="4000"></div>
+<div class="fin-budget-row" data-budget="insurance"><label for="budgetInsurance">ఇన్సూరెన్స్</label><strong id="budgetInsuranceValue">₹3,000</strong><input id="budgetInsurance" type="range" min="0" max="50000" step="500" value="3000"></div>
+<div class="fin-budget-row" data-budget="other"><label for="budgetOther">ఇతరాలు</label><strong id="budgetOtherValue">₹5,000</strong><input id="budgetOther" type="range" min="0" max="50000" step="500" value="5000"></div>
+</div>
+<div id="plannerStackedBar" class="fin-planner-stacked" role="img" aria-label="Budget allocation breakdown"></div>
+<div id="plannerLegend" class="fin-planner-legend"></div>
+<button type="button" id="plannerWhatsapp" class="fin-planner-whatsapp">SIP కోసం మాట్లాడండి</button>
+</div>
+<div class="fin-mindmap-card">
+<h3>ప్రతి రూపాయికి ఒక పని</h3>
+<div id="plannerMindmap" class="fin-mindmap-wrap"></div>
+<p class="fin-mindmap-caption">ఉదాహరణ: ఇది మీ జీతం ప్రకారం లెక్కించబడింది</p>
+</div>
+<p class="fin-planner-disclaimer">Mutual fund investments are subject to market risks. This is a planning tool, not investment advice.</p>
 </section>
 
   <section id="products">
     <h2>Explore Products</h2>
     <div class="grid">
-      <article class="card">
+      <article class="card" id="product-mutual-funds">
         <div class="emoji">📈</div>
         <h3>Mutual Funds</h3>
         <p>Explore mutual fund services through our partner.</p>
         <button type="button" onclick="openPartner('mutual_funds')">Explore</button>
       </article>
 
-      <article class="card">
+      <article class="card" id="product-loans">
         <div class="emoji">🏦</div>
         <h3>Loans</h3>
         <p>Access loan enquiry services through our partner.</p>
         <button type="button" onclick="openPartner('loans')">Explore</button>
       </article>
 
-      <article class="card">
+      <article class="card" id="product-insurance">
         <div class="emoji">🛡️</div>
         <h3>Insurance</h3>
         <p>Explore insurance information through our partner.</p>
         <button type="button" onclick="openPartner('insurance')">Explore</button>
       </article>
 
-      <article class="card">
+      <article class="card" id="product-credit-cards">
         <div class="emoji">💳</div>
         <h3>Credit Cards</h3>
         <p>View credit card options through our partner.</p>
         <button type="button" onclick="openPartner('credit_cards')">Explore</button>
       </article>
 
-      <article class="card">
+      <article class="card" id="product-bonds">
         <div class="emoji">📜</div>
         <h3>Bonds</h3>
         <p>Bond services will be added after an authorized partner is configured.</p>
@@ -397,10 +424,37 @@
     analytics = null;
   });
 
-  window.getFirebaseIdToken = async function () { return auth.currentUser ? auth.currentUser.getIdToken() : null; };\n\n  window.showSection = function (id) {
+  window.getFirebaseIdToken = async function () { return auth.currentUser ? auth.currentUser.getIdToken() : null; };\n\n  window.showSection = function (id, options = {}) {
     const section = document.getElementById(id);
-    if (section) section.scrollIntoView({ behavior: "smooth" });
+    if (!section) return;
+    document.querySelectorAll("main > section").forEach(view => view.classList.toggle("fin-active-view", view === section));
+    if (id === "products" && options.tab) {
+      const productIds = { mutual_funds: "product-mutual-funds", loans: "product-loans" };
+      const target = document.getElementById(productIds[options.tab] || "");
+      document.querySelectorAll("#products .card").forEach(card => card.classList.remove("fin-product-target"));
+      if (target) { target.classList.add("fin-product-target"); target.scrollIntoView({block:"center",behavior:"smooth"}); }
+    } else if (id !== "products") {
+      document.querySelectorAll("#products .card").forEach(card => card.classList.remove("fin-product-target"));
+    }
+    if (!options.noHistory) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("tab");
+      if (options.tab) url.searchParams.set("tab", options.tab);
+      url.hash = id;
+      window.history.pushState({view:id,tab:options.tab||null}, "", url);
+    }
+    if (!options.skipScroll) window.scrollTo({top:0,behavior:"auto"});
   };
+  window.addEventListener("popstate", () => {
+    const id = (location.hash || "#home").slice(1);
+    const tab = new URLSearchParams(location.search).get("tab");
+    window.showSection(id, {noHistory:true,tab,skipScroll:true});
+  });
+  document.addEventListener("DOMContentLoaded", () => {
+    const initial = (location.hash || "#home").slice(1);
+    const tab = new URLSearchParams(location.search).get("tab");
+    window.showSection(document.getElementById(initial) ? initial : "home", {noHistory:true,tab,skipScroll:true});
+  });
 
   const partnerLinks = {
     mutual_funds:
@@ -811,5 +865,6 @@ if ("serviceWorker" in navigator) {
 <a class="fin-whatsapp-fab" href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE%2C%20I%20need%20information%20about%20your%20financial%20services." target="_blank" rel="noopener noreferrer" aria-label="Chat with FINEDUCATION on WhatsApp" title="WhatsApp Enquiry">
   <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.02 3.2A12.7 12.7 0 0 0 5.1 22.38L3.3 28.9l6.68-1.75A12.7 12.7 0 1 0 16.02 3.2Zm0 23.1c-1.95 0-3.86-.52-5.53-1.5l-.4-.23-3.96 1.04 1.06-3.86-.26-.42a10.5 10.5 0 1 1 9.09 4.97Zm5.76-7.86c-.31-.16-1.85-.91-2.14-1.02-.29-.1-.5-.16-.71.16-.21.31-.81 1.02-.99 1.23-.18.21-.36.23-.67.08-.31-.16-1.32-.49-2.52-1.55-.93-.83-1.56-1.85-1.74-2.16-.18-.31-.02-.48.14-.64.14-.14.31-.36.47-.54.16-.18.21-.31.31-.52.1-.21.05-.39-.03-.55-.08-.16-.71-1.7-.97-2.33-.26-.61-.52-.53-.71-.54h-.61c-.21 0-.55.08-.84.39-.29.31-1.1 1.07-1.1 2.61s1.13 3.03 1.29 3.24c.16.21 2.22 3.39 5.38 4.75.75.32 1.34.52 1.8.66.76.24 1.45.21 2 .13.61-.09 1.85-.76 2.11-1.49.26-.73.26-1.36.18-1.49-.08-.13-.29-.21-.6-.37Z"/></svg>
 </a>
-<script src="./functions/calculators.js" defer></script>\n<script src="./home-dashboard.js?v=3" defer></script>\n</body>
+<script src="./functions/calculators.js" defer></script>\n<script src="./home-dashboard.js?v=4" defer></script>
+<script src="./monthly-planner.js" defer></script>\n</body>
 </html>
