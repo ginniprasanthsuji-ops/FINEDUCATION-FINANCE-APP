@@ -96,6 +96,12 @@
 </head>
 
 <body>
+<div class="fin-market-strip" role="status" aria-live="polite">
+  <div class="fin-market-item"><span class="fin-market-name">NIFTY 50</span><strong id="niftyValue">Loading…</strong><span id="niftyValueChange" class="fin-change">--</span></div>
+  <div class="fin-market-item"><span class="fin-market-name">SENSEX</span><strong id="sensexValue">Loading…</strong><span id="sensexValueChange" class="fin-change">--</span></div>
+  <div class="fin-market-meta"><span id="tickerState">Delayed ~15 min</span><small>Last updated: <span id="tickerUpdated">Waiting for data</span></small></div>
+</div>
+
 <header>
   <h1>FINEDUCATION FINANCE</h1>
   <p>Your financial services access point</p>
@@ -109,11 +115,7 @@
 </nav>
 
 <main>
-  <div class="fin-market-strip" role="status" aria-live="polite">
-  <div class="fin-market-item"><span class="fin-market-name">NIFTY 50</span><strong id="niftyValue">Loading…</strong><span id="niftyValueChange" class="fin-change">--</span></div>
-  <div class="fin-market-item"><span class="fin-market-name">SENSEX</span><strong id="sensexValue">Loading…</strong><span id="sensexValueChange" class="fin-change">--</span></div>
-  <div class="fin-market-meta"><span id="tickerState">Delayed ~15 min</span><small>Last updated: <span id="tickerUpdated">Waiting for data</span></small></div>
-</div>
+  
 <section id="home" class="welcome fin-home-dashboard">
   <div class="fin-home-heading"><div><span class="fin-eyebrow">FINEDUCATION FINANCE</span><h2>Financial Tools &amp; Daily Rates</h2><p>Calculators, market information and useful daily updates.</p></div><span class="fin-home-mark" aria-hidden="true">₹</span></div>
   <div id="homeTabs" class="fin-home-tabs" role="tablist" aria-label="Home dashboard">
@@ -164,8 +166,8 @@
         <div class="fin-input-card"><label>Monthly investment</label><input id="sipAmount" type="number" min="0" value="5000"><input id="sipAmountRange" type="range" min="500" max="100000" step="500" value="5000"></div>
         <div class="fin-input-card"><label>Expected annual return (%)</label><input id="sipReturn" type="number" min="0" max="40" step=".5" value="12"><input id="sipReturnRange" type="range" min="0" max="30" step=".5" value="12"></div>
         <div class="fin-input-card"><label>Investment period (years)</label><input id="sipYears" type="number" min="1" max="40" value="10"><input id="sipYearsRange" type="range" min="1" max="40" value="10"></div>
-        <label class="fin-input-card">Annual step-up (%)<input id="sipStep" type="number" min="0" max="50" value="10"></label>
-        <label class="fin-input-card">Inflation (%)<input id="sipInflation" type="number" min="0" max="20" step=".5" value="6"></label>
+        <div class="fin-input-card"><label>Annual step-up (%)</label><input id="sipStep" type="number" min="0" max="50" value="10"><input id="sipStepRange" type="range" min="0" max="30" value="10"></div>
+        <div class="fin-input-card"><label>Inflation (%)</label><input id="sipInflation" type="number" min="0" max="20" step=".5" value="6"><input id="sipInflationRange" type="range" min="0" max="15" step=".5" value="6"></div>
       </div>
       <div class="fin-result-grid"><div class="fin-result-card"><small>Total invested</small><strong id="sipInvested">₹0</strong></div><div class="fin-result-card fin-result-highlight"><small>Future value</small><strong id="sipFuture">₹0</strong></div><div class="fin-result-card"><small>Wealth gained</small><strong id="sipGain">₹0</strong></div><div class="fin-result-card"><small>Inflation-adjusted value</small><strong id="sipReal">₹0</strong></div></div>
       <div id="sipCompare" class="fin-compare-grid"></div><div class="fin-chart-card"><h5>Investment growth</h5><div id="sipChart" class="fin-chart"></div></div><h5>Year-wise projection</h5><div id="sipTable"></div>
