@@ -96,9 +96,6 @@
 </head>
 
 <body>
-
-</div>
-
 <header>
   <h1>FINEDUCATION FINANCE</h1>
   <p>Your financial services access point</p>
@@ -114,8 +111,6 @@
 <main>
   
 <section id="home" class="welcome fin-home-dashboard">
-
-
   <section data-home-panel="calculators" class="fin-home-panel">
     <div class="fin-section-title"><div><span class="fin-eyebrow">PLAN WITH CLARITY</span><h3>Financial Calculators</h3></div><span class="fin-mini-badge">Live results</span></div>
     <div class="fin-subtabs" role="tablist" aria-label="Calculator type">
@@ -125,31 +120,7 @@
       <button type="button" data-calc-tab="fd" role="tab" aria-selected="false">FD</button>
     </div>
 
-    <div data-calc-panel="tax" class="fin-calc-panel">
-      <div class="fin-calc-intro"><h4>Income Tax Calculator</h4><p>Compare estimated tax under the Old and New Tax Regimes for FY 2026–27.</p></div>
-      <div class="fin-input-card"><label for="taxSalary">Gross salary <span id="taxGrossLabel" class="fin-input-value">₹12,00,000 yearly</span></label><div class="fin-input-row"><input id="taxSalary" type="number" min="0" max="100000000" step="10000" value="1200000"><label class="fin-toggle"><input id="taxMonthly" type="checkbox"> Enter monthly salary</label></div><input id="taxSalaryRange" type="range" min="0" max="5000000" step="10000" value="1200000" aria-label="Gross annual salary slider"></div>
-      <div class="fin-result-grid">
-        <div class="fin-result-card"><small>Old regime · No optional savings</small><strong id="taxOldNoSavings">₹0</strong></div>
-        <div class="fin-result-card"><small>New regime · Estimated tax</small><strong id="taxNewValue">₹0</strong></div>
-        <div class="fin-result-card fin-result-highlight"><small>Minimum estimated yearly tax</small><strong id="taxMinValue">₹0</strong></div>
-        <div class="fin-result-card"><small>Potential yearly tax saved</small><strong id="taxSaveValue">₹0</strong><small>Monthly equivalent: <b id="taxMonthlySave">₹0</b></small></div>
-      </div>
-      <div class="fin-regime-note"><strong id="taxBestRegime">Comparing both regimes…</strong><p id="taxNote">Simplified educational estimate. Verify with official sources.</p></div>
-      <h5>Section-wise savings guide</h5>
-      <p class="fin-muted">Estimated benefit depends on your taxable income, eligibility and the applicable marginal tax rate.</p>
-      <div id="taxSavingsTable"></div>
-      <details class="fin-details"><summary>What I already invest or pay</summary><p class="fin-muted">Enter eligible amounts to estimate tax after your existing deductions under the Old Regime.</p><div class="fin-input-grid">
-        <label>80C investments<input id="tax80c" type="number" min="0" max="150000" value="0"></label>
-        <label>Additional NPS · 80CCD(1B)<input id="taxNps" type="number" min="0" max="50000" value="0"></label>
-        <label>Health insurance · 80D<input id="tax80d" type="number" min="0" max="100000" value="0"></label>
-        <label>Home-loan interest · 24(b)<input id="taxHomeLoan" type="number" min="0" max="200000" value="0"></label>
-        <label>Education-loan interest · 80E<input id="tax80e" type="number" min="0" value="0"></label>
-        <label>Savings interest · 80TTA<input id="tax80tta" type="number" min="0" max="10000" value="0"></label>
-        <label>Eligible donations · 80G<input id="tax80g" type="number" min="0" value="0"></label>
-      </div><div class="fin-result-card"><small>Estimated Old Regime tax with entered amounts</small><strong id="taxEnteredValue">₹0</strong></div></details>
-      <p class="fin-footnote">Simplified salaried-individual estimate. Surcharge marginal relief, special-rate income, age-based old-regime exemption limits and individual eligibility conditions may change the result. Verify with official sources.</p>
-    </div>
-
+    <div data-calc-panel="tax" class="fin-calc-panel"><div class="fin-calc-intro"><h4>Income Tax Calculator</h4><p>Estimate income tax under the New Tax Regime for FY 2026–27.</p></div><div class="fin-input-card"><label for="taxSalary">Gross salary <span id="taxGrossLabel" class="fin-input-value">₹12,00,000 yearly</span></label><div class="fin-input-row"><input id="taxSalary" type="number" min="0" max="100000000" step="10000" value="1200000"><label class="fin-toggle"><input id="taxMonthly" type="checkbox"> Enter monthly salary</label></div><input id="taxSalaryRange" type="range" min="0" max="5000000" step="10000" value="1200000" aria-label="Gross annual salary slider"></div><div class="fin-result-grid"><div class="fin-result-card fin-result-highlight"><small>New Regime · Estimated yearly tax</small><strong id="taxNewValue">₹0</strong></div></div><div class="fin-regime-note"><strong>New Tax Regime calculation</strong><p id="taxNote">Simplified educational estimate. Verify with official sources.</p></div><p class="fin-footnote">Illustrative estimate for salaried individuals. Actual tax may vary based on income type, surcharge and applicable rules.</p></div>
     <div data-calc-panel="sip" class="fin-calc-panel" hidden>
       <div class="fin-calc-intro"><h4>SIP Calculator</h4><p>Estimate long-term growth with or without an annual step-up.</p></div>
       <div class="fin-input-grid">
@@ -189,6 +160,16 @@
       <p class="fin-footnote">Illustrative estimate. Actual bank compounding, payout options, TDS and premature-withdrawal rules may differ.</p>
     </div>
   </section>
+
+  
+
+  
+
+  
+
+  
+  
+</section>
 
   <section id="products">
     <h2>Explore Products</h2>
@@ -268,7 +249,10 @@
   <section id="admin-login" class="status">
     <h2>Admin Login</h2>
     <form id="adminLoginForm">
-      <label for="adminPassword">Cloudflare Admin Token</label>
+      <label for="adminEmail">Admin Email</label>
+      <input type="email" id="adminEmail" autocomplete="username" required>
+
+      <label for="adminPassword">Password</label>
       <input type="password" id="adminPassword"
              autocomplete="current-password" required>
 
@@ -284,7 +268,7 @@
       <h3>Total Referral Clicks</h3>
       <p id="totalClicks">Loading...</p>
       <p id="clickMessage" class="notice">
-        Counts are loaded from Cloudflare D1.
+        Counts are loaded from Firestore.
       </p>
     </div>
 
@@ -365,9 +349,6 @@
 
     <button type="button" id="adminLogout">Logout</button>
   </section>
-<a class="fin-whatsapp-fab" href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE%2C%20I%20need%20information%20about%20your%20financial%20services." target="_blank" rel="noopener noreferrer" aria-label="Chat with FINEDUCATION on WhatsApp" title="WhatsApp Enquiry">
-  <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.02 3.2A12.7 12.7 0 0 0 5.1 22.38L3.3 28.9l6.68-1.75A12.7 12.7 0 1 0 16.02 3.2Zm0 23.1c-1.95 0-3.86-.52-5.53-1.5l-.4-.23-3.96 1.04 1.06-3.86-.26-.42a10.5 10.5 0 1 1 9.09 4.97Zm5.76-7.86c-.31-.16-1.85-.91-2.14-1.02-.29-.1-.5-.16-.71.16-.21.31-.81 1.02-.99 1.23-.18.21-.36.23-.67.08-.31-.16-1.32-.49-2.52-1.55-.93-.83-1.56-1.85-1.74-2.16-.18-.31-.02-.48.14-.64.14-.14.31-.36.47-.54.16-.18.21-.31.31-.52.1-.21.05-.39-.03-.55-.08-.16-.71-1.7-.97-2.33-.26-.61-.52-.53-.71-.54h-.61c-.21 0-.55.08-.84.39-.29.31-1.1 1.07-1.1 2.61s1.13 3.03 1.29 3.24c.16.21 2.22 3.39 5.38 4.75.75.32 1.34.52 1.8.66.76.24 1.45.21 2 .13.61-.09 1.85-.76 2.11-1.49.26-.73.26-1.36.18-1.49-.08-.13-.29-.21-.6-.37Z"/></svg>
-</a>
 </main>
 
 <footer>
@@ -375,22 +356,453 @@
 </footer>
 
 <script type="module">
-  const API=window.FINEDUCATION_CONFIG?.API_BASE_URL||'';
-  const $=id=>document.getElementById(id);
-  let adminToken='',savedLeadDocs=[];
-  const productLabels={mutual_funds:'Mutual Funds',loans:'Loans',insurance:'Insurance',credit_cards:'Credit Cards'};
-  const money=v=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(v)||0);
-  async function api(path,options={}){const response=await fetch(API+'/api'+path,{...options,headers:{'Content-Type':'application/json',...(adminToken?{Authorization:'Bearer '+adminToken}:{}),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Request failed ('+response.status+')');return data;}
-  window.showSection=id=>$(id)?.scrollIntoView({behavior:'smooth'});
-  window.openPartner=async product=>{const links={mutual_funds:'https://zfunds.in/visiting-card/caa2db3c-242b-4631-8726-de28a1b8a923',loans:'https://crm.oneandro.com/short/O6BeN8',insurance:'https://advisor.turtlemintinsurance.com/profile/GIN3217335/ginni_prasanth',credit_cards:'https://leads.banksathi.com/?h=M29DSC9uZi9ONG1Jc3J5RUtRUGhMdz09'};const url=links[product];if(!url){alert('Partner link is not configured.');return;}const tab=window.open(url,'_blank','noopener');try{await fetch(API+'/api/referrals/click',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product})});}catch(e){console.warn('Referral tracking unavailable.');}if(!tab)window.location.href=url;};
-  function showAdmin(allowed){$('admin-dashboard').classList.toggle('hidden',!allowed);$('adminLoginForm').classList.toggle('hidden',allowed);$('adminLogout').classList.toggle('hidden',!allowed);}
-  function renderLeads(){const q=$('leadSearch').value.trim().toLowerCase(),host=$('leadList');host.replaceChildren();const rows=savedLeadDocs.filter(x=>[x.reference,x.product,productLabels[x.product],x.status].join(' ').toLowerCase().includes(q));$('leadSearchMessage').textContent=rows.length+' lead(s) shown';if(!rows.length){host.textContent=q?'No matching leads found.':'No saved leads yet.';return;}rows.forEach(x=>{const card=document.createElement('div');card.className='metric';const title=document.createElement('strong');title.textContent=x.reference;const detail=document.createElement('p');detail.textContent=(productLabels[x.product]||x.product)+' — '+x.status;const actions=document.createElement('div');actions.className='lead-actions';const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.onclick=async()=>{const reference=prompt('Internal lead reference:',x.reference);if(reference===null)return;const product=prompt('Product key: mutual_funds, loans, insurance, credit_cards',x.product);if(product===null)return;const status=prompt('Status: New, Submitted, Approved, Rejected, Completed',x.status);if(status===null)return;try{await api('/admin/leads/'+encodeURIComponent(x.id),{method:'PATCH',body:JSON.stringify({reference,product,status})});await loadAdminData();$('adminMessage').textContent='Lead updated.';}catch(e){$('adminMessage').textContent=e.message;}};const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='Delete';del.onclick=async()=>{if(!confirm('Permanently delete lead '+x.reference+'?'))return;try{await api('/admin/leads/'+encodeURIComponent(x.id),{method:'DELETE'});await loadAdminData();$('adminMessage').textContent='Lead deleted.';}catch(e){$('adminMessage').textContent=e.message;}};actions.append(edit,del);card.append(title,detail,actions);host.append(card);});}
-  async function loadAdminData(){const [summary,leads,commissions]=await Promise.all([api('/admin/summary'),api('/admin/leads'),api('/admin/commissions')]);$('totalClicks').textContent=Number(summary.totalClicks||0).toLocaleString('en-IN');$('clickMessage').textContent='Referral click records saved in D1.';$('totalApplications').textContent=summary.totalApplications||0;$('commissionDue').textContent=money(summary.commissionDue);$('commissionReceived').textContent=money(summary.commissionReceived);savedLeadDocs=leads.rows||[];renderLeads();}
-  $('adminLoginForm').addEventListener('submit',async e=>{e.preventDefault();adminToken=$('adminPassword').value.trim();$('loginMessage').textContent='Checking admin access…';try{await api('/admin/session',{method:'POST'});showAdmin(true);$('loginMessage').textContent='Admin login successful.';$('fuelAdminToken').value=adminToken;$('adminPassword').value='';await loadAdminData();}catch(err){adminToken='';showAdmin(false);$('loginMessage').textContent='Login failed. Check the Cloudflare admin token.';}});
-  $('leadSearch').addEventListener('input',renderLeads);
-  $('leadForm').addEventListener('submit',async e=>{e.preventDefault();try{await api('/admin/leads',{method:'POST',body:JSON.stringify({product:$('leadProduct').value,reference:$('leadReference').value.trim(),status:$('leadStatus').value})});$('leadForm').reset();$('adminMessage').textContent='Lead saved successfully.';await loadAdminData();}catch(err){$('adminMessage').textContent=err.message;}});
-  $('commissionForm').addEventListener('submit',async e=>{e.preventDefault();try{await api('/admin/commissions',{method:'POST',body:JSON.stringify({reference:$('commissionReference').value.trim(),due:Number($('commissionDueInput').value),received:Number($('commissionReceivedInput').value)})});$('commissionForm').reset();$('adminMessage').textContent='Commission details saved.';await loadAdminData();}catch(err){$('adminMessage').textContent=err.message;}});
-  $('adminLogout').addEventListener('click',()=>{adminToken='';savedLeadDocs=[];showAdmin(false);$('leadList').replaceChildren();$('totalClicks').textContent='—';$('totalApplications').textContent='0';$('commissionDue').textContent='₹0';$('commissionReceived').textContent='₹0';$('loginMessage').textContent='Logged out.';$('fuelAdminToken').value='';});
+  import { initializeApp } from
+    "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+  import {
+    getAnalytics,
+    logEvent,
+    isSupported
+  } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-analytics.js";
+
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    getDocs,
+    doc,
+    updateDoc,
+    deleteDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDvRl9o-nE0Y_2oabYEFnBWHM3-M-DGIa4",
+    authDomain: "fineducation-finance-app-86376.firebaseapp.com",
+    projectId: "fineducation-finance-app-86376",
+    storageBucket: "fineducation-finance-app-86376.firebasestorage.app",
+    messagingSenderId: "199573862079",
+    appId: "1:199573862079:web:823dd176d299768a87780a",
+    measurementId: "G-8QSM4E669G"
+  };
+
+  const ADMIN_UID = "3moc9nQJlnVD32IQ6SzbxW6n2T03";
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let analytics = null;
+  let savedLeadDocs = [];
+
+  isSupported().then((supported) => {
+    if (supported) analytics = getAnalytics(app);
+  }).catch(() => {
+    analytics = null;
+  });
+
+  window.getFirebaseIdToken = async function () { return auth.currentUser ? auth.currentUser.getIdToken() : null; };\n\n  window.showSection = function (id) {
+    const section = document.getElementById(id);
+    if (section) section.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const partnerLinks = {
+    mutual_funds:
+      "https://zfunds.in/visiting-card/caa2db3c-242b-4631-8726-de28a1b8a923",
+    loans:
+      "https://crm.oneandro.com/short/O6BeN8",
+    insurance:
+      "https://advisor.turtlemintinsurance.com/profile/GIN3217335/ginni_prasanth",
+    credit_cards:
+      "https://leads.banksathi.com/?h=M29DSC9uZi9ONG1Jc3J5RUtRUGhMdz09"
+  };
+
+  window.openPartner = async function (product) {
+    const url = partnerLinks[product];
+
+    if (!url) {
+      alert("Partner link is not configured.");
+      return;
+    }
+
+    // Open the partner page even if click tracking fails.
+    const newTab = window.open("about:blank", "_blank");
+
+    if (analytics) {
+      try {
+        logEvent(analytics, "partner_referral_click", { product });
+      } catch (error) {
+        console.warn("Analytics event could not be recorded.");
+      }
+    }
+
+    try {
+      await addDoc(collection(db, "referralClicks"), {
+        product,
+        createdAt: serverTimestamp()
+      });
+    } catch (error) {
+      console.warn("Referral click could not be saved:", error);
+    }
+
+    if (newTab) {
+      newTab.location.href = url;
+    } else {
+      window.location.href = url;
+    }
+  };
+
+  const loginForm = document.getElementById("adminLoginForm");
+  const loginMessage = document.getElementById("loginMessage");
+  const adminMessage = document.getElementById("adminMessage");
+  const dashboard = document.getElementById("admin-dashboard");
+  const logoutButton = document.getElementById("adminLogout");
+  const leadList = document.getElementById("leadList");
+  const leadSearch = document.getElementById("leadSearch");
+  const leadSearchMessage = document.getElementById("leadSearchMessage");
+
+  function isAdmin(user) {
+    return Boolean(user && user.uid === ADMIN_UID);
+  }
+
+  function money(value) {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 2
+    }).format(value);
+  }
+
+  function productLabel(product) {
+    const labels = {
+      mutual_funds: "Mutual Funds",
+      loans: "Loans",
+      insurance: "Insurance",
+      credit_cards: "Credit Cards"
+    };
+    return labels[product] || product || "";
+  }
+
+  function renderLeadList() {
+    const query = leadSearch.value.trim().toLowerCase();
+    leadList.replaceChildren();
+
+    const filtered = savedLeadDocs.filter(({ data }) => {
+      const searchable = [
+        data.reference || "",
+        productLabel(data.product),
+        data.product || "",
+        data.status || ""
+      ].join(" ").toLowerCase();
+
+      return searchable.includes(query);
+    });
+
+    leadSearchMessage.textContent = `${filtered.length} lead(s) shown`;
+
+    if (filtered.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = query
+        ? "No matching leads found."
+        : "No saved leads yet.";
+      leadList.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(({ id, data }) => {
+      const item = document.createElement("div");
+      item.className = "metric";
+
+      const title = document.createElement("strong");
+      title.textContent = data.reference || "Lead";
+
+      const details = document.createElement("p");
+      details.textContent =
+        `${productLabel(data.product)} — ${data.status || ""}`;
+
+      const actions = document.createElement("div");
+      actions.className = "lead-actions";
+
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.textContent = "Edit";
+
+      editButton.addEventListener("click", async () => {
+        if (!isAdmin(auth.currentUser)) {
+          adminMessage.textContent = "Admin login required.";
+          return;
+        }
+
+        const reference = prompt("Internal lead reference:", data.reference || "");
+        if (reference === null) return;
+
+        const product = prompt(
+          "Product key: mutual_funds, loans, insurance, credit_cards",
+          data.product || "mutual_funds"
+        );
+        if (product === null) return;
+
+        const status = prompt(
+          "Status: New, Submitted, Approved, Rejected, Completed",
+          data.status || "New"
+        );
+        if (status === null) return;
+
+        const cleanReference = reference.trim();
+        const cleanProduct = product.trim();
+        const cleanStatus = status.trim();
+
+        if (!cleanReference || cleanReference.length > 80) {
+          alert("Reference must be 1–80 characters.");
+          return;
+        }
+
+        if (!["mutual_funds", "loans", "insurance", "credit_cards"].includes(cleanProduct)) {
+          alert("Product key is not valid.");
+          return;
+        }
+
+        if (!["New", "Submitted", "Approved", "Rejected", "Completed"].includes(cleanStatus)) {
+          alert("Status is not valid.");
+          return;
+        }
+
+        try {
+          await updateDoc(doc(db, "adminLeads", id), {
+            reference: cleanReference,
+            product: cleanProduct,
+            status: cleanStatus
+          });
+          adminMessage.textContent = "Lead updated successfully.";
+          await loadAdminData();
+        } catch (error) {
+          console.error(error);
+          adminMessage.textContent = "Lead update failed. Check Firestore Security Rules.";
+        }
+      });
+
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.textContent = "Delete";
+      deleteButton.className = "danger";
+
+      deleteButton.addEventListener("click", async () => {
+        if (!isAdmin(auth.currentUser)) {
+          adminMessage.textContent = "Admin login required.";
+          return;
+        }
+
+        if (!confirm(`Permanently delete lead "${data.reference || "Lead"}"?`)) return;
+
+        try {
+          await deleteDoc(doc(db, "adminLeads", id));
+          adminMessage.textContent = "Lead deleted successfully.";
+          await loadAdminData();
+        } catch (error) {
+          console.error(error);
+          adminMessage.textContent = "Lead delete failed. Check Firestore Security Rules.";
+        }
+      });
+
+      actions.append(editButton, deleteButton);
+      item.append(title, details, actions);
+      leadList.appendChild(item);
+    });
+  }
+
+  async function loadAdminData() {
+    leadList.replaceChildren();
+    leadSearchMessage.textContent = "Loading leads...";
+
+    // Referral click count is loaded separately so a click-count
+    // permission error will not stop Leads and Commission from loading.
+    const clickCount = document.getElementById("totalClicks");
+    const clickMessage = document.getElementById("clickMessage");
+
+    try {
+      const clickSnapshot = await getDocs(collection(db, "referralClicks"));
+      clickCount.textContent = clickSnapshot.size.toLocaleString("en-IN");
+      clickMessage.textContent = "Total click records saved in Firestore.";
+    } catch (error) {
+      console.error("Referral count could not be loaded:", error);
+      clickCount.textContent = "Unavailable";
+      clickMessage.textContent =
+        "Admin read permission for referralClicks may be missing in Firestore Rules.";
+    }
+
+    try {
+      const leadSnapshot = await getDocs(collection(db, "adminLeads"));
+      const commissionSnapshot = await getDocs(collection(db, "adminCommissions"));
+
+      savedLeadDocs = leadSnapshot.docs.map((docSnap) => ({
+        id: docSnap.id,
+        data: docSnap.data()
+      }));
+
+      document.getElementById("totalApplications").textContent =
+        savedLeadDocs.length;
+
+      let dueTotal = 0;
+      let receivedTotal = 0;
+
+      commissionSnapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        dueTotal += Number(data.due || 0);
+        receivedTotal += Number(data.received || 0);
+      });
+
+      document.getElementById("commissionDue").textContent =
+        money(Math.max(0, dueTotal - receivedTotal));
+
+      document.getElementById("commissionReceived").textContent =
+        money(receivedTotal);
+
+      renderLeadList();
+    } catch (error) {
+      console.error("Admin data loading failed:", error);
+      leadSearchMessage.textContent = "";
+      adminMessage.textContent =
+        "Leads or Commission could not be loaded. Check Firestore Security Rules.";
+    }
+  }
+
+  leadSearch.addEventListener("input", renderLeadList);
+
+  loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const email = document.getElementById("adminEmail").value.trim();
+    const password = document.getElementById("adminPassword").value;
+
+    loginMessage.textContent = "Logging in...";
+
+    try {
+      const result = await signInWithEmailAndPassword(auth, email, password);
+
+      if (!isAdmin(result.user)) {
+        await signOut(auth);
+        loginMessage.textContent = "This account is not authorized as admin.";
+        return;
+      }
+
+      loginMessage.textContent = "Admin login successful.";
+      loginForm.reset();
+    } catch (error) {
+      console.error("Login failed:", error);
+      loginMessage.textContent = "Login failed. Check your email and password.";
+    }
+  });
+
+  onAuthStateChanged(auth, async (user) => {
+    const allowed = isAdmin(user);
+
+    dashboard.classList.toggle("hidden", !allowed);
+    loginForm.classList.toggle("hidden", allowed);
+    logoutButton.classList.toggle("hidden", !allowed);
+
+    if (user && !allowed) {
+      await signOut(auth);
+      loginMessage.textContent = "This account is not authorized as admin.";
+      return;
+    }
+
+    if (allowed) {
+      loginMessage.textContent = "Admin signed in.";
+      await loadAdminData();
+    } else {
+      savedLeadDocs = [];
+      leadList.replaceChildren();
+      document.getElementById("totalClicks").textContent = "—";
+      document.getElementById("totalApplications").textContent = "0";
+      document.getElementById("commissionDue").textContent = "₹0";
+      document.getElementById("commissionReceived").textContent = "₹0";
+    }
+  });
+
+  document.getElementById("leadForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!isAdmin(auth.currentUser)) {
+      adminMessage.textContent = "Admin login required.";
+      return;
+    }
+
+    const product = document.getElementById("leadProduct").value;
+    const reference = document.getElementById("leadReference").value.trim();
+    const status = document.getElementById("leadStatus").value;
+
+    if (!reference || reference.length > 80) {
+      adminMessage.textContent = "Reference must be 1–80 characters.";
+      return;
+    }
+
+    try {
+      await addDoc(collection(db, "adminLeads"), {
+        product,
+        reference,
+        status,
+        createdAt: serverTimestamp(),
+        createdBy: auth.currentUser.uid
+      });
+
+      document.getElementById("leadForm").reset();
+      adminMessage.textContent = "Lead saved successfully.";
+      await loadAdminData();
+    } catch (error) {
+      console.error("Lead save failed:", error);
+      adminMessage.textContent = "Lead could not be saved. Check Firestore Rules.";
+    }
+  });
+
+  document.getElementById("commissionForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!isAdmin(auth.currentUser)) {
+      adminMessage.textContent = "Admin login required.";
+      return;
+    }
+
+    const reference =
+      document.getElementById("commissionReference").value.trim();
+    const due = Number(document.getElementById("commissionDueInput").value);
+    const received = Number(
+      document.getElementById("commissionReceivedInput").value
+    );
+
+    if (!reference || due < 0 || received < 0 ||
+        !Number.isFinite(due) || !Number.isFinite(received)) {
+      adminMessage.textContent = "Enter valid commission details.";
+      return;
+    }
+
+    try {
+      await addDoc(collection(db, "adminCommissions"), {
+        reference,
+        due,
+        received,
+        createdAt: serverTimestamp(),
+        createdBy: auth.currentUser.uid
+      });
+
+      document.getElementById("commissionForm").reset();
+      adminMessage.textContent = "Commission details saved.";
+      await loadAdminData();
+    } catch (error) {
+      console.error("Commission save failed:", error);
+      adminMessage.textContent = "Commission could not be saved. Check Firestore Rules.";
+    }
+  });
+
+  logoutButton.addEventListener("click", async () => {
+    await signOut(auth);
+    loginMessage.textContent = "Logged out successfully.";
+  });
 </script>
 
 <script>
