@@ -437,6 +437,8 @@
       window.history.pushState({view:id,tab:options.tab||null}, "", url);
     }
     if (!options.skipScroll) window.scrollTo({top:0,behavior:"auto"});
+    const homeTarget = (id === "financial-calculators" || id === "monthly-planner") ? "home" : id;
+    document.querySelectorAll(".fin-bottom-nav button").forEach(button => button.classList.toggle("active", button.dataset.target === homeTarget));
     if (id === "products" && options.tab) {
       const productIds = { mutual_funds: "product-mutual-funds", loans: "product-loans" };
       const target = document.getElementById(productIds[options.tab] || "");
