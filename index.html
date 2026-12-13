@@ -112,6 +112,7 @@
 <main>
   
 <section id="home" class="fin-active-view fin-launcher-screen">
+<div class="fin-language-switch" role="group" aria-label="Language"><button type="button" data-language="en">English</button><button type="button" data-language="te">తెలుగు</button></div>
 <div class="fin-launcher-grid">
 <button type="button" class="fin-launcher-button" onclick="showSection('financial-calculators')"><span class="fin-launcher-icon" aria-hidden="true">🧮</span><span class="fin-launcher-te">ఫైనాన్షియల్ క్యాలిక్యులేటర్స్</span><span class="fin-launcher-en">Financial Calculators</span></button>
 <button type="button" class="fin-launcher-button" onclick="showSection('monthly-planner')"><span class="fin-launcher-icon" aria-hidden="true">📊</span><span class="fin-launcher-te">నెల బడ్జెట్ ప్లానర్</span><span class="fin-launcher-en">Monthly Planner</span></button>
@@ -175,9 +176,8 @@
 <div class="fin-screen-heading"><button type="button" class="fin-back-button" onclick="showSection('home')">← Home</button><h2>నెల బడ్జెట్ ప్లానర్</h2></div>
 <div class="fin-planner-card">
 <h3>నెల బడ్జెట్</h3>
-<div class="fin-planner-salary"><label for="plannerSalary">నెల జీతం (₹)</label><input id="plannerSalary" type="number" min="0" step="500" value="50000" inputmode="numeric"></div>
+<div class="fin-planner-salary"><label for="plannerSalary" data-i18n="salary">నెల జీతం (₹)</label><div class="fin-rupee-input"><span>₹</span><input id="plannerSalary" type="text" inputmode="numeric" pattern="[0-9]*" value="50000" autocomplete="off"></div></div>
 <div id="plannerRemaining" class="fin-planner-remaining" aria-live="polite"></div>
-<div id="plannerSmartRedirect" class="fin-planner-smart" aria-live="polite"></div>
 <div id="plannerAllocations" class="fin-planner-allocations">
 <div class="fin-budget-row" data-budget="home"><label for="budgetHome">ఇంటి ఖర్చులు</label><strong id="budgetHomeValue">₹20,000</strong><input id="budgetHome" type="range" min="0" max="50000" step="500" value="20000"></div>
 <div class="fin-budget-row" data-budget="emi"><label for="budgetEmi">EMI</label><strong id="budgetEmiValue">₹10,000</strong><input id="budgetEmi" type="range" min="0" max="50000" step="500" value="10000"></div>
@@ -188,7 +188,8 @@
 </div>
 <div id="plannerStackedBar" class="fin-planner-stacked" role="img" aria-label="Budget allocation breakdown"></div>
 <div id="plannerLegend" class="fin-planner-legend"></div>
-<button type="button" id="plannerWhatsapp" class="fin-planner-whatsapp">SIP కోసం మాట్లాడండి</button>
+<div id="plannerSmartRedirect" class="fin-planner-smart" aria-live="polite"></div>
+<button type="button" id="plannerWhatsapp" class="fin-planner-whatsapp" data-i18n="talkSIP">SIP కోసం మాట్లాడండి</button>
 </div>
 <div class="fin-mindmap-card">
 <h3>ప్రతి రూపాయికి ఒక పని</h3>
@@ -879,5 +880,6 @@ if ("serviceWorker" in navigator) {
 <script src="./functions/calculators.js" defer></script>
 <script src="./home-dashboard.js?v=4" defer></script>
 <script src="./monthly-planner.js" defer></script>
+<script src="./language.js?v=1" defer></script>
 </body>
 </html>
