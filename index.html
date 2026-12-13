@@ -442,7 +442,7 @@
       const target = document.getElementById(productIds[options.tab] || "");
       document.querySelectorAll("#products .card").forEach(card => card.classList.remove("fin-product-target"));
       if (target) { target.classList.add("fin-product-target"); target.scrollIntoView({block:"center",behavior:"smooth"}); }
-    } else if (id !== "products") {
+    } else if (id !== "products" || !options.tab) {
       document.querySelectorAll("#products .card").forEach(card => card.classList.remove("fin-product-target"));
     }
   };
