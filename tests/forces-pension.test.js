@@ -85,3 +85,5 @@ test('NPS salary growth increases later monthly contributions',()=>{
 // Regression suite includes CAPF floor and NPS salary-growth checks.
 
 // Re-run after pension calculation syntax correction.
+
+// Verify annual salary growth in the NPS projection implementation.
