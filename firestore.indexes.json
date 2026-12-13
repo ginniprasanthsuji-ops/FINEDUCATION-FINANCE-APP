@@ -1,0 +1,26 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "mandiLookups",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "type", "order": "ASCENDING" },
+        { "fieldPath": "state", "order": "ASCENDING" },
+        { "fieldPath": "district", "order": "ASCENDING" },
+        { "fieldPath": "market", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "mandiRates",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "state", "order": "ASCENDING" },
+        { "fieldPath": "district", "order": "ASCENDING" },
+        { "fieldPath": "market", "order": "ASCENDING" },
+        { "fieldPath": "commodity", "order": "ASCENDING" },
+        { "fieldPath": "arrivalDateSort", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}
