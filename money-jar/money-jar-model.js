@@ -28,7 +28,7 @@ function transition(group,action,now=new Date()){
 }
 function createGroup({creatorId,...input},now=new Date()){
  if(!creatorId)throw new Error('Sign in is required in live mode.');const valid=validateGroupInput(input,now);
- return {id:'mj_'+Math.random().toString(36).slice(2,12),...valid,creatorId,memberIds:[creatorId],waitlist:[],status:'FORMING',cycle:0,completedCycles:0,activeMandateCount:0,createdAt:now.toISOString(),updatedAt:now.toISOString(),locked:false,timezone:C.timezone,currency:C.currency};
+ return {id:'mj_'+Math.random().toString(36).slice(2,12),...valid,creatorId,memberIds:[creatorId],waitlist:[],status:'FORMING',cycle:0,completedCycles:0,activeMandateCount:0,membersFull:false,createdAt:now.toISOString(),updatedAt:now.toISOString(),locked:false,timezone:C.timezone,currency:C.currency};
 }
 const api={rupeesToPaise,paiseToRupees,validateInstallment,potPaise,commissionPaise,validateGroupInput,monthlyCommitmentPaise,incomeLimitPaise,canJoin,transition,createGroup};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;root.MoneyJarModel=api;
