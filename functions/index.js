@@ -70,8 +70,8 @@ app.get('/weather',async(req,res)=>{const city=String(req.query.city||'').trim()
  const data={city:place.name,region:place.admin1||'',country:place.country||'',latitude:place.latitude,longitude:place.longitude,current:w.current,daily:w.daily,cachedAt:new Date().toISOString(),cachedAtMs:Date.now(),source:'Open-Meteo'};await ref.set(data);res.set('Cache-Control','public, max-age=300').json(data);
  }catch(e){const c=await ref.get();if(c.exists)return res.json({...c.data(),stale:true,warning:'Showing the last saved weather update.'});res.status(503).json({error:'Weather is temporarily unavailable.'});}});
 app.post('/admin/fuel',async(req,res)=>{try{
- const m=String(req.headers.authorization||'').match(/^Bearer\\s+(.+)$/i);if(!m)return res.status(401).json({error:'Admin sign-in required.'});
- const user=await getAuth().verifyIdToken(m[1]);if(user.uid!==ADMIN_UID)return res.status(403).json({error:'Not authorized.'});
+ const authHeader=String(req.headers.authorization||'').trim(),token=authHeader.toLowerCase().startsWith('bearer ')?authHeader.slice(7).trim():'';if(!token)return res.status(401).json({error:'Admin sign-in required.'});
+ const user=await getAuth().verifyIdToken(token);if(user.uid!==ADMIN_UID)return res.status(403).json({error:'Not authorized.'});
  const {city,petrol,diesel}=req.body||{};if(typeof city!=='string'||!city.trim()||city.length>80||!Number.isFinite(Number(petrol))||!Number.isFinite(Number(diesel))||Number(petrol)<=0||Number(diesel)<=0)return res.status(400).json({error:'Enter a city and valid petrol and diesel prices.'});
  const data={city:city.trim(),petrol:Number(petrol),diesel:Number(diesel),updatedAt:FieldValue.serverTimestamp(),updatedAtIso:new Date().toISOString(),updatedBy:user.uid};await db.doc('fuelPrices/'+safeKey(city)).set(data);res.json({ok:true,city:data.city,petrol:data.petrol,diesel:data.diesel,updatedAt:data.updatedAtIso});
  }catch(e){res.status(401).json({error:'Could not verify admin session.'});}});
