@@ -114,8 +114,8 @@
 <section id="home" class="fin-active-view fin-launcher-screen">
 <div class="fin-language-switch" role="group" aria-label="Language"><button type="button" data-language="en">English</button><button type="button" data-language="te">తెలుగు</button></div>
 <div class="fin-launcher-grid">
-<button type="button" class="fin-launcher-button" onclick="showSection('financial-calculators')"><span class="fin-launcher-icon" aria-hidden="true">🧮</span><span class="fin-launcher-te">ఫైనాన్షియల్ క్యాలిక్యులేటర్స్</span><span class="fin-launcher-en">Financial Calculators</span></button>
-<button type="button" class="fin-launcher-button" onclick="showSection('monthly-planner')"><span class="fin-launcher-icon" aria-hidden="true">📊</span><span class="fin-launcher-te">నెల బడ్జెట్ ప్లానర్</span><span class="fin-launcher-en">Monthly Planner</span></button>
+<button type="button" class="fin-launcher-button" onclick="showSection('financial-calculators')"><span class="fin-launcher-icon" aria-hidden="true">🧮</span><span class="fin-launcher-label" data-i18n="homeCalc">ఫైనాన్షియల్ క్యాలిక్యులేటర్స్</span></button>
+<button type="button" class="fin-launcher-button" onclick="showSection('monthly-planner')"><span class="fin-launcher-icon" aria-hidden="true">📊</span><span class="fin-launcher-label" data-i18n="homePlanner">నెల బడ్జెట్ ప్లానర్</span></button>
 </div>
 </section>
 <section id="financial-calculators" class="fin-screen-view">
@@ -179,12 +179,12 @@
 <div class="fin-planner-salary"><label for="plannerSalary" data-i18n="salary">నెల జీతం (₹)</label><div class="fin-rupee-input"><span>₹</span><input id="plannerSalary" type="text" inputmode="numeric" pattern="[0-9]*" value="50000" autocomplete="off"></div></div>
 <div id="plannerRemaining" class="fin-planner-remaining" aria-live="polite"></div>
 <div id="plannerAllocations" class="fin-planner-allocations">
-<div class="fin-budget-row" data-budget="home"><label for="budgetHome">ఇంటి ఖర్చులు</label><strong id="budgetHomeValue">₹20,000</strong><input id="budgetHome" type="range" min="0" max="50000" step="500" value="20000"></div>
-<div class="fin-budget-row" data-budget="emi"><label for="budgetEmi">EMI</label><strong id="budgetEmiValue">₹10,000</strong><input id="budgetEmi" type="range" min="0" max="50000" step="500" value="10000"></div>
-<div class="fin-budget-row" data-budget="sip"><label for="budgetSip">SIP</label><strong id="budgetSipValue">₹8,000</strong><input id="budgetSip" type="range" min="0" max="50000" step="500" value="8000"></div>
-<div class="fin-budget-row" data-budget="emergency"><label for="budgetEmergency">ఎమర్జెన్సీ ఫండ్</label><strong id="budgetEmergencyValue">₹4,000</strong><input id="budgetEmergency" type="range" min="0" max="50000" step="500" value="4000"></div>
-<div class="fin-budget-row" data-budget="insurance"><label for="budgetInsurance">ఇన్సూరెన్స్</label><strong id="budgetInsuranceValue">₹3,000</strong><input id="budgetInsurance" type="range" min="0" max="50000" step="500" value="3000"></div>
-<div class="fin-budget-row" data-budget="other"><label for="budgetOther">ఇతరాలు</label><strong id="budgetOtherValue">₹5,000</strong><input id="budgetOther" type="range" min="0" max="50000" step="500" value="5000"></div>
+<div class="fin-budget-row" data-budget="home"><label for="budgetHome" data-i18n="homeExpenses">ఇంటి ఖర్చులు</label><div class="fin-rupee-input"><span>₹</span><input id="budgetHome" type="text" inputmode="numeric" pattern="[0-9]*" value="20000" autocomplete="off"></div></div>
+<div class="fin-budget-row" data-budget="emi"><label for="budgetEmi" data-i18n="emi">EMI</label><div class="fin-rupee-input"><span>₹</span><input id="budgetEmi" type="text" inputmode="numeric" pattern="[0-9]*" value="10000" autocomplete="off"></div></div>
+<div class="fin-budget-row" data-budget="sip"><label for="budgetSip" data-i18n="sip">SIP</label><div class="fin-rupee-input"><span>₹</span><input id="budgetSip" type="text" inputmode="numeric" pattern="[0-9]*" value="8000" autocomplete="off"></div></div>
+<div class="fin-budget-row" data-budget="emergency"><label for="budgetEmergency" data-i18n="emergency">ఎమర్జెన్సీ ఫండ్</label><div class="fin-rupee-input"><span>₹</span><input id="budgetEmergency" type="text" inputmode="numeric" pattern="[0-9]*" value="4000" autocomplete="off"></div></div>
+<div class="fin-budget-row" data-budget="insurance"><label for="budgetInsurance" data-i18n="insurance">ఇన్సూరెన్స్</label><div class="fin-rupee-input"><span>₹</span><input id="budgetInsurance" type="text" inputmode="numeric" pattern="[0-9]*" value="3000" autocomplete="off"></div></div>
+<div class="fin-budget-row" data-budget="other"><label for="budgetOther" data-i18n="others">ఇతరాలు</label><div class="fin-rupee-input"><span>₹</span><input id="budgetOther" type="text" inputmode="numeric" pattern="[0-9]*" value="5000" autocomplete="off"></div></div>
 </div>
 <div id="plannerStackedBar" class="fin-planner-stacked" role="img" aria-label="Budget allocation breakdown"></div>
 <div id="plannerLegend" class="fin-planner-legend"></div>
