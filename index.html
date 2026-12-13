@@ -116,8 +116,10 @@
 <div class="fin-launcher-grid">
 <button type="button" class="fin-launcher-button" onclick="showSection('financial-calculators')"><span class="fin-launcher-icon" aria-hidden="true">🧮</span><span class="fin-launcher-label" data-i18n="homeCalc">ఫైనాన్షియల్ క్యాలిక్యులేటర్స్</span></button>
 <button type="button" class="fin-launcher-button" onclick="showSection('monthly-planner')"><span class="fin-launcher-icon" aria-hidden="true">📊</span><span class="fin-launcher-label" data-i18n="homePlanner">నెల బడ్జెట్ ప్లానర్</span></button>
+<button type="button" class="fin-launcher-button" onclick="showSection('forces-pension')"><span class="fin-launcher-icon" aria-hidden="true">🎖️</span><span class="fin-launcher-label" data-i18n="homeForcesPension">ఫోర్సెస్ పెన్షన్</span></button>
 </div>
 </section>
+<section id="forces-pension" class="fin-screen-view" aria-label="Forces Pension"></section>
 <section id="financial-calculators" class="fin-screen-view">
 <div class="fin-screen-heading"><button type="button" class="fin-back-button" onclick="showSection('home')">← Home</button><h2>Financial Calculators</h2></div>
 <section data-home-panel="calculators" class="fin-home-panel">
@@ -880,6 +882,8 @@ if ("serviceWorker" in navigator) {
 <script src="./functions/calculators.js" defer></script>
 <script src="./home-dashboard.js?v=4" defer></script>
 <script src="./monthly-planner.js" defer></script>
-<script src="./language.js?v=2" defer></script>
+<script src="./language.js?v=3" defer></script>
+<script src="./forces-pension-rules.js?v=1" defer></script>
+<script src="./forces-pension.js?v=1" defer></script>
 </body>
 </html>
