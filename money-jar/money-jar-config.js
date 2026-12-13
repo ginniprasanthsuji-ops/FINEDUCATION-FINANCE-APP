@@ -6,7 +6,7 @@ const config=Object.freeze({
  formingExpiryDays:15,auctionDelayDays:2,auctionWindowMinutes:30,
  antiSnipeWindowSeconds:60,antiSnipeExtensionSeconds:60,maxAntiSnipeExtensions:5,
  collectionRetryCount:2,collectionRetryWindowDays:3,bufferMandateCycles:1,
- monthlyIncomeCommitmentBps:400,lateFeeDefaultPaise:0,lateFeeMaxBps:200,
+ monthlyIncomeCommitmentBps:4000,lateFeeDefaultPaise:0,lateFeeMaxBps:200,
  timezone:'Asia/Kolkata',currency:'INR',moneyUnit:'paise',
  liveEnabled:false,storageMode:'LOCAL_MOCK_ONLY',
  registeredForemanName:'',registeredForemanNumber:'',
