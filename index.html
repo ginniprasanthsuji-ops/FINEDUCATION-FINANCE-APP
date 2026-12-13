@@ -430,6 +430,13 @@
     const section = document.getElementById(id);
     if (!section) return;
     document.querySelectorAll("main > section").forEach(view => view.classList.toggle("fin-active-view", view === section));
+    if (id === "financial-calculators") {
+      const categories = document.getElementById("calculator-categories");
+      const detail = document.getElementById("calculator-detail");
+      if (categories) categories.hidden = false;
+      if (detail) detail.hidden = true;
+      document.querySelectorAll("[data-calc-panel]").forEach(panel => panel.hidden = true);
+    }
     if (!options.noHistory) {
       const url = new URL(window.location.href);
       url.searchParams.delete("tab");
