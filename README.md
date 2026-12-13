@@ -131,3 +131,12 @@ The Money Wrapped tab is an isolated vanilla-JavaScript module under `money-wrap
 Phase 1 intentionally does not request SMS permissions, connect Gmail, read Firebase admin data, or invoke an LLM. SMS parsing, Gmail OAuth, AI captions, notifications and scheduled wraps are deferred to their requested later phases. For public launch, SMS permissions require Google Play approval for the declared SMS-based money-management use case; Gmail restricted scopes require Google verification and security assessment. CSV import currently expects headers `date,amount,merchant` and optionally `direction,instrument,category,last4,reference`.
 
 Tests: `node --test tests/money-wrapped-phase1.test.js`.
+
+
+## Money Wrapped — Phase 2 status
+
+Phase 2 adds a strict sender allow-list parser for bank/card/UPI/wallet/broker SMS formats and a transactional-email parser. Parsing returns structured transaction data and fee / investment / credit-card signals; OTP, failed-payment and unknown-sender messages are ignored. Raw SMS/email text is not placed in the normalized transaction object. De-duplication continues through the shared transaction engine.
+
+**Platform integration is not yet live:** this repository is a browser-based static PWA, not an Android native application. The UI exposes explicit per-source consent and calls an optional `window.FinMoneyWrappedNative` bridge (`readTransactions` / `readTransactionalEmails`) only when a host app supplies it. No Android SMS permission is requested by this website, no Gmail OAuth token flow is configured, and no email/SMS source can be connected until those native/OAuth integrations are supplied. Do not treat the bridge as an implementation of Android permissions or Gmail OAuth. SMS permission is subject to Google Play policy approval; Gmail restricted scopes require Google verification and security assessment before public launch.
+
+Tests: `node --test tests/money-wrapped-phase1.test.js tests/money-wrapped-phase2.test.js`.
