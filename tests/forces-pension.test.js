@@ -1,0 +1,15 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const rules=require('../forces-pension-rules');
+global.ForcesPensionRules=rules;
+const {servicePension,projectNps,allocateLumpSum}=require('../forces-pension-calculations');
+test('Army PBOR service pension: qualifying service and last-pay basis',()=>{const r=servicePension({force:'army',rank:'PBOR',serviceYears:20,lastEmoluments:60000,averageEmoluments:58000});assert.equal(r.eligible,true);assert.equal(r.monthly,30000);});
+test('Army commissioned officer uses higher 10-month average',()=>{const r=servicePension({force:'army',rank:'Officer',serviceYears:22,lastEmoluments:80000,averageEmoluments:90000});assert.equal(r.monthly,45000);});
+test('Army below qualifying service is ineligible',()=>{const r=servicePension({force:'army',rank:'PBOR',serviceYears:14.99,lastEmoluments:80000});assert.equal(r.eligible,false);assert.equal(r.monthly,0);});
+test('Army minimum pension floor applies',()=>{const r=servicePension({force:'army',rank:'PBOR',serviceYears:15,lastEmoluments:10000});assert.equal(r.monthly,9000);});
+test('CAPF OPS illustrative pension uses higher emoluments',()=>{const r=servicePension({force:'capf',serviceYears:25,lastEmoluments:50000,averageEmoluments:55000});assert.equal(r.monthly,27500);});
+test('NPS projection preserves opening balance at zero contributions and zero return',()=>{const r=projectNps({openingBalance:100000,monthlyContribution:0,annualReturn:0,years:5});assert.equal(r.corpus,100000);assert.equal(r.lumpSum,60000);assert.equal(r.annuityCorpus,40000);});
+test('NPS projection grows with monthly contributions',()=>{const a=projectNps({openingBalance:0,monthlyContribution:1000,annualReturn:0,years:1});assert.equal(a.corpus,12000);assert.equal(a.lumpSum,7200);});
+test('NPS projection handles positive returns and rounds',()=>{const r=projectNps({openingBalance:50000,monthlyContribution:2000,annualReturn:8,years:10});assert.ok(r.corpus>290000);assert.equal(r.lumpSum,Math.round(r.corpus*.6));});
+test('lump-sum allocation validates total percentages',()=>{assert.equal(allocateLumpSum({amount:100000,percentages:[25,25,25,25]}).valid,true);assert.equal(allocateLumpSum({amount:100000,percentages:[20,20,20,20]}).valid,false);assert.equal(allocateLumpSum({amount:100000,percentages:[0,0,0,100]}).amounts[3],100000);});
