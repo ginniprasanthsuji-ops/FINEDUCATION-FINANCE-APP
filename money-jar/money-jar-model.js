@@ -18,8 +18,8 @@ function monthlyCommitmentPaise(groups){return groups.filter(g=>!['COMPLETED','D
 function incomeLimitPaise(monthlyIncomeLowerPaise){return Math.floor(monthlyIncomeLowerPaise*C.monthlyIncomeCommitmentBps/10000);}
 function canJoin({groups,installmentPaise,frequency,monthlyIncomeLowerPaise}){validateInstallment(installmentPaise);const additional=installmentPaise*(frequency==='WEEKLY'?52:12)/12;return monthlyCommitmentPaise(groups)+additional<=incomeLimitPaise(monthlyIncomeLowerPaise);}
 function transition(group,action,now=new Date()){
- const next={...group};if(action==='JOIN'&&group.status==='FORMING'&&group.memberIds.length===C.groupSize)next.status='READY';
- else if(action==='MANDATE_ACTIVE'&&group.status==='READY'&&group.activeMandateCount===C.groupSize)next.status='READY';
+ const next={...group};if(action==='JOIN'&&group.status==='FORMING'&&group.memberIds.length===C.groupSize)next.membersFull=true;
+ else if(action==='MANDATES_READY'&&group.status==='FORMING'&&group.memberIds.length===C.groupSize&&group.activeMandateCount===C.groupSize)next.status='READY';
  else if(action==='START'&&group.status==='READY'&&new Date(group.startDate+'T00:00:00+05:30')<=now)next.status='ACTIVE';
  else if(action==='CYCLE_COMPLETE'&&group.status==='ACTIVE'&&group.completedCycles===C.cycles)next.status='COMPLETED';
  else if(action==='EXPIRE'&&group.status==='FORMING'&&now.getTime()-new Date(group.createdAt).getTime()>=C.formingExpiryDays*86400000)next.status='DISSOLVED';
