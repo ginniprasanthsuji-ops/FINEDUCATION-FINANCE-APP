@@ -6,7 +6,7 @@ const OFFLINE_URL = "./offline.html";
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(["./", OFFLINE_URL, "./app-ui.css?v=12", "./language.js?v=3", "./forces-pension-rules.js?v=1", "./forces-pension.js?v=1"]);
+      return cache.addAll(["./", OFFLINE_URL, "./app-ui.css?v=12", "./language.js?v=3", "./forces-pension-rules.js?v=1", "./forces-pension-calculations.js?v=1", "./forces-pension.js?v=1"]);
     })
   );
 
