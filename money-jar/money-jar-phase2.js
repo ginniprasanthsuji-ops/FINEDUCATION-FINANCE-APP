@@ -23,7 +23,7 @@ function placeBid(auction,{memberId,discountPaise,now=new Date(),maxDiscountBps=
 function settleAuction(auction,{now=new Date(),seed='MOCK-SEED'}={}){
  if(auction.status!=='OPEN'||now.getTime()<new Date(auction.closesAt).getTime())throw new Error('Auction has not closed.');
  const bids=[...auction.bids].sort((a,b)=>b.discountPaise-a.discountPaise||a.at.localeCompare(b.at)||a.memberId.localeCompare(b.memberId));
- const winner=bids[0]||null;return {...auction,status:'SETTLED',winnerId:winner?.memberId||null,winningDiscountPaise:winner?.discountPaise||0,drawSeed:winner?null:String(seed),settledAt:now.toISOString()};
+ let winner=bids[0]||null;let drawWinnerId=null;if(!winner){const eligible=arguments[1]?.eligibleMemberIds||[];if(!eligible.length)throw new Error('No-bid draw requires eligible member IDs.');let hash=0;for(const ch of String(seed))hash=(Math.imul(hash,31)+ch.charCodeAt(0))>>>0;drawWinnerId=eligible[hash%eligible.length];}return {...auction,status:'SETTLED',winnerId:winner?.memberId||drawWinnerId,winningDiscountPaise:winner?.discountPaise||0,drawSeed:winner?null:String(seed),settledAt:now.toISOString()};
 }
 function payoutAmounts({potPaise,discountPaise}){assertPaise(potPaise);assertPaise(discountPaise);if(discountPaise>potPaise)throw new Error('Discount cannot exceed pot.');const gross=potPaise-discountPaise,commission=Math.floor(potPaise*C.commissionBps/10000);return {grossPaise:gross,commissionPaise:commission,netPayoutPaise:gross-commission};}
 function createPayout({groupId,cycle,memberId,amountPaise,idempotencyKey},provider,registry={}){
