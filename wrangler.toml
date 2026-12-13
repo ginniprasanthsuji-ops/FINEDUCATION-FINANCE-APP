@@ -1,5 +1,5 @@
 name = "fineducation-finance-api"
-main = "src/index.ts"
+main = "worker/src/index.ts"
 compatibility_date = "2026-12-13"
 workers_dev = true
 
@@ -7,7 +7,9 @@ workers_dev = true
 binding = "DB"
 database_name = "fineducation-finance"
 database_id = "REPLACE_AFTER_D1_CREATE"
-migrations_dir = "migrations"
+migrations_dir = "worker/migrations"
 
 [triggers]
-crons = ["*/2 3-10 * * 1-5", "30 2 * * *", "0 3 * * *"]
+# Cron is UTC. IST market window 09:00-15:45 = UTC 03:30-10:15, Mon-Fri.
+# Split into three schedules to stay inside Cloudflare's five-trigger Free allowance.
+crons = ["30-58/2 3 * * 1-5", "*/2 4-9 * * 1-5", "0-14/2 10 * * 1-5", "30 2 * * *", "0 3 * * *"]
