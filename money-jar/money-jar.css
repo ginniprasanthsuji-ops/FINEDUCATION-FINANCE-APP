@@ -3,7 +3,7 @@
 #money-jar .mj-head{display:flex;gap:12px;align-items:center;margin:5px 0 14px}
 #money-jar .mj-head h2{margin:0;font-size:24px}#money-jar .mj-head p{margin:4px 0;color:#64748b;font-size:13px}
 #money-jar .mj-back{background:#e9f5ef;color:#087f5b;min-height:42px}
-#money-jar .mj-test{background:#fff4d6;color:#795500;border:1px solid #f1d58a;padding:12px;border-radius:12px;font-size:12px;font-weight:900;text-align:center}
+#money-jar .mj-test{background:#e7f1ff;color:#164a7b;border:1px solid #b9d4f2;padding:12px;border-radius:12px;font-size:12px;font-weight:900;text-align:center}
 #money-jar .mj-notice{margin:10px 0;padding:12px;background:#f1f8f5;border-radius:12px;font-size:12px;line-height:1.55}
 #money-jar .mj-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
 #money-jar .mj-summary>div{background:#e9f5ef;padding:14px;border-radius:14px;display:grid;gap:5px}
