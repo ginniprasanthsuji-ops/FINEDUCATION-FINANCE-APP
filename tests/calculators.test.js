@@ -1,13 +1,11 @@
 'use strict';
-const test=require('node:test');const assert=require('node:assert/strict');
-const {calculateTax,calculateIncomeTax,calculateSip,calculateEmi,calculateFd,TAX_CONFIG}=require('../functions/calculators');
-test('old-regime slabs include standard deduction and 4% cess',()=>{const r=calculateTax(600000,'old');assert.equal(r.taxableIncome,550000);assert.equal(r.total,23400);});
-test('new regime standard deduction and rebate at threshold',()=>{const r=calculateIncomeTax(1275000);assert.equal(r.newRegime.taxableIncome,1200000);assert.equal(r.newRegime.total,0);});
-test('income tax compares regimes and reports annual and monthly savings',()=>{const r=calculateIncomeTax(1800000);assert.ok(r.minimumEstimatedYearlyTax>=0);assert.ok(['Old','New'].includes(r.betterRegime));assert.equal(r.monthlyEquivalentSaved,Math.round(r.totalYearlyTaxSaved/12));});
+const test=require('node:test');const assert=require('node:assert/strict');const {calculateIncomeTax,calculateSip,calculateEmi,calculateFd,TAX_CONFIG}=require('../functions/calculators');
+test('New Regime standard deduction and rebate at threshold',()=>{const r=calculateIncomeTax(1275000);assert.equal(r.newRegime.taxableIncome,1200000);assert.equal(r.newRegime.total,0);});
+test('New Regime calculates tax without Old Regime comparison or deductions',()=>{const r=calculateIncomeTax(1800000);assert.equal(r.newRegime.taxableIncome,1725000);assert.ok(r.newRegime.total>0);assert.equal('oldNoSavings' in r,false);});
 test('SIP at zero return equals total contributions',()=>{const r=calculateSip({monthlyAmount:1000,annualReturn:0,years:2});assert.equal(r.invested,24000);assert.equal(r.futureValue,24000);assert.equal(r.wealthGained,0);});
 test('SIP step-up increases contributions and future value',()=>{const flat=calculateSip({monthlyAmount:5000,annualReturn:12,years:10});const step=calculateSip({monthlyAmount:5000,annualReturn:12,years:10,annualStepUp:10,inflation:6});assert.ok(step.invested>flat.invested);assert.ok(step.futureValue>flat.futureValue);assert.ok(step.realValue<step.futureValue);});
 test('EMI zero-interest amortizes principal evenly',()=>{const r=calculateEmi({principal:120000,annualRate:0,tenureMonths:12});assert.equal(r.emi,10000);assert.equal(r.totalInterest,0);assert.equal(r.totalPayment,120000);});
 test('EMI year-wise amortization closes balance',()=>{const r=calculateEmi({principal:500000,annualRate:10,tenureYears:5});assert.ok(r.totalPayment>500000);assert.equal(r.table.at(-1).balance,0);assert.equal(r.table.length,5);});
 test('FD quarterly compounding and senior rate premium',()=>{const a=calculateFd({principal:500000,annualRate:7,years:5}),b=calculateFd({principal:500000,annualRate:7,years:5,seniorCitizen:true});assert.ok(a.maturityAmount>500000);assert.ok(b.maturityAmount>a.maturityAmount);assert.equal(a.table.length,5);});
-test('tax limits and cess are centralized',()=>{assert.equal(TAX_CONFIG.cessRate,.04);assert.equal(TAX_CONFIG.deductions.section80C,150000);});
-test('new regime rebate keeps 12 lakh gross salary tax-free after standard deduction',()=>{const r=calculateIncomeTax(1200000);assert.equal(r.newRegime.taxableIncome,1125000);assert.equal(r.newRegime.total,0);});
+test('tax standard deduction and cess are centralized',()=>{assert.equal(TAX_CONFIG.cessRate,.04);assert.equal(TAX_CONFIG.standardDeduction,75000);});
+test('New Regime rebate keeps 12 lakh gross salary tax-free after standard deduction',()=>{const r=calculateIncomeTax(1200000);assert.equal(r.newRegime.taxableIncome,1125000);assert.equal(r.newRegime.total,0);});
