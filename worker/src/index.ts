@@ -10,7 +10,7 @@ export interface Env {
 type Vars = { };
 const app = new Hono<{Bindings:Env}>();
 const allowed = new Set(['https://fineducationinstitute.online','https://www.fineducationinstitute.online','http://localhost:5500','http://127.0.0.1:5500','http://localhost:8787']);
-app.use('/api/*', cors({origin:(origin)=>allowed.has(origin)?origin:'',allowMethods:['GET','POST','OPTIONS'],allowHeaders:['Content-Type','Authorization']}));
+app.use('/api/*', cors({origin:(origin)=>allowed.has(origin)?origin:'',allowMethods:['GET','POST','PATCH','DELETE','OPTIONS'],allowHeaders:['Content-Type','Authorization']}));
 
 const json=(c:any,data:any,status=200)=>c.json(data,status);
 const now=()=>new Date().toISOString();
