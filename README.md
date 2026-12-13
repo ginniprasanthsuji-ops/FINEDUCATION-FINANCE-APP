@@ -123,3 +123,11 @@ After the Functions deployment and secret setup, sign in through the existing Ad
 - Weather is requested by city and cached for 30 minutes. A last saved response is returned if a refresh fails.
 - The FY 2026–27 tax calculator is a simplified salaried-individual estimate. Surcharge marginal relief, special-rate income, age-specific rules, exemptions and eligibility conditions can change final liability. Verify with official sources before filing or making a tax decision.
 - No third-party website is scraped. No train PNR, live-running-status or seat-availability APIs are used.
+
+## Money Wrapped — Phase 1
+
+The Money Wrapped tab is an isolated vanilla-JavaScript module under `money-wrapped/`. Phase 1 supports Telugu, Hindi and English UI, manual transaction entry, CSV import, paise-based normalization, merchant-rule categorization, duplicate checks, deterministic period insights and template story captions. Records are stored in a browser-local `localStorage` key; there is no bank feed or server sync in this phase.
+
+Phase 1 intentionally does not request SMS permissions, connect Gmail, read Firebase admin data, or invoke an LLM. SMS parsing, Gmail OAuth, AI captions, notifications and scheduled wraps are deferred to their requested later phases. For public launch, SMS permissions require Google Play approval for the declared SMS-based money-management use case; Gmail restricted scopes require Google verification and security assessment. CSV import currently expects headers `date,amount,merchant` and optionally `direction,instrument,category,last4,reference`.
+
+Tests: `node --test tests/money-wrapped-phase1.test.js`.
