@@ -404,6 +404,7 @@
       <h3>Daily City Fuel Prices</h3>
       <p class="notice">Enter the retail petrol and diesel prices for a city. Customers can view the saved rates in Market Rates.</p>
       <form id="fuelAdminForm">
+        <label for="fuelAdminToken">Cloudflare admin token</label><input id="fuelAdminToken" type="password" autocomplete="off" required placeholder="Enter admin token">
         <label for="fuelAdminCity">City</label><input id="fuelAdminCity" maxlength="80" required placeholder="e.g. Tekkali">
         <label for="fuelAdminPetrol">Petrol price per litre (₹)</label><input id="fuelAdminPetrol" type="number" min="1" step="0.01" required>
         <label for="fuelAdminDiesel">Diesel price per litre (₹)</label><input id="fuelAdminDiesel" type="number" min="1" step="0.01" required>
