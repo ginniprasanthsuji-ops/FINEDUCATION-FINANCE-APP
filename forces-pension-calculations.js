@@ -28,7 +28,7 @@ function requiredRule(key){
 function commutation({monthlyPension=0,percentage=0,ageNextBirthday}){
  const max=requiredRule('commutationMaximum'),table=requiredRule('commutationFactors'),years=requiredRule('commutationRestorationYears');
  const pct=Number(percentage),pension=Math.max(0,Number(monthlyPension)||0);
- if(!Number.isFinite(pct)||pct<0||pct>max)throw new RangeError('Commutation percentage is outside the configured maximum.');
+ if(!Number.isFinite(pct)||pct<0||pct/100>max)throw new RangeError('Commutation percentage is outside the configured maximum.');
  const factor=table[String(ageNextBirthday)];
  if(!(Number(factor)>0))throw new Error('No verified commutation factor for this age.');
  const commuted=pension*pct/100;
