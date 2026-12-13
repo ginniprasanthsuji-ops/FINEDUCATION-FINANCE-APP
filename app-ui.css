@@ -141,3 +141,7 @@ body{font-family:Inter,system-ui,sans-serif!important;color:var(--fd-ink)}h1,h2,
 .fin-product-target{outline:3px solid #e7ae45;outline-offset:3px;scroll-margin:100px}
 @media(min-width:600px){.fin-launcher-grid{grid-template-columns:1fr 1fr}.fin-launcher-button{min-height:180px}.fin-planner-card,.fin-mindmap-card{padding:20px}.fin-mind-diagram{min-height:300px;grid-template-columns:1fr 80px 1fr}.fin-mind-node{min-height:78px}}
 @media(prefers-color-scheme:dark){.fin-planner-card,.fin-mindmap-card,.fin-mind-node{background:#142b43;border-color:#29445f;color:#e8f0f8}.fin-launcher-button{background:linear-gradient(125deg,#173b5e,#18384c);color:#e8f0f8;border-color:#29445f}.fin-launcher-en,.fin-mind-node small,.fin-mindmap-caption{color:#b5c4d4}.fin-back-button,.fin-calculator-category-list button{background:#183b5b;color:#e8f0f8;border-color:#315372}}
+
+/* Keep the original top navigation as a first-visit fallback; use the app bar once injected. */
+body>nav:not(.fin-bottom-nav){display:flex!important}
+body.has-fin-bottom-nav>nav:not(.fin-bottom-nav){display:none!important}
