@@ -70,3 +70,14 @@ test('unverified rule values disable unsupported calculations rather than guessi
  assert.throws(()=>gratuity({emoluments:50000,qualifyingHalfYears:20}),/not verified/);
  assert.throws(()=>leaveEncashment({basic:50000,leaveDays:20}),/not verified/);
 });
+
+test('CAPF OPS estimate does not incorrectly apply the Army minimum pension floor',()=>{
+ const r=servicePension({force:'capf',serviceYears:25,lastEmoluments:10000,averageEmoluments:10000});
+ assert.equal(r.monthly,5000);
+});
+test('NPS salary growth increases later monthly contributions',()=>{
+ const flat=projectNps({openingBalance:0,monthlyContribution:1000,annualReturn:0,salaryGrowth:0,years:2});
+ const growing=projectNps({openingBalance:0,monthlyContribution:1000,annualReturn:0,salaryGrowth:10,years:2});
+ assert.equal(flat.corpus,24000);
+ assert.ok(growing.corpus>flat.corpus);
+});
