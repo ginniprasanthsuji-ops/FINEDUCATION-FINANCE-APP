@@ -30,14 +30,14 @@ async function animateToken(colour,token,from,to){
  const el=document.querySelector(`[data-token="${colour}:${token}"]`),svg=el?.ownerSVGElement;if(!el||!svg)return;
  const rect=svg.getBoundingClientRect(),scale=rect.width/330,steps=[];
  if(from===-1)steps.push(0);else for(let p=from+1;p<=to;p++)steps.push(p);
- if(to===56)steps.push(56);
+ if(to===56&&steps[steps.length-1]!==56)steps.push(56);
  let previous=E.getTokenCell(colour,from,token),offsetX=0,offsetY=0;
  for(let i=0;i<steps.length;i++){
   const pos=E.getTokenCell(colour,steps[i],token),dx=(pos[1]-previous[1])*22*scale,dy=(pos[0]-previous[0])*22*scale;
   offsetX+=dx;offsetY+=dy;stepSound(i);
   const start=`translate(${offsetX-dx}px,${offsetY-dy}px) scale(1)`,jump=`translate(${offsetX-dx+dx*.5}px,${offsetY-dy+dy*.5-10*scale}px) scale(1.2)`,land=`translate(${offsetX}px,${offsetY}px) scale(1)`;
   const anim=el.animate([{transform:start},{transform:jump,offset:.52},{transform:land}],{duration:145,easing:"cubic-bezier(.22,.75,.25,1)",fill:"forwards"});
-  await anim.finished;el.style.transform=land;previous=pos;
+  await anim.finished;anim.cancel();el.style.transform=land;previous=pos;
   await wait(35);
  }
 }
