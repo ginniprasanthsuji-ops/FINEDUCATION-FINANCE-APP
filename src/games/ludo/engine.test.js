@@ -1,5 +1,5 @@
 import test from "node:test";import assert from "node:assert/strict";
-import {createGame,resolveRoll,legalMoves,applyMove,absoluteIndex,CONFIG,LANES,botChooseMove} from "./engine.js";
+import {createGame,resolveRoll,legalMoves,applyMove,absoluteIndex,CONFIG,LANES,botChooseMove,rollDice} from "./engine.js";
 const started=()=>{let g=createGame(4);g=resolveRoll(g,6);return applyMove(g,0,6);};
 test("base exits only on six",()=>{const g=createGame(4);assert.equal(legalMoves(g,5).length,0);assert.equal(legalMoves(g,6).length,4);});
 test("three sixes forfeit third move",()=>{let g=createGame(4);g=resolveRoll(g,6);g=resolveRoll(g,6);g=resolveRoll(g,6);assert.equal(g.turn,1);assert.equal(g.players.red[0],-1);});
