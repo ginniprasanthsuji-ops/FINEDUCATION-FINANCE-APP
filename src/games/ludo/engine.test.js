@@ -1,0 +1,13 @@
+import test from "node:test";import assert from "node:assert/strict";
+import {createGame,resolveRoll,legalMoves,applyMove,absoluteIndex,CONFIG,LANES} from "./engine.js";
+const started=()=>{let g=createGame(4);g=resolveRoll(g,6);return applyMove(g,0,6);};
+test("base exits only on six",()=>{const g=createGame(4);assert.equal(legalMoves(g,5).length,0);assert.equal(legalMoves(g,6).length,4);});
+test("three sixes forfeit third move",()=>{let g=createGame(4);g=resolveRoll(g,6);g=resolveRoll(g,6);g=resolveRoll(g,6);assert.equal(g.turn,1);assert.equal(g.players.red[0],-1);});
+test("capture and extra turn",()=>{let g=createGame(4);g.players.red[0]=0;g.players.green[0]=39;g.turn=0;g=applyMove({...g,dice:1},0,1);assert.equal(g.players.green[0],-1);assert.equal(g.turn,0);});
+test("safe square cannot capture",()=>{let g=createGame(4);g.players.red[0]=0;g.players.green[0]=39;g.turn=0;g=applyMove(g,0,1);assert.equal(g.players.green[0],39);});
+test("exact roll required to finish",()=>{let g=createGame(4);g.players.red[0]=55;g.turn=0;assert.equal(legalMoves(g,2).length,0);assert.equal(legalMoves(g,1)[0].to,56);});
+test("six grants extra turn",()=>{let g=started();assert.equal(g.turn,0);});
+test("no legal move passes non-six turn",()=>{let g=createGame(4);g=resolveRoll(g,4);assert.equal(g.turn,1);assert.equal(g.message,"no_move");});
+test("each colour lane geometry",()=>{for(const c of CONFIG.ORDER)assert.equal(LANES[c].length,5);assert.equal(absoluteIndex("green",0),13);});
+test("four home tokens declare winner",()=>{let g=createGame(2);g.players.red=[56,56,56,55];g=applyMove(g,3,1);assert.equal(g.winner,"red");});
+test("capture extra turn",()=>{let g=createGame(4);g.players.red[0]=0;g.players.green[0]=39;g=applyMove(g,0,1);assert.equal(g.turn,0);});
