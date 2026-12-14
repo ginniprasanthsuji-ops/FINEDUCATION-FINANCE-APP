@@ -1,6 +1,6 @@
 // Pure Ludo rules engine. No DOM, storage, timers, or UI dependencies.
 export const CONFIG = Object.freeze({
-  PLAYERS: Object.freeze({2:["red","yellow"],3:["red","green","yellow"],4:["blue","red","green","yellow"]}),
+  PLAYERS: Object.freeze({2:["red","yellow"],3:["red","green","yellow"],4:["red","green","yellow","blue"]}),
   ORDER:Object.freeze(["red","green","yellow","blue"]),
   START:Object.freeze({red:0,green:13,yellow:26,blue:39}),
   SAFE:Object.freeze([0,8,13,21,26,34,39,47]),
