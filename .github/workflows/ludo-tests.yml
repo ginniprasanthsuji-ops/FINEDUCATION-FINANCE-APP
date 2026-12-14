@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - "src/games/ludo/**"
+      - "games/ludo/**"
       - ".github/workflows/ludo-tests.yml"
   pull_request:
     paths:
@@ -16,4 +17,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check games/ludo/game.js\n      - run: node --test src/games/ludo/engine.test.js
+      - run: node --check games/ludo/game.js
+      - run: node --test src/games/ludo/engine.test.js
