@@ -1,6 +1,6 @@
 import * as E from "../../src/games/ludo/engine.js";
 const $=s=>document.querySelector(s), COLORS={red:"#e64b4b",green:"#2ca66f",yellow:"#e8b936",blue:"#397bd6"};
-let game=E.createGame(4,"computer"),selected=null,auto=true,muted=true,rolling=false;
+let game=E.createGame(4,"computer"),selected=null,auto=true,muted=true,rolling=false,started=false;
 const t=k=>window.FinLang?.t("ludo_"+k)||k;
 const saved=()=>localStorage.setItem("fin-ludo-save",JSON.stringify(game));
 function cell(r,c){return r*15+c}
@@ -22,6 +22,9 @@ function board(){
 }
 function render(){
  const app=$("#ludo-app");if(!app)return;
+ if(!started){app.innerHTML=`<section class="ludo-card ludo-start"><h1>🎲 ${t("title")}</h1><p>${t("chooseMode")}</p><div class="ludo-mode"><button data-mode="computer">${t("vsComputer")}</button><button data-mode="pass">${t("passPlay")}</button></div><p>${t("players")}</p><div class="ludo-chips"><button data-count="2">2</button><button data-count="3">3</button><button data-count="4">4</button></div><p>${t("difficulty")}</p><div class="ludo-mode"><button data-level="easy">${t("easy")}</button><button data-level="hard">${t("hard")}</button></div><button id="start" class="ludo-primary">${t("start")}</button><button id="resume" ${localStorage.getItem("fin-ludo-save")?"":"disabled"}>${t("resume")}</button><button id="back-home">${t("home")}</button></section>`;
+ let count=4,mode="computer",level="hard";app.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;app.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("selected",x===b));});app.querySelectorAll("[data-count]").forEach(b=>b.onclick=()=>{count=Number(b.dataset.count);app.querySelectorAll("[data-count]").forEach(x=>x.classList.toggle("selected",x===b));});app.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>{level=b.dataset.level;app.querySelectorAll("[data-level]").forEach(x=>x.classList.toggle("selected",x===b));});$("#start").onclick=()=>{game=E.createGame(count,mode,level);selected=null;started=true;saved();render();};$("#resume").onclick=()=>{try{game=JSON.parse(localStorage.getItem("fin-ludo-save"));started=true;render();}catch{localStorage.removeItem("fin-ludo-save");}};$("#back-home").onclick=()=>location.href="/";return;
+ }
  if(game.winner){app.innerHTML=`<section class="ludo-card"><h2>${t(game.winner)} ${t("won")}</h2><button id="again">${t("again")}</button><button id="home">${t("home")}</button></section>`;$("#again").onclick=()=>{game=E.createGame(4,"computer");render()};$("#home").onclick=()=>location.href="/";return;}
  const colour=game.seats[game.turn],moves=game.dice?E.legalMoves(game,game.dice):[];
  app.innerHTML=`<header class="ludo-head"><button id="back" aria-label="Back">←</button><strong>${t("title")}</strong><label><input id="mute" type="checkbox" ${muted?"checked":""}/> ${t("mute")}</label></header><section class="ludo-card"><div class="ludo-turn"><i style="background:${COLORS[colour]}"></i>${t(colour)} ${t("turn")}</div>${board()}<p class="ludo-message" aria-live="polite">${t(game.message||"ready")}</p><button id="roll" class="ludo-primary" ${game.dice?"disabled":""}>${t("roll")} 🎲 ${game.dice||""}</button><div class="ludo-settings"><label><input id="auto" type="checkbox" ${auto?"checked":""}/> ${t("auto")}</label><button id="rules">${t("rules")}</button></div><details><summary>${t("players")}</summary><div class="ludo-chips"><button data-count="2">2</button><button data-count="3">3</button><button data-count="4">4</button></div><button id="new">${t("new")}</button></details></section><dialog id="rules-dialog"><h3>${t("rules")}</h3><p>${t("ruletext")}</p><button id="close-rules">${t("close")}</button></dialog>`;
@@ -34,5 +37,4 @@ function render(){
 }
 function move(token){if(!game.dice)return;game=E.applyMove(game,token,game.dice);selected=null;saved();render();if(game.mode==="computer"&&game.seats[game.turn]!=="red")setTimeout(bot,700);}
 function bot(){if(game.winner)return;const roll=E.rollDice();game=E.resolveRoll(game,roll);if(game.message==="rolled"){const token=E.botChooseMove(game,roll,game.difficulty);if(token!==null)game=E.applyMove(game,token,roll);}saved();render();if(game.mode==="computer"&&game.seats[game.turn]!=="red")setTimeout(bot,700);}
-const old=localStorage.getItem("fin-ludo-save");if(old){try{game=JSON.parse(old)}catch{}}
 render();
