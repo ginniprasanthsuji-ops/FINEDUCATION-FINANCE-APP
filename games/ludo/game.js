@@ -78,7 +78,7 @@ function board(){
  for(const colour of game.seats)for(let i=0;i<4;i++){
   const p=game.players[colour][i],[r,c]=E.getTokenCell(colour,p,i);
   const movable=selected?.colour===colour&&selected.moves.some(m=>m.token===i);
-  nodes.push(`<g data-token="${colour}:${i}" class="token-hit"><circle cx="${c*22+11}" cy="${r*22+11}" r="9.8" fill="#fff" stroke="#fff" stroke-width="1.5"/><circle cx="${c*22+11}" cy="${r*22+11}" r="7.7" fill="${COLORS[colour]}" stroke="#fff" stroke-width="1.5" class="ludo-token ${movable?"can-move":""}"/></g>`);
+  nodes.push(`<g data-token="${colour}:${i}" class="token-hit ludo-pawn ${movable?"can-move":""}" style="--pawn:${COLORS[colour]}"><ellipse cx="${c*22+11}" cy="${r*22+17}" rx="8.5" ry="2.8" fill="#172235" opacity=".28"/><path d="M ${c*22+3} ${r*22+16} Q ${c*22+3} ${r*22+11} ${c*22+7} ${r*22+8} L ${c*22+15} ${r*22+8} Q ${c*22+19} ${r*22+11} ${c*22+19} ${r*22+16} Q ${c*22+11} ${r*22+21} ${c*22+3} ${r*22+16}Z" fill="${COLORS[colour]}" stroke="#fff" stroke-width=".9"/><circle cx="${c*22+11}" cy="${r*22+7}" r="5.5" fill="${COLORS[colour]}" stroke="#fff" stroke-width=".9"/><circle cx="${c*22+9}" cy="${r*22+5}" r="1.6" fill="#fff" opacity=".65"/></g>`);
  }
  return `<svg viewBox="0 0 330 330" role="img" aria-label="Ludo board" class="ludo-board"><defs><filter id="token-shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="1.3" stdDeviation="1" flood-opacity=".3"/></filter></defs>${nodes.join("")}<path d="M132 132 L165 165 L198 132 Z" fill="${COLORS.green}"/><path d="M198 132 L165 165 L198 198 Z" fill="${COLORS.yellow}"/><path d="M198 198 L165 165 L132 198 Z" fill="${COLORS.blue}"/><path d="M132 198 L165 165 L132 132 Z" fill="${COLORS.red}"/></svg>`;
 }
