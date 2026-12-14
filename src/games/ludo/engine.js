@@ -40,7 +40,8 @@ export function applyMove(game,token,roll){
  const won=next.players[colour].every(p=>p===56);
  next.winner=won?colour:null;
  const extra=(roll===6&&CONFIG.EXTRA_TURN_ON_SIX)||captured.length>0&&CONFIG.EXTRA_TURN_ON_CAPTURE||home&&CONFIG.EXTRA_TURN_ON_HOME;
- next.dice=null;\n next.lastMove={colour,token,from,to:move.to,captured};
+ next.dice=null;
+ next.lastMove={colour,token,from,to:move.to,captured};
  next.message=captured.length?"capture":home?"home":roll===6?"six":"move";
  if(!won&&!extra)advanceTurn(next);
  return next;
