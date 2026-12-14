@@ -1,9 +1,46 @@
 import * as E from "../../src/games/ludo/engine.js";
 const $=s=>document.querySelector(s), COLORS={red:"#e64b4b",green:"#2ca66f",yellow:"#e8b936",blue:"#397bd6"};
-let setup={count:4,mode:"computer",difficulty:"hard"},game=E.createGame(4,"computer"),selected=null,auto=true,muted=true,haptics=false,started=false;
+let setup={count:4,mode:"computer",difficulty:"hard"},game=E.createGame(4,"computer"),selected=null,auto=true,muted=false,haptics=false,started=false,moving=false,audioCtx=null,soundVolume=.82;
 const t=k=>window.FinLang?.t("ludo_"+k)||k;
 const saved=()=>localStorage.setItem("fin-ludo-save",JSON.stringify(game));
-function feedback(freq=520){if(!muted){try{const C=window.AudioContext||window.webkitAudioContext;if(C){const ctx=new C(),o=ctx.createOscillator(),gain=ctx.createGain();o.frequency.value=freq;gain.gain.value=.035;o.connect(gain);gain.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.08);o.onended=()=>ctx.close();}}catch{}}if(haptics&&navigator.vibrate)navigator.vibrate(18);}
+function audio(){
+ if(muted)return null;
+ try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!audioCtx)audioCtx=new C();if(audioCtx.state==="suspended")audioCtx.resume();return audioCtx;}catch{return null;}
+}
+function tone(freq=420,duration=.075,type="triangle",peak=.16,slide=0){
+ const ctx=audio();if(!ctx)return;const now=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
+ o.type=type;o.frequency.setValueAtTime(freq,now);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(45,freq+slide),now+duration);
+ g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(Math.max(.001,peak*soundVolume),now+.008);g.gain.exponentialRampToValueAtTime(.0001,now+duration);
+ o.connect(g);g.connect(ctx.destination);o.start(now);o.stop(now+duration+.015);
+}
+function noiseTap(){
+ const ctx=audio();if(!ctx)return;const n=Math.floor(ctx.sampleRate*.055),buf=ctx.createBuffer(1,n,ctx.sampleRate),data=buf.getChannelData(0);
+ for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*(1-i/n);
+ const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain();
+ src.buffer=buf;filter.type="lowpass";filter.frequency.value=1250;g.gain.value=.22*soundVolume;src.connect(filter);filter.connect(g);g.connect(ctx.destination);src.start();
+}
+function diceSound(){for(let i=0;i<5;i++)setTimeout(()=>{tone(250+i*45,.045,"square",.08);noiseTap();},i*58);setTimeout(()=>tone(620,.12,"triangle",.2,-260),330);}
+function stepSound(step=0){tone(190+(step%3)*28,.075,"triangle",.22,-65);noiseTap();if(haptics&&navigator.vibrate)navigator.vibrate(12);}
+function captureSound(){tone(520,.1,"sawtooth",.18,360);setTimeout(()=>tone(300,.18,"triangle",.2,-130),90);}
+function homeSound(){[523,659,784,1046].forEach((n,i)=>setTimeout(()=>tone(n,.2,"sine",.18),i*95));}
+function winSound(){[523,659,784,1046,1318].forEach((n,i)=>setTimeout(()=>tone(n,.28,"sine",.2),i*135));}
+function feedback(freq=520){tone(freq,.07,"triangle",.12);if(haptics&&navigator.vibrate)navigator.vibrate(18);}
+function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+async function animateToken(colour,token,from,to){
+ const el=document.querySelector(`[data-token="${colour}:${token}"]`),svg=el?.ownerSVGElement;if(!el||!svg)return;
+ const rect=svg.getBoundingClientRect(),scale=rect.width/330,steps=[];
+ if(from===-1)steps.push(0);else for(let p=from+1;p<=to;p++)steps.push(p);
+ if(to===56)steps.push(56);
+ let previous=E.getTokenCell(colour,from,token),offsetX=0,offsetY=0;
+ for(let i=0;i<steps.length;i++){
+  const pos=E.getTokenCell(colour,steps[i],token),dx=(pos[1]-previous[1])*22*scale,dy=(pos[0]-previous[0])*22*scale;
+  offsetX+=dx;offsetY+=dy;stepSound(i);
+  const start=`translate(${offsetX-dx}px,${offsetY-dy}px) scale(1)`,jump=`translate(${offsetX-dx+dx*.5}px,${offsetY-dy+dy*.5-10*scale}px) scale(1.2)`,land=`translate(${offsetX}px,${offsetY}px) scale(1)`;
+  const anim=el.animate([{transform:start},{transform:jump,offset:.52},{transform:land}],{duration:145,easing:"cubic-bezier(.22,.75,.25,1)",fill:"forwards"});
+  await anim.finished;el.style.transform=land;previous=pos;
+  await wait(35);
+ }
+}
 function cell(r,c){return r*15+c}
 function board(){
  const nodes=[];
@@ -48,14 +85,14 @@ function render(){
  }
  if(game.winner){app.innerHTML=`<section class="ludo-card ludo-winner"><div class="winner-confetti" aria-hidden="true">✦　✧　✦</div><div class="winner-trophy" aria-hidden="true">🏆</div><p class="winner-kicker">${t("gameComplete")}</p><h1><span class="winner-colour" style="--winner:${COLORS[game.winner]}">${t(game.winner)}</span> ${t("won")}</h1><p class="winner-subtitle">${t("congratulations")}</p><div class="winner-actions"><button id="again" class="ludo-primary">${t("again")}</button><button id="home" class="winner-home">${t("homeButton")}</button></div></section>`;$("#again").onclick=()=>{game=E.createGame(setup.count,setup.mode,setup.difficulty);selected=null;started=true;saved();render();};$("#home").onclick=()=>{localStorage.removeItem("fin-ludo-save");location.href="/";};return;}
  const colour=game.seats[game.turn],moves=game.dice?E.legalMoves(game,game.dice):[];
- app.innerHTML=`<header class="ludo-head"><button id="back" aria-label="Back">←</button><strong>${t("title")}</strong><label><input id="mute" type="checkbox" ${muted?"checked":""}/> ${t("mute")}</label><label><input id="haptics" type="checkbox" ${haptics?"checked":""}/> ${t("haptics")}</label></header><section class="ludo-card"><div class="ludo-turn"><i style="background:${COLORS[colour]}"></i><span>${t(colour)} ${t("turn")}</span><small class="turn-count">${game.turn+1}/${game.seats.length}</small></div><div class="ludo-board-wrap">${board()}</div><div class="ludo-player-strip">${game.seats.map((seat,index)=>`<div class="ludo-player-chip ${seat===colour?"active":""}" style="--player:${COLORS[seat]}"><i></i><span>${t(seat)}</span><b>${game.players[seat].filter(pos=>pos===56).length}/4</b></div>`).join("")}</div><p class="ludo-message" aria-live="polite">${t(game.message||"ready")}</p><button id="roll" class="ludo-primary ludo-roll" ${game.dice?"disabled":""}><span class="dice-face" aria-hidden="true">${game.dice||"⚄"}</span><span>${t("roll")}</span></button><div class="ludo-settings"><label><input id="auto" type="checkbox" ${auto?"checked":""}/> ${t("auto")}</label><button id="rules">${t("rules")}</button></div><details><summary>${t("players")}</summary><div class="ludo-chips"><button data-count="2">2</button><button data-count="3">3</button><button data-count="4">4</button></div><button id="new">${t("new")}</button></details></section><dialog id="rules-dialog"><h3>${t("rules")}</h3><p>${t("ruletext")}</p><button id="close-rules">${t("close")}</button></dialog>`;
+ app.innerHTML=`<header class="ludo-head"><button id="back" aria-label="Back">←</button><strong>FINEDUCATION <span class="ludo-brand-accent">LUDO</span></strong><label><input id="mute" type="checkbox" ${muted?"checked":""}/> ${t("mute")}</label><label><input id="haptics" type="checkbox" ${haptics?"checked":""}/> ${t("haptics")}</label></header><section class="ludo-card"><div class="ludo-turn"><i style="background:${COLORS[colour]}"></i><span>${t(colour)} ${t("turn")}</span><small class="turn-count">${game.turn+1}/${game.seats.length}</small></div><div class="ludo-board-wrap">${board()}</div><div class="ludo-player-strip">${game.seats.map((seat,index)=>`<div class="ludo-player-chip ${seat===colour?"active":""}" style="--player:${COLORS[seat]}"><i></i><span>${t(seat)}</span><b>${game.players[seat].filter(pos=>pos===56).length}/4</b></div>`).join("")}</div><p class="ludo-message" aria-live="polite">${t(game.message||"ready")}</p><button id="roll" class="ludo-primary ludo-roll" ${game.dice?"disabled":""}><span class="dice-face" aria-hidden="true">${game.dice||"⚄"}</span><span>${t("roll")}</span></button><div class="ludo-settings"><label><input id="auto" type="checkbox" ${auto?"checked":""}/> ${t("auto")}</label><button id="rules">${t("rules")}</button></div><details><summary>${t("players")}</summary><div class="ludo-chips"><button data-count="2">2</button><button data-count="3">3</button><button data-count="4">4</button></div><button id="new">${t("new")}</button></details></section><dialog id="rules-dialog"><h3>${t("rules")}</h3><p>${t("ruletext")}</p><button id="close-rules">${t("close")}</button></dialog>`;
  $("#back").onclick=()=>location.href="/";$("#mute").onchange=e=>muted=e.target.checked;$("#haptics").onchange=e=>haptics=e.target.checked;$("#auto").onchange=e=>auto=e.target.checked;
  $("#rules").onclick=()=>$("#rules-dialog").showModal();$("#close-rules").onclick=()=>$("#rules-dialog").close();
- $("#roll").onclick=()=>{const button=$("#roll");if(button.disabled)return;button.disabled=true;button.classList.add("is-rolling");feedback(680);setTimeout(()=>{const g=E.resolveRoll(game,E.rollDice());game=g;if(g.message==="rolled"){selected={colour,moves:E.legalMoves(g,g.dice)};if(auto&&selected.moves.length===1)setTimeout(()=>move(selected.moves[0].token),600);}else selected=null;saved();render();if(game.mode==="computer"&&game.seats[game.turn]!=="red")setTimeout(bot,700);},520);};
+ $("#roll").onclick=()=>{const button=$("#roll");if(button.disabled||moving)return;button.disabled=true;button.classList.add("is-rolling");diceSound();setTimeout(()=>{const g=E.resolveRoll(game,E.rollDice());game=g;if(g.message==="rolled"){selected={colour,moves:E.legalMoves(g,g.dice)};if(auto&&selected.moves.length===1)setTimeout(()=>move(selected.moves[0].token),600);}else selected=null;saved();render();if(game.mode==="computer"&&game.seats[game.turn]!=="red")setTimeout(bot,700);},520);};
  app.querySelectorAll("[data-token]").forEach(el=>el.onclick=()=>{const [c,i]=el.dataset.token.split(":");if(c===game.seats[game.turn]&&selected?.moves.some(m=>m.token===Number(i)))move(Number(i));});
  app.querySelectorAll("[data-count]").forEach(b=>b.onclick=()=>{setup.count=Number(b.dataset.count);setup.mode=game.mode;setup.difficulty=game.difficulty;game=E.createGame(setup.count,setup.mode,setup.difficulty);selected=null;render();saved();});
  $("#new").onclick=()=>{setup.count=game.seats.length;setup.mode=game.mode;setup.difficulty=game.difficulty;started=false;selected=null;render();};
 }
-function move(token){if(!game.dice)return;feedback(440);game=E.applyMove(game,token,game.dice);selected=null;saved();render();if(game.mode==="computer"&&game.seats[game.turn]!=="red")setTimeout(bot,700);}
-function bot(){if(game.winner)return;const roll=E.rollDice();game=E.resolveRoll(game,roll);if(game.message==="rolled"){const token=E.botChooseMove(game,roll,game.difficulty);if(token!==null)game=E.applyMove(game,token,roll);}saved();render();if(game.mode==="computer"&&game.seats[game.turn]!=="red")setTimeout(bot,700);}
+async function move(token){if(!game.dice||moving)return;moving=true;const colour=game.seats[game.turn],roll=game.dice,from=game.players[colour][token],to=from===-1?0:from+roll;try{await animateToken(colour,token,from,to);}catch{}const next=E.applyMove(game,token,roll),last=next.lastMove;game=next;selected=null;if(last?.captured?.length)captureSound();else if(to===56)homeSound();if(game.winner)winSound();saved();moving=false;render();if(game.mode==="computer"&&game.seats[game.turn]!=="red")setTimeout(bot,700);}
+async function bot(){if(game.winner||moving)return;const roll=E.rollDice();diceSound();await wait(520);game=E.resolveRoll(game,roll);if(game.message==="rolled"){const token=E.botChooseMove(game,roll,game.difficulty);if(token!==null){selected={colour:game.seats[game.turn],moves:E.legalMoves(game,roll)};render();await wait(350);await move(token);return;}}saved();render();if(game.mode==="computer"&&game.seats[game.turn]!=="red")setTimeout(bot,700);}
 render();
