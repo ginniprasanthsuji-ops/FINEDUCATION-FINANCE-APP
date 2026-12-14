@@ -118,3 +118,17 @@ body:has(#ludo-app) nav,body:has(#ludo-app) .bottom-nav,body:has(#ludo-app) #bot
 .ludo-player-chip b{margin-left:auto;color:#fff;font-size:13px;font-variant-numeric:tabular-nums}
 .ludo-player-chip.active{border-color:var(--player);background:color-mix(in srgb,var(--player),#10223a 84%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--player),transparent 62%)}
 @media(max-width:360px){.ludo-player-chip{padding:8px;font-size:12px}}
+
+/* FINEDUCATION LUDO visual identity, red-pip dice and sound controls */
+.ludo-brand-accent,.ludo-start-brand span{color:#f05a5a;text-shadow:0 2px 0 #6e1822}
+.ludo-head strong{font-size:clamp(19px,4.3vw,29px);letter-spacing:-.7px;white-space:nowrap}
+.ludo-start-brand{font-size:clamp(27px,6vw,40px)!important;line-height:1.1;color:#f7faff}
+.ludo-start-brand span{display:block;margin-top:4px;font-size:1.18em;letter-spacing:.12em;color:#ed5555}
+.ludo-roll .dice-face{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;padding:8px;background:linear-gradient(145deg,#fff,#dce7f4);border:1px solid #d5e0ed;border-radius:12px;width:46px;height:46px;box-shadow:0 3px 0 #a4b6c9,0 5px 12px #002b5544}
+.dice-pip{display:block;width:6px;height:6px;align-self:center;justify-self:center;border-radius:50%;background:transparent}
+.dice-pip.on{background:#df343c;box-shadow:0 1px 1px #761a20}
+.ludo-roll.is-rolling .dice-face{animation:dice-shake .13s linear infinite}
+.sound-level{display:flex;align-items:center;gap:8px;color:#e8f1fc;font-size:13px;font-weight:700}
+.sound-level input[type=range]{width:clamp(75px,20vw,130px);height:5px;accent-color:#e65358}
+.ludo-settings{gap:12px}
+@media(max-width:480px){.ludo-head strong{font-size:18px}.ludo-head{grid-template-columns:44px 1fr auto auto}.ludo-head label{font-size:11px}.ludo-head label input{width:18px;height:18px}.ludo-roll .dice-face{width:42px;height:42px}.sound-level{font-size:12px}}
