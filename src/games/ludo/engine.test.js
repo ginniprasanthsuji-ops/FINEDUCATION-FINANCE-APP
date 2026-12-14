@@ -11,3 +11,6 @@ test("no legal move passes non-six turn",()=>{let g=createGame(4);g=resolveRoll(
 test("each colour lane geometry",()=>{for(const c of CONFIG.ORDER)assert.equal(LANES[c].length,5);assert.equal(absoluteIndex("green",0),13);});
 test("four home tokens declare winner",()=>{let g=createGame(2);g.players.red=[56,56,56,55];g=applyMove(g,3,1);assert.equal(g.winner,"red");});
 test("capture extra turn",()=>{let g=createGame(4);g.players.red[0]=0;g.players.green[0]=40;g=applyMove(g,0,1);assert.equal(g.turn,0);});
+
+test("extra turn clears dice so player can roll again",()=>{let g=createGame(4);g=resolveRoll(g,6);g=applyMove(g,0,6);assert.equal(g.turn,0);assert.equal(g.dice,null);});
+test("no legal move on six keeps turn and clears dice",()=>{let g=createGame(4);g.players.red=[0,1,2,3];g=resolveRoll(g,6);assert.equal(g.turn,0);assert.equal(g.dice,null);assert.equal(g.message,"no_move");});
