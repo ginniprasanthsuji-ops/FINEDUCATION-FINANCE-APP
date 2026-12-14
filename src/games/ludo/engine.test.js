@@ -30,3 +30,13 @@ test("four-player hard bots can complete a full game",()=>{
  assert.ok(g.winner, `game did not finish in ${steps} turns`);
  assert.ok(["red","green","yellow","blue"].includes(g.winner));
 });
+
+test("four-player layout puts the human blue first, with red/green above and yellow last",()=>{
+ const g=createGame(4,"computer");
+ assert.deepEqual(g.seats,["blue","red","green","yellow"]);
+ assert.equal(g.seats[0],"blue");
+});
+test("dice values stay within the six visible pip faces",()=>{
+ const values=[0,1,2,3,4,5].map(v=>rollDice({getRandomValues(a){a[0]=v;return a;}}));
+ assert.deepEqual(values,[1,2,3,4,5,6]);
+});
