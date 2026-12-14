@@ -1,12 +1,12 @@
 
-const CACHE_NAME = "fineducation-v26-ludo";
+const CACHE_NAME = "fineducation-v27";
 
 const OFFLINE_URL = "./offline.html";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(["./", OFFLINE_URL, "./app-ui.css?v=12", "./language.js?v=3", "./games/ludo/", "./games/ludo/index.html", "./games/ludo/game.js?v=20261214-4", "./src/games/ludo/engine.js?v=20261214-4", "./games/ludo/ludo.css?v=20261214-4"]);
+      return cache.addAll(["./", OFFLINE_URL, "./app-ui.css?v=12", "./language.js?v=3"]);
     })
   );
 
