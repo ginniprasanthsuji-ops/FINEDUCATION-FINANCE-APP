@@ -16,4 +16,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test src/games/ludo/engine.test.js
+      - run: node --check games/ludo/game.js\n      - run: node --test src/games/ludo/engine.test.js
