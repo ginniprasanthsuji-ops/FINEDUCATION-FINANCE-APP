@@ -1,36 +1,44 @@
-:root{color-scheme:dark;--bg:#101827;--card:#202b3d;--ink:#f4f7fb;--line:#39465a;--muted:#aab7c8;--blue:#2378bd}
+:root{color-scheme:dark;--ludo-bg:#091426;--ludo-panel:#17263d;--ludo-panel2:#20334f;--ludo-ink:#f7faff;--ludo-muted:#a9bad1;--ludo-blue:#2789e8;--ludo-blue2:#1265bd;--ludo-line:#334967;--ludo-gold:#f5c451}
 *{box-sizing:border-box}
-html,body{min-height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:clamp(15px,2.4vw,20px) system-ui,-apple-system,Arial,sans-serif}
-#ludo-app{width:min(100%,760px);margin:0 auto;padding:clamp(10px,3vw,22px)}
-.ludo-head{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:10px;padding:8px 2px 16px}
-.ludo-head strong{font-size:clamp(22px,4vw,30px);text-align:center;font-weight:800;letter-spacing:-.5px}
-.ludo-head button,.ludo-card button{min-height:48px;padding:10px 17px;border:0;border-radius:14px;background:#39465b;color:#f5f8fc;font-weight:750}
-.ludo-head button{width:56px;height:56px;font-size:25px;border-radius:18px}
-.ludo-head label{display:flex;align-items:center;gap:7px;white-space:nowrap;color:#f1f5fa}
-.ludo-card{background:var(--card);border-radius:28px;padding:clamp(14px,3.4vw,26px);box-shadow:0 12px 34px #0003}
-.ludo-turn{display:flex;align-items:center;gap:11px;font-size:clamp(19px,3.5vw,26px);font-weight:800;margin:4px 0 18px}
-.ludo-turn i{width:15px;height:15px;border-radius:50%;box-shadow:0 0 0 3px #ffffff10}
-.ludo-board{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;touch-action:manipulation;background:#e9edf3;border-radius:8px;box-shadow:0 2px 8px #0003}
+html,body{min-height:100%;margin:0;background:var(--ludo-bg)!important;color:var(--ludo-ink)!important}
+body{font:500 clamp(15px,2.4vw,19px) Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;padding-bottom:0!important;background:radial-gradient(ellipse at 50% -10%,#23466d 0,#0c1a2e 46%,#081222 100%)!important}
+body>nav,body>.fin-bottom-nav,.fin-bottom-nav{display:none!important}
+#ludo-app{width:min(100%,760px);min-height:100dvh;margin:0 auto;padding:clamp(12px,3vw,24px);display:flex;flex-direction:column;justify-content:center}
+.ludo-head{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:12px;padding:4px 2px 18px}
+.ludo-head strong{font-size:clamp(25px,5vw,34px);text-align:center;font-weight:850;letter-spacing:-1px}
+.ludo-head button,.ludo-card button{min-height:48px;padding:11px 17px;border:1px solid #ffffff12;border-radius:16px;background:linear-gradient(145deg,#2b3d59,#24344d);color:#f5f8ff;font-weight:750;box-shadow:0 5px 12px #0002;transition:transform .16s,filter .16s}
+.ludo-head button{width:54px;height:54px;font-size:25px;border-radius:18px}
+.ludo-head label{display:flex;align-items:center;gap:8px;white-space:nowrap;color:#eaf2ff;font-size:14px}
+.ludo-card{background:linear-gradient(155deg,#1b2c45 0%,#15243a 100%);border:1px solid #ffffff12;border-radius:30px;padding:clamp(15px,3.5vw,28px);box-shadow:0 22px 55px #0005,inset 0 1px #ffffff0b}
+.ludo-turn{display:flex;align-items:center;gap:12px;font-size:clamp(20px,4vw,27px);font-weight:850;margin:2px 0 18px}
+.ludo-turn i{width:17px;height:17px;border-radius:50%;box-shadow:0 0 0 5px #ffffff12,0 0 18px currentColor}
+.ludo-board{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;touch-action:manipulation;background:#f8fafc;border:5px solid #fff;border-radius:16px;box-shadow:0 12px 28px #0004}
 .can-move{animation:pulse .8s infinite alternate;cursor:pointer;stroke:#fff;stroke-width:3}
-.ludo-primary{display:block;width:100%;min-height:76px!important;margin:24px 0 14px;background:#2378bd!important;color:#fff!important;font-size:clamp(20px,3.7vw,28px);border-radius:18px!important;box-shadow:0 5px 0 #155b94}
-.ludo-primary:active{transform:translateY(2px);box-shadow:0 3px 0 #155b94}
-.ludo-primary:disabled{opacity:.6;box-shadow:none}
-.ludo-message{text-align:center;min-height:30px;margin:18px 0;color:#f2f6fb;font-size:clamp(17px,3vw,23px)}
-.ludo-settings,.ludo-chips{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap}
+.ludo-primary{display:block;width:100%;min-height:68px!important;margin:22px 0 14px;background:linear-gradient(180deg,#35a0ff,#1674d0)!important;color:#fff!important;font-size:clamp(20px,3.8vw,27px);border:1px solid #79c1ff!important;border-radius:20px!important;box-shadow:0 6px 0 #0b4e91,0 12px 24px #006edb30!important;text-shadow:0 1px 2px #00427a55}
+.ludo-primary:active{transform:translateY(3px);box-shadow:0 3px 0 #0b4e91!important}
+.ludo-primary:disabled{opacity:.55;filter:saturate(.7);box-shadow:none!important}
+.ludo-message{text-align:center;min-height:30px;margin:18px 0;color:#eaf3ff;font-size:clamp(17px,3vw,22px);font-weight:650}
+.ludo-settings,.ludo-chips{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+.ludo-settings{justify-content:space-between}
 .ludo-settings label,.ludo-head label{display:flex;align-items:center;gap:9px}
-.ludo-settings button{min-width:150px;min-height:54px}
-input{width:22px;height:22px;accent-color:#8dbef4}
-details{margin-top:12px;color:#f2f6fb}
-summary{cursor:pointer;font-weight:700;padding:8px 0}
-dialog{border:1px solid #46546a;border-radius:20px;max-width:min(90vw,480px);background:#202b3d;color:#f4f7fb;padding:22px}
+.ludo-settings button{min-width:145px;min-height:54px}
+input{width:22px;height:22px;accent-color:#59aaff}
+details{margin-top:14px;color:#f2f6fb;border-top:1px solid #ffffff16;padding-top:12px}
+summary{cursor:pointer;font-weight:750;padding:8px 0}
+dialog{border:1px solid #465b78;border-radius:22px;max-width:min(90vw,480px);background:#1b2c45;color:#f4f7fb;padding:24px;box-shadow:0 20px 60px #0008}
 dialog::backdrop{background:#000b}
-.ludo-start{text-align:center}
-.ludo-start h1{font-size:30px}
-.ludo-mode{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.ludo-mode button.selected,.ludo-chips button.selected{background:#2378bd;color:#fff;outline:2px solid #8dbef4}
-.ludo-card button:disabled{opacity:.45}
+.ludo-start{text-align:center;max-width:590px;width:100%;margin:auto;padding:clamp(22px,5vw,38px)}
+.ludo-start h1{font-size:clamp(34px,7vw,48px);font-weight:900;letter-spacing:-1.5px;margin:4px 0 24px;text-shadow:0 4px 18px #0004}
+.ludo-start>p{color:#c6d7ec;font-size:17px;font-weight:750;margin:22px 0 12px}
+.ludo-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;justify-content:center}
+.ludo-start .ludo-mode button{min-height:62px;padding:12px 10px;font-size:15px}
+.ludo-start .ludo-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ludo-start .ludo-chips button{min-height:58px;font-size:21px}
+.ludo-mode button.selected,.ludo-chips button.selected{background:linear-gradient(145deg,#2798f1,#176cbe);color:#fff;border:2px solid #8bcaff;box-shadow:0 5px 16px #087de044;outline:0}
+.ludo-start .ludo-primary{margin:28px 0 16px;min-height:76px!important;font-size:24px}
+.ludo-start #resume,.ludo-start #back-home{margin:5px;min-height:52px}
+.ludo-card button:disabled{opacity:.4;filter:grayscale(.3)}
 .fin-new-badge{display:inline-block;margin-left:6px;padding:3px 7px;border-radius:999px;background:#16845b;color:#fff;font-size:11px;font-weight:800}
-@keyframes pulse{to{r:9;opacity:.7}}
-@media(max-width:420px){#ludo-app{padding:8px}.ludo-card{border-radius:20px;padding:12px}.ludo-head{grid-template-columns:48px 1fr auto;gap:6px}.ludo-head button{width:48px;height:48px}.ludo-primary{min-height:62px!important;margin-top:18px}.ludo-settings button{min-width:120px}}
+@keyframes pulse{to{r:9;opacity:.72}}
+@media(max-width:480px){#ludo-app{padding:10px;justify-content:flex-start}.ludo-card{border-radius:24px;padding:14px}.ludo-head{grid-template-columns:46px 1fr auto;gap:7px;padding:4px 2px 13px}.ludo-head button{width:46px;height:46px}.ludo-head label{font-size:12px}.ludo-board{border-width:4px;border-radius:12px}.ludo-primary{min-height:62px!important;margin-top:18px}.ludo-settings button{min-width:120px}.ludo-start{margin:auto 0;padding:23px 17px}.ludo-start .ludo-mode button{font-size:13px;min-height:60px}.ludo-start>p{margin:19px 0 10px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
