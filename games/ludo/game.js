@@ -10,6 +10,7 @@ function board(){
  for(let r=0;r<15;r++)for(let c=0;c<15;c++){
   const track=E.TRACK.findIndex(([rr,cc])=>rr===r&&cc===c),base=Object.entries(E.BASES).find(([,a])=>a.some(([rr,cc])=>rr===r&&cc===c));
   let fill="#fff",stroke="#d5dce5";
+  const lane=Object.entries(E.LANES).find(([,a])=>a.some(([rr,cc])=>rr===r&&cc===c));if(lane){fill=COLORS[lane[0]]+"55";stroke=COLORS[lane[0]];}
   if(track>=0){fill=E.CONFIG.SAFE.includes(track)?"#f1f5f9":"#fff";stroke="#cbd5e1";}
   if(base){fill=COLORS[base[0]];stroke=fill;}
   nodes.push(`<rect x="${c*22}" y="${r*22}" width="21" height="21" rx="3" fill="${fill}" stroke="${stroke}" stroke-width=".7"/>`);
