@@ -42,3 +42,21 @@ dialog::backdrop{background:#000b}
 @keyframes pulse{to{r:9;opacity:.72}}
 @media(max-width:480px){#ludo-app{padding:10px;justify-content:flex-start}.ludo-card{border-radius:24px;padding:14px}.ludo-head{grid-template-columns:46px 1fr auto;gap:7px;padding:4px 2px 13px}.ludo-head button{width:46px;height:46px}.ludo-head label{font-size:12px}.ludo-board{border-width:4px;border-radius:12px}.ludo-primary{min-height:62px!important;margin-top:18px}.ludo-settings button{min-width:120px}.ludo-start{margin:auto 0;padding:23px 17px}.ludo-start .ludo-mode button{font-size:13px;min-height:60px}.ludo-start>p{margin:19px 0 10px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* Premium gameplay polish */
+.ludo-board-wrap{position:relative;padding:3px;border-radius:19px;background:linear-gradient(135deg,#ffffff,#9eb8d4 45%,#ffffff);box-shadow:0 14px 32px #0005}
+.ludo-board{border:3px solid #fff;border-radius:15px;box-shadow:inset 0 0 0 1px #d7e0ea,0 5px 12px #0002}
+.ludo-turn{position:relative;padding:3px 2px 15px}
+.turn-count{margin-left:auto;padding:5px 11px;border-radius:999px;background:#ffffff12;color:#d8e8fa;font-size:13px;font-weight:800;letter-spacing:.06em}
+.ludo-token{transform-box:fill-box;transform-origin:center;animation:token-arrive .24s cubic-bezier(.2,.8,.2,1) both}
+.can-move{animation:token-ready .7s ease-in-out infinite alternate;filter:drop-shadow(0 0 3px #1689ff)}
+.ludo-roll{display:flex;align-items:center;justify-content:center;gap:14px;letter-spacing:.01em}
+.dice-face{display:grid;place-items:center;width:43px;height:43px;border-radius:12px;background:linear-gradient(145deg,#fff,#dce8f5);color:#172b43;font-size:27px;font-weight:900;box-shadow:0 3px 0 #9db4cd,0 5px 12px #002b5544}
+.ludo-roll.is-rolling .dice-face{animation:dice-shake .13s linear infinite}
+.ludo-roll:disabled .dice-face{opacity:.88}
+.ludo-settings{padding-top:5px}
+@keyframes dice-shake{0%{transform:rotate(-12deg) translateY(-2px)}50%{transform:rotate(12deg) translateY(2px)}100%{transform:rotate(-12deg) translateY(-2px)}}
+@keyframes token-arrive{from{opacity:.45;transform:scale(.68)}to{opacity:1;transform:scale(1)}}
+@keyframes token-ready{from{transform:scale(1)}to{transform:scale(1.16)}}
+@media(max-width:480px){.ludo-board-wrap{padding:2px;border-radius:15px}.ludo-board{border-radius:12px}.dice-face{width:39px;height:39px}}
+@media(prefers-reduced-motion:reduce){.ludo-token,.can-move,.ludo-roll.is-rolling .dice-face{animation:none!important}}
