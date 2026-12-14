@@ -75,7 +75,7 @@ export function botChooseMove(game,roll,difficulty="hard"){
 }
 export function getTokenCell(colour,relative,token){
  if(relative===-1)return BASES[colour][token];
- if(relative===56)return [7,7];
+ if(relative===56){const home={red:[[6,6],[6,7],[7,6],[7,7]],green:[[6,7],[6,8],[7,7],[7,8]],yellow:[[7,7],[7,8],[8,7],[8,8]],blue:[[7,6],[7,7],[8,6],[8,7]]};return home[colour][token];}
  if(relative>=51)return LANES[colour][relative-51];
  return TRACK[absoluteIndex(colour,relative)];
 }
