@@ -1,4 +1,4 @@
-import * as E from "../../src/games/ludo/engine.js";
+import * as E from "../../src/games/ludo/engine.js?v=20261214-4";
 const $=s=>document.querySelector(s), COLORS={red:"#e64b4b",green:"#2ca66f",yellow:"#e8b936",blue:"#397bd6"};
 let setup={count:4,mode:"computer",difficulty:"hard"},game=E.createGame(4,"computer"),selected=null,auto=true,muted=false,haptics=false,started=false,moving=false,audioCtx=null,soundVolume=.82;
 const t=k=>window.FinLang?.t("ludo_"+k)||k;
