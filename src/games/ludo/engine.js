@@ -40,7 +40,7 @@ export function applyMove(game,token,roll){
  const won=next.players[colour].every(p=>p===56);
  next.winner=won?colour:null;
  const extra=(roll===6&&CONFIG.EXTRA_TURN_ON_SIX)||captured.length>0&&CONFIG.EXTRA_TURN_ON_CAPTURE||home&&CONFIG.EXTRA_TURN_ON_HOME;
- next.lastMove={colour,token,from,to:move.to,captured};
+ next.dice=null;\n next.lastMove={colour,token,from,to:move.to,captured};
  next.message=captured.length?"capture":home?"home":roll===6?"six":"move";
  if(!won&&!extra)advanceTurn(next);
  return next;
@@ -53,7 +53,7 @@ export function resolveRoll(game,roll){
  else next.sixes=0;
  next.dice=roll;
  const moves=legalMoves(next,roll);
- if(!moves.length){next.message="no_move";if(roll!==6)advanceTurn(next);return next;}
+ if(!moves.length){next.message="no_move";next.dice=null;if(roll!==6)advanceTurn(next);return next;}
  next.message="rolled";return next;
 }
 export function rollDice(cryptoSource=globalThis.crypto){
@@ -61,7 +61,7 @@ export function rollDice(cryptoSource=globalThis.crypto){
 }
 export function botChooseMove(game,roll,difficulty="hard"){
  const moves=legalMoves(game,roll);if(!moves.length)return null;
- if(difficulty==="easy")return moves[rollDice()-1 % moves.length]?.token ?? moves[0].token;
+ if(difficulty==="easy")return moves[(rollDice()-1)%moves.length].token;
  const colour=game.seats[game.turn],opp=game.seats.filter(c=>c!==colour);
  const score=m=>{const dest=m.to===-1?-1:m.to<=50?absoluteIndex(colour,m.to):null;
   let s=m.to===56?10000:0;
