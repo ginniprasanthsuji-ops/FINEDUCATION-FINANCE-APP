@@ -196,3 +196,10 @@ body:has(#ludo-app){background:radial-gradient(ellipse at 50% 15%,#0759a7 0,#063
  .premium-options{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.premium-icon,.ludo-player-card,.premium-action,.premium-dice-button{transition:none!important}}
+
+/* Dice pip visibility and sculpted pawn polish */
+.premium-dice-button .dice-face{display:grid!important;grid-template-columns:repeat(3,1fr)!important;grid-template-rows:repeat(3,1fr)!important;place-items:center!important;overflow:visible}
+.premium-dice-button .dice-pip.on{display:block!important;width:8px!important;height:8px!important;min-width:8px;min-height:8px;border-radius:50%;background:#d92f39!important;box-shadow:0 1px 1px #6e101b!important}
+.premium-dice-button .dice-pip:not(.on){display:block!important;width:8px;height:8px;background:transparent!important}
+.ludo-board .token-hit{transform-box:fill-box;transform-origin:center;transition:filter .16s ease}
+.ludo-board .token-hit.can-move{filter:drop-shadow(0 0 4px #ffe06c) drop-shadow(0 2px 2px #00152c88)}
