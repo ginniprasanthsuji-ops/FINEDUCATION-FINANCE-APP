@@ -1,5 +1,5 @@
 import test from "node:test";import assert from "node:assert/strict";
-import {createGame,resolveRoll,legalMoves,applyMove,absoluteIndex,CONFIG,LANES} from "./engine.js";
+import {createGame,resolveRoll,legalMoves,applyMove,absoluteIndex,CONFIG,LANES,botChooseMove} from "./engine.js";
 const started=()=>{let g=createGame(4);g=resolveRoll(g,6);return applyMove(g,0,6);};
 test("base exits only on six",()=>{const g=createGame(4);assert.equal(legalMoves(g,5).length,0);assert.equal(legalMoves(g,6).length,4);});
 test("three sixes forfeit third move",()=>{let g=createGame(4);g=resolveRoll(g,6);g=resolveRoll(g,6);g=resolveRoll(g,6);assert.equal(g.turn,1);assert.equal(g.players.red[0],-1);});
@@ -14,3 +14,19 @@ test("capture extra turn",()=>{let g=createGame(4);g.players.red[0]=0;g.players.
 
 test("extra turn clears dice so player can roll again",()=>{let g=createGame(4);g=resolveRoll(g,6);g=applyMove(g,0,6);assert.equal(g.turn,0);assert.equal(g.dice,null);});
 test("no legal move on six keeps turn and clears dice",()=>{let g=createGame(4);g.players.red=[51,52,53,54];g=resolveRoll(g,6);assert.equal(g.turn,0);assert.equal(g.dice,null);assert.equal(g.message,"no_move");});
+
+
+test("four-player hard bots can complete a full game",()=>{
+ let g=createGame(4,"computer","hard"),seed=246813579,steps=0;
+ const nextRoll=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed%6)+1;};
+ while(!g.winner&&steps<100000){
+  const roll=nextRoll();g=resolveRoll(g,roll);steps++;
+  if(g.message==="rolled"){
+   const token=botChooseMove(g,roll,"hard");
+   assert.notEqual(token,null);
+   g=applyMove(g,token,roll);
+  }
+ }
+ assert.ok(g.winner, `game did not finish in ${steps} turns`);
+ assert.ok(["red","green","yellow","blue"].includes(g.winner));
+});
