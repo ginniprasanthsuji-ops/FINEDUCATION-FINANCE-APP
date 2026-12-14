@@ -1,0 +1,38 @@
+import * as E from "./engine.js";
+const $=s=>document.querySelector(s), COLORS={red:"#e64b4b",green:"#2ca66f",yellow:"#e8b936",blue:"#397bd6"};
+let game=E.createGame(4,"computer"),selected=null,auto=true,muted=true,rolling=false;
+const t=k=>window.FinLang?.t("ludo_"+k)||k;
+const saved=()=>localStorage.setItem("fin-ludo-save",JSON.stringify(game));
+function cell(r,c){return r*15+c}
+function board(){
+ const nodes=[];
+ for(let r=0;r<15;r++)for(let c=0;c<15;c++){
+  const track=E.TRACK.findIndex(([rr,cc])=>rr===r&&cc===c),base=Object.entries(E.BASES).find(([,a])=>a.some(([rr,cc])=>rr===r&&cc===c));
+  let fill="#fff",stroke="#d5dce5";
+  if(track>=0){fill=E.CONFIG.SAFE.includes(track)?"#f1f5f9":"#fff";stroke="#cbd5e1";}
+  if(base){fill=COLORS[base[0]];stroke=fill;}
+  nodes.push(`<rect x="${c*22}" y="${r*22}" width="21" height="21" rx="3" fill="${fill}" stroke="${stroke}" stroke-width=".7"/>`);
+ }
+ for(const colour of game.seats)for(let i=0;i<4;i++){
+  const p=game.players[colour][i],[r,c]=E.getTokenCell(colour,p,i);
+  const movable=selected?.colour===colour&&selected.moves.some(m=>m.token===i);
+  nodes.push(`<circle data-token="${colour}:${i}" cx="${c*22+11}" cy="${r*22+11}" r="7.4" fill="${COLORS[colour]}" stroke="#fff" stroke-width="2" class="${movable?"can-move":""}"/>`);
+ }
+ return `<svg viewBox="0 0 330 330" role="img" aria-label="Ludo board" class="ludo-board">${nodes.join("")}<path d="M132 132 L165 165 L198 132 Z" fill="${COLORS.green}"/><path d="M198 132 L165 165 L198 198 Z" fill="${COLORS.yellow}"/><path d="M198 198 L165 165 L132 198 Z" fill="${COLORS.blue}"/><path d="M132 198 L165 165 L132 132 Z" fill="${COLORS.red}"/></svg>`;
+}
+function render(){
+ const app=$("#ludo-app");if(!app)return;
+ if(game.winner){app.innerHTML=`<section class="ludo-card"><h2>${t(game.winner)} ${t("won")}</h2><button id="again">${t("again")}</button><button id="home">${t("home")}</button></section>`;$("#again").onclick=()=>{game=E.createGame(4,"computer");render()};$("#home").onclick=()=>location.href="/";return;}
+ const colour=game.seats[game.turn],moves=game.dice?E.legalMoves(game,game.dice):[];
+ app.innerHTML=`<header class="ludo-head"><button id="back" aria-label="Back">←</button><strong>${t("title")}</strong><label><input id="mute" type="checkbox" ${muted?"checked":""}/> ${t("mute")}</label></header><section class="ludo-card"><div class="ludo-turn"><i style="background:${COLORS[colour]}"></i>${t(colour)} ${t("turn")}</div>${board()}<p class="ludo-message" aria-live="polite">${t(game.message||"ready")}</p><button id="roll" class="ludo-primary" ${game.dice?"disabled":""}>${t("roll")} 🎲 ${game.dice||""}</button><div class="ludo-settings"><label><input id="auto" type="checkbox" ${auto?"checked":""}/> ${t("auto")}</label><button id="rules">${t("rules")}</button></div><details><summary>${t("players")}</summary><div class="ludo-chips"><button data-count="2">2</button><button data-count="3">3</button><button data-count="4">4</button></div><button id="new">${t("new")}</button></details></section><dialog id="rules-dialog"><h3>${t("rules")}</h3><p>${t("ruletext")}</p><button id="close-rules">${t("close")}</button></dialog>`;
+ $("#back").onclick=()=>location.href="/";$("#mute").onchange=e=>muted=e.target.checked;$("#auto").onchange=e=>auto=e.target.checked;
+ $("#rules").onclick=()=>$("#rules-dialog").showModal();$("#close-rules").onclick=()=>$("#rules-dialog").close();
+ $("#roll").onclick=()=>{const g=E.resolveRoll(game,E.rollDice());game=g;if(g.message==="rolled"){selected={colour,moves:E.legalMoves(g,g.dice)};if(auto&&selected.moves.length===1)setTimeout(()=>move(selected.moves[0].token),600);}else selected=null;saved();render();};
+ app.querySelectorAll("[data-token]").forEach(el=>el.onclick=()=>{const [c,i]=el.dataset.token.split(":");if(c===game.seats[game.turn]&&selected?.moves.some(m=>m.token===Number(i)))move(Number(i));});
+ app.querySelectorAll("[data-count]").forEach(b=>b.onclick=()=>{game=E.createGame(Number(b.dataset.count),"computer");selected=null;render();saved();});
+ $("#new").onclick=()=>{game=E.createGame(game.seats.length,"computer");selected=null;render();saved();};
+}
+function move(token){if(!game.dice)return;game=E.applyMove(game,token,game.dice);selected=null;saved();render();if(game.mode==="computer"&&game.seats[game.turn]!=="red")setTimeout(bot,700);}
+function bot(){if(game.winner)return;const roll=E.rollDice();game=E.resolveRoll(game,roll);if(game.message==="rolled"){const token=E.botChooseMove(game,roll,game.difficulty);if(token!==null)game=E.applyMove(game,token,roll);}saved();render();if(game.mode==="computer"&&game.seats[game.turn]!=="red")setTimeout(bot,700);}
+const old=localStorage.getItem("fin-ludo-save");if(old){try{game=JSON.parse(old)}catch{}}
+render();
