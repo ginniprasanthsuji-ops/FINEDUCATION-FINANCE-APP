@@ -12,15 +12,20 @@ function board(){
   let fill="#fff",stroke="#d5dce5";
   const lane=Object.entries(E.LANES).find(([,a])=>a.some(([rr,cc])=>rr===r&&cc===c));if(lane){fill=COLORS[lane[0]]+"55";stroke=COLORS[lane[0]];}
   if(track>=0){fill=E.CONFIG.SAFE.includes(track)?"#f1f5f9":"#fff";stroke="#cbd5e1";}
-  if(base){fill=COLORS[base[0]];stroke=fill;}
+  if(base){fill=COLORS[base[0]]+"22";stroke=COLORS[base[0]];}
   nodes.push(`<rect x="${c*22}" y="${r*22}" width="21" height="21" rx="3" fill="${fill}" stroke="${stroke}" stroke-width=".7"/>`);if(track>=0&&E.CONFIG.SAFE.includes(track))nodes.push(`<text x="${c*22+10.5}" y="${r*22+15}" text-anchor="middle" font-size="10" fill="#64748b" aria-hidden="true">★</text>`);
  }
  for(const colour of game.seats)for(let i=0;i<4;i++){
   const p=game.players[colour][i],[r,c]=E.getTokenCell(colour,p,i);
   const movable=selected?.colour===colour&&selected.moves.some(m=>m.token===i);
-  nodes.push(`<circle data-token="${colour}:${i}" cx="${c*22+11}" cy="${r*22+11}" r="7.4" fill="${COLORS[colour]}" stroke="#fff" stroke-width="2" class="${movable?"can-move":""}"/>`);
+  nodes.push(`<circle data-token="${colour}:${i}" filter="url(#token-shadow)" cx="${c*22+11}" cy="${r*22+11}" r="9.2" fill="#ffffff" opacity=".96"/><circle data-token="${colour}:${i}" cx="${c*22+11}" cy="${r*22+11}" r="7.5" fill="${COLORS[colour]}" stroke="#fff" stroke-width="1.8" class="${movable?"can-move":""}"/>`);
  }
- return `<svg viewBox="0 0 330 330" role="img" aria-label="Ludo board" class="ludo-board">${nodes.join("")}<path d="M132 132 L165 165 L198 132 Z" fill="${COLORS.green}"/><path d="M198 132 L165 165 L198 198 Z" fill="${COLORS.yellow}"/><path d="M198 198 L165 165 L132 198 Z" fill="${COLORS.blue}"/><path d="M132 198 L165 165 L132 132 Z" fill="${COLORS.red}"/></svg>`;
+ const homes=`<g opacity=".98">
+ <rect x="0" y="0" width="132" height="132" fill="${COLORS.red}" opacity=".13"/><rect x="198" y="0" width="132" height="132" fill="${COLORS.green}" opacity=".13"/>
+ <rect x="0" y="198" width="132" height="132" fill="${COLORS.blue}" opacity=".13"/><rect x="198" y="198" width="132" height="132" fill="${COLORS.yellow}" opacity=".13"/>
+ ${Object.entries(E.BASES).map(([c,spots])=>{const xs=spots.map(p=>p[1]*22+11),ys=spots.map(p=>p[0]*22+11),x=Math.min(...xs)-22,y=Math.min(...ys)-22;return `<rect x="${x}" y="${y}" width="88" height="88" rx="15" fill="${COLORS[c]}" stroke="${COLORS[c]}" stroke-width="2"/><rect x="${x+9}" y="${y+9}" width="70" height="70" rx="12" fill="#fff" stroke="#ffffff" stroke-width="2"/>`;}).join("")}
+ </g>`;
+ return `<svg viewBox="0 0 330 330" role="img" aria-label="Ludo board" class="ludo-board"><defs><filter id="token-shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.1" flood-opacity=".32"/></filter></defs>${homes}${nodes.join("")}<path d="M132 132 L165 165 L198 132 Z" fill="${COLORS.green}"/><path d="M198 132 L165 165 L198 198 Z" fill="${COLORS.yellow}"/><path d="M198 198 L165 165 L132 198 Z" fill="${COLORS.blue}"/><path d="M132 198 L165 165 L132 132 Z" fill="${COLORS.red}"/></svg>`;
 }
 function render(){
  const app=$("#ludo-app");if(!app)return;
