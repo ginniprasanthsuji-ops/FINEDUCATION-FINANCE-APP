@@ -109,3 +109,12 @@ body:has(#ludo-app) .bottom-nav,body:has(#ludo-app) #bottom-nav,body:has(#ludo-a
  .ludo-roll{min-height:68px!important}
 }
 body:has(#ludo-app) nav,body:has(#ludo-app) .bottom-nav,body:has(#ludo-app) #bottom-nav,body:has(#ludo-app) .mobile-bottom-nav,body:has(#ludo-app) .fin-bottom-nav,body:has(#ludo-app) [class*="bottom-nav"]{display:none!important}
+
+/* Live player status strip */
+.ludo-player-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.ludo-player-chip{display:flex;align-items:center;gap:8px;min-width:0;padding:10px 12px;border:1px solid #ffffff18;border-radius:13px;background:#0d1a2b;color:#d7e3f2;font-size:14px}
+.ludo-player-chip i{flex:0 0 11px;width:11px;height:11px;border-radius:50%;background:var(--player);box-shadow:0 0 9px color-mix(in srgb,var(--player),transparent 30%)}
+.ludo-player-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ludo-player-chip b{margin-left:auto;color:#fff;font-size:13px;font-variant-numeric:tabular-nums}
+.ludo-player-chip.active{border-color:var(--player);background:color-mix(in srgb,var(--player),#10223a 84%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--player),transparent 62%)}
+@media(max-width:360px){.ludo-player-chip{padding:8px;font-size:12px}}
