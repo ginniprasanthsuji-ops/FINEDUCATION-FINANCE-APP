@@ -60,3 +60,23 @@ dialog::backdrop{background:#000b}
 @keyframes token-ready{from{transform:scale(1)}to{transform:scale(1.16)}}
 @media(max-width:480px){.ludo-board-wrap{padding:2px;border-radius:15px}.ludo-board{border-radius:12px}.dice-face{width:39px;height:39px}}
 @media(prefers-reduced-motion:reduce){.ludo-token,.can-move,.ludo-roll.is-rolling .dice-face{animation:none!important}}
+
+/* Victory screen */
+.ludo-winner{position:relative;overflow:hidden;isolation:isolate;display:flex;min-height:min(72dvh,620px);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(26px,7vw,54px);background:radial-gradient(circle at 50% 28%,#294a70 0,#1a2d48 42%,#142238 100%)}
+.ludo-winner:before,.ludo-winner:after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(2px);pointer-events:none}
+.ludo-winner:before{width:270px;height:270px;top:-130px;right:-90px;background:#f5c45120}
+.ludo-winner:after{width:260px;height:260px;bottom:-150px;left:-90px;background:#298be52b}
+.winner-confetti{color:#f5c451;font-size:clamp(24px,7vw,40px);letter-spacing:12px;margin-bottom:6px;text-shadow:0 0 22px #f5c45166;animation:winner-glow 1.8s ease-in-out infinite alternate}
+.winner-trophy{display:grid;place-items:center;width:112px;height:112px;margin:4px auto 20px;border-radius:34px;background:linear-gradient(145deg,#fff1c5,#e7ae37);font-size:64px;box-shadow:0 12px 30px #0004,inset 0 2px 4px #fff9;transform:rotate(-4deg)}
+.winner-kicker{margin:0 0 9px;color:#a9c9ec;font-size:13px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}
+.ludo-winner h1{margin:0;font-size:clamp(32px,8vw,48px);font-weight:950;letter-spacing:-1.5px;color:#fff}
+.winner-colour{color:var(--winner);filter:drop-shadow(0 3px 10px color-mix(in srgb,var(--winner),transparent 55%))}
+.winner-subtitle{margin:12px 0 30px;color:#c9d8ea;font-size:17px}
+.winner-actions{display:grid;width:100%;max-width:390px;gap:12px}
+.winner-actions button{min-height:62px!important;border-radius:18px!important;font-size:18px}
+.winner-actions .ludo-primary{margin:0;box-shadow:0 5px 0 #0b4e91!important}
+.winner-home{background:linear-gradient(145deg,#354a68,#273a56)!important;border:1px solid #ffffff22!important}
+@keyframes winner-glow{to{opacity:.65;transform:translateY(-3px)}}
+body:has(#ludo-app) .bottom-nav,body:has(#ludo-app) #bottom-nav,body:has(#ludo-app) .mobile-bottom-nav,body:has(#ludo-app) .fin-bottom-nav{display:none!important}
+@media(max-width:480px){.ludo-winner{min-height:calc(100dvh - 24px);border-radius:26px}.winner-trophy{width:96px;height:96px;font-size:55px}.winner-actions{max-width:none}}
+@media(prefers-reduced-motion:reduce){.winner-confetti{animation:none}}
