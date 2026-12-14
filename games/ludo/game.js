@@ -2,7 +2,8 @@ import * as E from "../../src/games/ludo/engine.js";
 const $=s=>document.querySelector(s), COLORS={red:"#e64b4b",green:"#2ca66f",yellow:"#e8b936",blue:"#397bd6"};
 let game=E.createGame(4,"computer"),selected=null,auto=true,muted=true,haptics=false,started=false;
 const t=k=>window.FinLang?.t("ludo_"+k)||k;
-const saved=()=>localStorage.setItem("fin-ludo-save",JSON.stringify(game));\nfunction feedback(freq=520){if(!muted){try{const C=window.AudioContext||window.webkitAudioContext;if(C){const ctx=new C(),o=ctx.createOscillator(),gain=ctx.createGain();o.frequency.value=freq;gain.gain.value=.035;o.connect(gain);gain.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.08);o.onended=()=>ctx.close();}}catch{}}if(haptics&&navigator.vibrate)navigator.vibrate(18);}
+const saved=()=>localStorage.setItem("fin-ludo-save",JSON.stringify(game));
+function feedback(freq=520){if(!muted){try{const C=window.AudioContext||window.webkitAudioContext;if(C){const ctx=new C(),o=ctx.createOscillator(),gain=ctx.createGain();o.frequency.value=freq;gain.gain.value=.035;o.connect(gain);gain.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.08);o.onended=()=>ctx.close();}}catch{}}if(haptics&&navigator.vibrate)navigator.vibrate(18);}
 function cell(r,c){return r*15+c}
 function board(){
  const nodes=[];
