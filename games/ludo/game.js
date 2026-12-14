@@ -7,25 +7,39 @@ function feedback(freq=520){if(!muted){try{const C=window.AudioContext||window.w
 function cell(r,c){return r*15+c}
 function board(){
  const nodes=[];
+ // Classic Ludo board: crisp 15x15 track, four coloured home quadrants,
+ // white token nests, safe squares and a four-colour centre.
  for(let r=0;r<15;r++)for(let c=0;c<15;c++){
   const track=E.TRACK.findIndex(([rr,cc])=>rr===r&&cc===c),base=Object.entries(E.BASES).find(([,a])=>a.some(([rr,cc])=>rr===r&&cc===c));
-  let fill="#fff",stroke="#d5dce5";
-  const lane=Object.entries(E.LANES).find(([,a])=>a.some(([rr,cc])=>rr===r&&cc===c));if(lane){fill=COLORS[lane[0]]+"55";stroke=COLORS[lane[0]];}
-  if(track>=0){fill=E.CONFIG.SAFE.includes(track)?"#f1f5f9":"#fff";stroke="#cbd5e1";}
-  if(base){fill=COLORS[base[0]]+"22";stroke=COLORS[base[0]];}
-  nodes.push(`<rect x="${c*22}" y="${r*22}" width="21" height="21" rx="3" fill="${fill}" stroke="${stroke}" stroke-width=".7"/>`);if(track>=0&&E.CONFIG.SAFE.includes(track))nodes.push(`<text x="${c*22+10.5}" y="${r*22+15}" text-anchor="middle" font-size="10" fill="#64748b" aria-hidden="true">★</text>`);
+  let fill="#fff",stroke="#d7dce4";
+  const lane=Object.entries(E.LANES).find(([,a])=>a.some(([rr,cc])=>rr===r&&cc===c));
+  if(lane){fill=COLORS[lane[0]]+"55";stroke=COLORS[lane[0]];}
+  if(track>=0){fill=E.CONFIG.SAFE.includes(track)?"#f2f4f7":"#fff";stroke="#cbd2dc";}
+  if(base){fill=COLORS[base[0]]+"30";stroke=COLORS[base[0]];}
+  nodes.push(`<rect x="${c*22}" y="${r*22}" width="21.4" height="21.4" rx="2.5" fill="${fill}" stroke="${stroke}" stroke-width=".8"/>`);
+  if(track>=0&&E.CONFIG.SAFE.includes(track))nodes.push(`<text x="${c*22+11}" y="${r*22+15}" text-anchor="middle" font-size="10" font-weight="700" fill="#667085" aria-hidden="true">★</text>`);
  }
+ // Coloured home corners and inset nests, matching familiar classic Ludo boards.
+ const corners=[["red",0,0],["green",198,0],["blue",0,198],["yellow",198,198]];
+ for(const [colour,x,y] of corners){
+  nodes.push(`<rect x="${x}" y="${y}" width="132" height="132" fill="${COLORS[colour]}" stroke="#fff" stroke-width="2"/>`);
+  nodes.push(`<rect x="${x+19}" y="${y+19}" width="94" height="94" rx="9" fill="#fff" stroke="#fff" stroke-width="2"/>`);
+  const spots=E.BASES[colour];
+  for(const [rr,cc] of spots){
+   nodes.push(`<circle cx="${cc*22+11}" cy="${rr*22+11}" r="11.2" fill="#fff" stroke="${COLORS[colour]}" stroke-width="1.8"/>`);
+  }
+ }
+ // Repaint track and coloured home lanes over the home-corner underlay.
+ for(const [colour,lane] of Object.entries(E.LANES))for(const [r,c] of lane){
+  nodes.push(`<rect x="${c*22+1}" y="${r*22+1}" width="20" height="20" rx="2" fill="${COLORS[colour]}" opacity=".42"/>`);
+ }
+ // Player tokens, layered above all board cells.
  for(const colour of game.seats)for(let i=0;i<4;i++){
   const p=game.players[colour][i],[r,c]=E.getTokenCell(colour,p,i);
   const movable=selected?.colour===colour&&selected.moves.some(m=>m.token===i);
-  nodes.push(`<circle data-token="${colour}:${i}" filter="url(#token-shadow)" cx="${c*22+11}" cy="${r*22+11}" r="9.2" fill="#ffffff" opacity=".96"/><circle data-token="${colour}:${i}" cx="${c*22+11}" cy="${r*22+11}" r="7.5" fill="${COLORS[colour]}" stroke="#fff" stroke-width="1.8" class="ludo-token ${movable?"can-move":""}"/>`);
+  nodes.push(`<g data-token="${colour}:${i}" class="token-hit"><circle cx="${c*22+11}" cy="${r*22+11}" r="9.8" fill="#fff" stroke="#fff" stroke-width="1.5"/><circle cx="${c*22+11}" cy="${r*22+11}" r="7.7" fill="${COLORS[colour]}" stroke="#fff" stroke-width="1.5" class="ludo-token ${movable?"can-move":""}"/></g>`);
  }
- const homes=`<g opacity=".98">
- <rect x="0" y="0" width="132" height="132" fill="${COLORS.red}" opacity=".13"/><rect x="198" y="0" width="132" height="132" fill="${COLORS.green}" opacity=".13"/>
- <rect x="0" y="198" width="132" height="132" fill="${COLORS.blue}" opacity=".13"/><rect x="198" y="198" width="132" height="132" fill="${COLORS.yellow}" opacity=".13"/>
- ${Object.entries(E.BASES).map(([c,spots])=>{const xs=spots.map(p=>p[1]*22+11),ys=spots.map(p=>p[0]*22+11),x=Math.min(...xs)-22,y=Math.min(...ys)-22;return `<rect x="${x}" y="${y}" width="88" height="88" rx="15" fill="${COLORS[c]}" stroke="${COLORS[c]}" stroke-width="2"/><rect x="${x+9}" y="${y+9}" width="70" height="70" rx="12" fill="#fff" stroke="#ffffff" stroke-width="2"/>`;}).join("")}
- </g>`;
- return `<svg viewBox="0 0 330 330" role="img" aria-label="Ludo board" class="ludo-board"><defs><filter id="token-shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.1" flood-opacity=".32"/></filter></defs>${homes}${nodes.join("")}<path d="M132 132 L165 165 L198 132 Z" fill="${COLORS.green}"/><path d="M198 132 L165 165 L198 198 Z" fill="${COLORS.yellow}"/><path d="M198 198 L165 165 L132 198 Z" fill="${COLORS.blue}"/><path d="M132 198 L165 165 L132 132 Z" fill="${COLORS.red}"/></svg>`;
+ return `<svg viewBox="0 0 330 330" role="img" aria-label="Ludo board" class="ludo-board"><defs><filter id="token-shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="1.3" stdDeviation="1" flood-opacity=".3"/></filter></defs>${nodes.join("")}<path d="M132 132 L165 165 L198 132 Z" fill="${COLORS.green}"/><path d="M198 132 L165 165 L198 198 Z" fill="${COLORS.yellow}"/><path d="M198 198 L165 165 L132 198 Z" fill="${COLORS.blue}"/><path d="M132 198 L165 165 L132 132 Z" fill="${COLORS.red}"/></svg>`;
 }
 function render(){
  const app=$("#ludo-app");if(!app)return;
