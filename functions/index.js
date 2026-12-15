@@ -59,6 +59,40 @@ async function updateMandi(){
  }
  await saveLastGood(db.doc('publicData/mandiStatus'),{totalSaved,pages,refreshedAt:new Date().toISOString()},'data.gov.in Agmarknet');
 }
+
+const CUSTOMER_REQUEST_TYPES=new Set(['income_tax_filing','sip_doubt','sip_enquiry','sip_new_registration','sip_date_change','sip_pause','sip_resume','sip_top_up','kyc_support','loan_enquiry','insurance_enquiry','credit_card_enquiry','general_service','complaint']);
+const REQUEST_STATUSES=new Set(['New','Under Review','Assigned','Waiting for Customer','In Progress','Resolved','Closed']);
+async function verifiedUser(req){const h=String(req.headers.authorization||'').trim();if(!/^Bearer\s+/i.test(h))throw new Error('AUTH_REQUIRED');return getAuth().verifyIdToken(h.replace(/^Bearer\s+/i,''));}
+function cleanText(v,max=500){return typeof v==='string'?v.trim().slice(0,max):'';}
+app.post('/customer/requests',async(req,res)=>{
+ try{
+  const user=await verifiedUser(req),body=req.body||{},type=cleanText(body.type,60),details=body.details&&typeof body.details==='object'&&!Array.isArray(body.details)?body.details:{};
+  if(!CUSTOMER_REQUEST_TYPES.has(type))return res.status(400).json({error:'Select a valid service request type.'});
+  const subject=cleanText(body.subject,120),description=cleanText(body.description,2000),customerName=cleanText(body.customerName,100);
+  if(!subject||!description)return res.status(400).json({error:'Enter a subject and request details.'});
+  const safeDetails={};
+  for(const key of ['sipAmount','sipDate','newSipDate','schemeName','folioLast4','panLast4','financialYear','loanType','insuranceType','preferredContactTime']){
+   const value=details[key];if(typeof value==='string'||typeof value==='number')safeDetails[key]=String(value).slice(0,100);
+  }
+  const ref=db.collection('customerServiceRequests').doc(),now=new Date().toISOString();
+  const data={requestId:ref.id,customerUid:user.uid,customerName,customerPhone:cleanText(user.phone_number,20),customerEmail:cleanText(user.email,160),type,subject,description,details:safeDetails,status:'New',createdAt:FieldValue.serverTimestamp(),createdAtIso:now,updatedAt:FieldValue.serverTimestamp(),updatedAtIso:now};
+  await ref.set(data);
+  return res.status(201).json({ok:true,requestId:ref.id,status:'New',message:'Your request has been received.'});
+ }catch(e){if(e.message==='AUTH_REQUIRED')return res.status(401).json({error:'Customer login required.'});console.error('Customer request create failed',e);return res.status(401).json({error:'Unable to verify your login or submit the request.'});}
+});
+app.get('/customer/requests',async(req,res)=>{
+ try{const user=await verifiedUser(req),snap=await db.collection('customerServiceRequests').where('customerUid','==',user.uid).orderBy('createdAt','desc').limit(50).get();return res.json({requests:snap.docs.map(d=>({requestId:d.id,...d.data(),createdAt:undefined,updatedAt:undefined}))});}
+ catch(e){return res.status(401).json({error:'Customer login required.'});}
+});
+app.get('/admin/customer-requests',async(req,res)=>{
+ try{const user=await verifiedUser(req);if(user.uid!==ADMIN_UID)return res.status(403).json({error:'Not authorized.'});const status=cleanText(req.query.status,40),snap=await db.collection('customerServiceRequests').orderBy('createdAt','desc').limit(100).get(),requests=snap.docs.map(d=>({requestId:d.id,...d.data()})).filter(x=>!status||x.status===status);return res.json({requests,count:requests.length});}
+ catch(e){return res.status(401).json({error:'Admin sign-in required.'});}
+});
+app.patch('/admin/customer-requests/:id',async(req,res)=>{
+ try{const user=await verifiedUser(req);if(user.uid!==ADMIN_UID)return res.status(403).json({error:'Not authorized.'});const id=cleanText(req.params.id,128),status=cleanText(req.body?.status,40),assignedTo=cleanText(req.body?.assignedTo,100),adminNote=cleanText(req.body?.adminNote,1000);if(!REQUEST_STATUSES.has(status))return res.status(400).json({error:'Select a valid request status.'});const ref=db.collection('customerServiceRequests').doc(id),snap=await ref.get();if(!snap.exists)return res.status(404).json({error:'Request not found.'});await ref.update({status,assignedTo,adminNote,updatedAt:FieldValue.serverTimestamp(),updatedAtIso:new Date().toISOString(),updatedBy:user.uid});return res.json({ok:true,requestId:id,status});}
+ catch(e){return res.status(401).json({error:'Admin sign-in required.'});}
+});
+
 app.get('/health',(req,res)=>res.status(200).json({status:'ok',time:new Date().toISOString(),service:'fineducation-finance-api',region:REGION}));
 app.get('/home',async(req,res)=>{try{const ids=['marketTicker','metals','mandiStatus'],docs=await Promise.all(ids.map(id=>db.doc('publicData/'+id).get())),data={};docs.forEach((d,i)=>data[ids[i]]=d.exists?d.data():null);res.set('Cache-Control','public, max-age=30, stale-while-revalidate=120').json(data);}catch(e){res.status(503).json({error:'Dashboard data is temporarily unavailable.'});}});
 app.get('/fuel',async(req,res)=>{const city=String(req.query.city||'').trim();if(!city||city.length>80)return res.status(400).json({error:'Enter a valid city.'});try{const s=await db.doc('fuelPrices/'+safeKey(city)).get();if(!s.exists)return res.status(404).json({error:'No fuel price has been entered for this city yet.'});res.set('Cache-Control','public, max-age=60').json(s.data());}catch(e){res.status(503).json({error:'Fuel prices are temporarily unavailable.'});}});
