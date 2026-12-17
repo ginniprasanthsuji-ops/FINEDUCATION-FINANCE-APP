@@ -127,6 +127,12 @@ app.patch('/admin/customer-requests/:id',async(req,res)=>{
   const previous=snap.data();
   if(!canAccessAssignedRecord(user,previous,{ADMIN_UID}))return res.status(403).json({error:'This request is not assigned to your account.'});
   if(role!=='admin'&&hasAssignment)return res.status(403).json({error:'Only Admin can change staff assignments.'});
+  if(role==='admin'&&hasAssignment&&body.assignedTo!==null){
+   let target;
+   try{target=await getAuth().getUser(assignedTo);}catch(e){return res.status(400).json({error:'Assigned staff UID was not found.'});}
+   const targetRole=roleOf({uid:target.uid,...(target.customClaims||{})},{ADMIN_UID});
+   if(targetRole!=='staff'&&targetRole!=='rm')return res.status(400).json({error:'Requests can only be assigned to an active Staff or RM account.'});
+  }
   const nextStatus=status||previous.status;
   const patch={updatedAt:FieldValue.serverTimestamp(),updatedAtIso:now,updatedBy:user.uid};
   if(status)patch.status=status;
