@@ -62,9 +62,17 @@ if (phoneForm && otpForm && profile) {
     } catch (error) {
       console.error('Customer OTP send failed', error);
       if (verifier) { try { verifier.clear(); } catch (_) {} verifier = null; }
-      say(error.code === 'auth/too-many-requests'
-        ? 'Too many attempts. Please wait before trying again.'
-        : 'OTP could not be sent. Check Firebase Phone sign-in and authorized domains.', true);
+      const code = error?.code || 'unknown';
+      const detail = ({
+        'auth/unauthorized-domain': 'This website domain is not authorized in Firebase Authentication.',
+        'auth/operation-not-allowed': 'Phone sign-in is disabled in Firebase Authentication.',
+        'auth/captcha-check-failed': 'reCAPTCHA verification failed. Reload and try again.',
+        'auth/invalid-app-credential': 'Firebase app verification failed. Check reCAPTCHA and authorized domains.',
+        'auth/too-many-requests': 'Too many attempts. Please wait before trying again.',
+        'auth/quota-exceeded': 'Firebase SMS quota has been exceeded.',
+        'auth/billing-not-enabled': 'Firebase project billing configuration is required for this SMS operation.'
+      })[code] || (error?.message || 'Unknown Firebase error.');
+      say('OTP send failed [' + code + ']: ' + detail, true);
     }
   });
 
