@@ -87,3 +87,23 @@ The app is an existing static, installable PWA. Its current stack is HTML/CSS/Ja
 ## Next implementation work
 
 Proceed with a route/data-flow inventory and a focused threat review of the existing Admin login, Firebase Admin APIs and Worker shared-token endpoints. Then design the CRM around the existing stack and create an isolated test harness before changing production data or removing legacy Admin entry points.
+
+
+## Phase 1 progress — Admin identity fail-closed guard
+
+**Implemented on 2026-12-17 (source only):**
+- Removed the hardcoded fallback Admin UID from `functions/index.js`.
+- Added `functions/admin-auth.js` as the shared Admin identity helper.
+- Admin customer-request list/update and Admin fuel-write routes now return HTTP 503 when `ADMIN_UID` is not configured, and HTTP 403 when the verified Firebase UID does not match the configured Admin UID.
+- Added `functions/test/admin-auth.test.js`; the three focused unit tests passed under Node's test runner.
+- Updated README deployment notes: configure `ADMIN_UID` in the Firebase Functions environment before enabling privileged routes.
+
+**Not yet implemented or verified:**
+- This remains a single-Admin UID allow-list, not Admin/Staff/RM role-based access control.
+- No MFA, OTP, device recognition, session timeout, audit log, or staff assignment permissions have been added.
+- The browser still contains a UI-side Admin UID check; server authorization remains authoritative for the protected Functions routes.
+- Cloudflare Worker legacy Admin routes still use the existing shared `ADMIN_TOKEN`; they have not been expanded or migrated.
+- No Firebase environment variable was changed, no Functions were deployed, and no production login was tested. Until `ADMIN_UID` is configured in the deployed Functions environment, these Admin Functions intentionally fail closed.
+- The full Functions test suite, Firestore emulator security tests, lint and deployment have not been run in this step.
+
+**Next safe Phase 1 work:** inventory and test the existing Firebase Auth flows and Firestore ownership rules, then design Admin/Staff/RM membership and customer assignment without changing live data.
