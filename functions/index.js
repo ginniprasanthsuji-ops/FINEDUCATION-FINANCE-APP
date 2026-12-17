@@ -73,6 +73,22 @@ async function allocateCustomerTicketId(){
  const sequence=await db.runTransaction(async tx=>{const snap=await tx.get(ref);const value=Number(snap.exists?snap.data().value:0)+1;tx.set(ref,{value,updatedAt:FieldValue.serverTimestamp()},{merge:true});return value;});
  return formatTicketId(year,sequence);
 }
+app.get('/customer/profile',async(req,res)=>{
+ try{const user=await verifiedUser(req),snap=await db.collection('customerProfiles').doc(user.uid).get();if(!snap.exists)return res.json({profile:null});const d=snap.data()||{};return res.json({profile:{fullName:d.fullName||'',email:d.email||'',city:d.city||'',state:d.state||''}});}
+ catch(e){if(e.message==='AUTH_REQUIRED')return res.status(401).json({error:'Customer login required.'});console.error('Customer profile read failed',e);return res.status(500).json({error:'Unable to load customer profile.'});}
+});
+app.post('/customer/profile',async(req,res)=>{
+ try{
+  const user=await verifiedUser(req),body=req.body||{},fullName=cleanText(body.fullName,100),email=cleanText(body.email,160),city=cleanText(body.city,80),state=cleanText(body.state,80);
+  if(!fullName)return res.status(400).json({error:'Full name is required.'});
+  if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return res.status(400).json({error:'Enter a valid email address.'});
+  if(Boolean(city)!==Boolean(state))return res.status(400).json({error:'City and state must be supplied together.'});
+  const ref=db.collection('customerProfiles').doc(user.uid),existing=await ref.get(),now=new Date().toISOString();
+  const data={uid:user.uid,phone:cleanText(user.phone_number,20),fullName,email,city,state,updatedAt:FieldValue.serverTimestamp(),updatedAtIso:now};
+  if(!existing.exists)data.createdAt=FieldValue.serverTimestamp();
+  await ref.set(data,{merge:true});return res.json({ok:true,profile:{fullName,email,city,state}});
+ }catch(e){if(e.message==='AUTH_REQUIRED')return res.status(401).json({error:'Customer login required.'});console.error('Customer profile save failed',e);return res.status(500).json({error:'Unable to save customer profile.'});}
+});
 app.post('/customer/requests',async(req,res)=>{
  try{
   const user=await verifiedUser(req),body=req.body||{},type=cleanText(body.type,60),details=body.details&&typeof body.details==='object'&&!Array.isArray(body.details)?body.details:{};
