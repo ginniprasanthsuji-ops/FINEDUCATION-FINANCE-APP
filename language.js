@@ -39,10 +39,31 @@ function translateCalculator(){
 }
 // Translate only on explicit language changes and calculator input events.
 // Avoid observing every DOM mutation: chart/result rendering can otherwise cause UI stalls.
-document.addEventListener('fin-language-change',translateCalculator);
+window.addEventListener('fin-language-change',translateCalculator);
 document.addEventListener('input',e=>{if(e.target.closest('#financial-calculators'))setTimeout(translateCalculator,0);});
 document.addEventListener('change',e=>{if(e.target.closest('#financial-calculators'))setTimeout(translateCalculator,0);});
 document.addEventListener('DOMContentLoaded',translateCalculator);
+document.addEventListener('click',e=>{
+ const tab=e.target.closest('[data-calc-tab]');
+ if(tab){
+  const key=tab.dataset.calcTab;
+  const categories=document.getElementById('calculator-categories');
+  const detail=document.getElementById('calculator-detail');
+  const panel=document.querySelector('[data-calc-panel="'+key+'"]');
+  if(!categories||!detail||!panel)return;
+  categories.hidden=true;detail.hidden=false;
+  document.querySelectorAll('[data-calc-panel]').forEach(p=>p.hidden=p!==panel);
+  document.querySelectorAll('[data-calc-tab]').forEach(b=>b.classList.toggle('active',b===tab));
+  window.dispatchEvent(new Event('fin-language-change'));
+ }
+ if(e.target.closest('#calculator-back')){
+  const categories=document.getElementById('calculator-categories');
+  const detail=document.getElementById('calculator-detail');
+  if(categories)categories.hidden=false;if(detail)detail.hidden=true;
+  document.querySelectorAll('[data-calc-panel]').forEach(p=>p.hidden=true);
+ }
+});
+
 
 
 function apply(){current=['en','te','hi'].includes(localStorage.getItem('fin-language'))?localStorage.getItem('fin-language'):'en';document.documentElement.lang=current;document.querySelectorAll('[data-language]').forEach(b=>{b.classList.toggle('active',b.dataset.language===current);b.setAttribute('aria-pressed',String(b.dataset.language===current));});
