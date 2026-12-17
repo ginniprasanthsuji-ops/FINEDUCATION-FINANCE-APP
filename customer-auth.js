@@ -1,0 +1,177 @@
+'use strict';
+
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js';
+import {
+  getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged,
+  signOut, updateProfile
+} from 'https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js';
+
+const config = {
+  apiKey: 'AIzaSyDvRl9o-nE0Y_2oabYEFnBWHM3-M-DGIa4',
+  authDomain: 'fineducation-finance-app-86376.firebaseapp.com',
+  projectId: 'fineducation-finance-app-86376',
+  storageBucket: 'fineducation-finance-app-86376.firebasestorage.app',
+  messagingSenderId: '199573862079',
+  appId: '1:199573862079:web:823dd176d299768a87780a',
+  measurementId: 'G-8QSM4E669G'
+};
+
+// A separate named Firebase app/auth instance keeps Customer sessions isolated
+// from the existing Admin email/password auth listener.
+const customerApp = initializeApp(config, 'fineducation-customer-auth');
+const customerAuth = getAuth(customerApp);
+let confirmation = null;
+let verifier = null;
+let resendAllowedAt = 0;
+
+const byId = (id) => document.getElementById(id);
+const phoneForm = byId('customerPhoneForm');
+const otpForm = byId('customerOtpForm');
+const profile = byId('customerProfile');
+const message = byId('customerAuthMessage');
+
+function say(text, error = false) {
+  if (!message) return;
+  message.textContent = text;
+  message.style.color = error ? '#b42318' : '';
+}
+function newVerifier() {
+  if (verifier) {
+    try { verifier.clear(); } catch (_) {}
+  }
+  verifier = new RecaptchaVerifier(customerAuth, 'customer-recaptcha', { size: 'normal' });
+  return verifier;
+}
+function validIndianMobile(value) {
+  return /^[6-9][0-9]{9}$/.test(value);
+}
+
+if (phoneForm && otpForm && profile) {
+  phoneForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const mobile = byId('customerPhone').value.trim();
+    if (!validIndianMobile(mobile)) return say('Enter a valid 10-digit Indian mobile number.', true);
+    try {
+      say('Preparing secure OTP verification…');
+      const appVerifier = verifier || newVerifier();
+      confirmation = await signInWithPhoneNumber(customerAuth, '+91' + mobile, appVerifier);
+      resendAllowedAt = Date.now() + 30000;
+      phoneForm.hidden = true;
+      otpForm.hidden = false;
+      say('OTP sent. Enter the 6-digit code received on your phone.');
+    } catch (error) {
+      console.error('Customer OTP send failed', error);
+      if (verifier) { try { verifier.clear(); } catch (_) {} verifier = null; }
+      say(error.code === 'auth/too-many-requests'
+        ? 'Too many attempts. Please wait before trying again.'
+        : 'OTP could not be sent. Check Firebase Phone sign-in and authorized domains.', true);
+    }
+  });
+
+  otpForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const code = byId('customerOtp').value.trim();
+    if (!/^\d{6}$/.test(code)) return say('Enter the 6-digit OTP.', true);
+    if (!confirmation) return say('Request a new OTP first.', true);
+    try {
+      await confirmation.confirm(code);
+      confirmation = null;
+      say('Customer login successful.');
+    } catch (error) {
+      console.error('Customer OTP verification failed', error);
+      say(error.code === 'auth/invalid-verification-code'
+        ? 'Incorrect OTP. Please check and try again.'
+        : 'OTP verification failed. Request a new OTP if it has expired.', true);
+    }
+  });
+
+  byId('customerResendOtp').addEventListener('click', async () => {
+    if (Date.now() < resendAllowedAt) {
+      const seconds = Math.ceil((resendAllowedAt - Date.now()) / 1000);
+      return say('Please wait ' + seconds + ' seconds before requesting another OTP.', true);
+    }
+    try {
+      const mobile = byId('customerPhone').value.trim();
+      if (!validIndianMobile(mobile)) return say('Enter a valid mobile number.', true);
+      confirmation = await signInWithPhoneNumber(customerAuth, '+91' + mobile, newVerifier());
+      resendAllowedAt = Date.now() + 30000;
+      say('A new OTP has been sent.');
+    } catch (error) {
+      console.error('Customer OTP resend failed', error);
+      say('Could not resend OTP. Please try again later.', true);
+    }
+  });
+
+  byId('customerSaveProfile').addEventListener('click', async () => {
+    const user = customerAuth.currentUser;
+    const displayName = byId('customerDisplayName').value.trim();
+    if (!user) return say('Please sign in first.', true);
+    if (!displayName || displayName.length > 100) return say('Enter your name (1–100 characters).', true);
+    try {
+      await updateProfile(user, { displayName });
+      say('Profile name saved securely to your Firebase Authentication profile.');
+      renderCustomer(user);
+    } catch (error) {
+      console.error('Customer profile update failed', error);
+      say('Unable to save profile. Please try again.', true);
+    }
+  });
+
+  byId('customerLogout').addEventListener('click', async () => {
+    try {
+      await signOut(customerAuth);
+      say('Customer logged out.');
+    } catch (error) {
+      console.error('Customer logout failed', error);
+      say('Logout failed. Please retry.', true);
+    }
+  });
+
+  function renderCustomer(user) {
+    const signedIn = Boolean(user);
+    phoneForm.hidden = signedIn;
+    otpForm.hidden = signedIn || !confirmation;
+    profile.hidden = !signedIn;
+    if (signedIn) {
+      byId('customerIdentity').textContent = user.phoneNumber || 'Verified phone account';
+      byId('customerDisplayName').value = user.displayName || '';
+      window.getCustomerIdToken = () => user.getIdToken();
+    } else {
+      byId('customerIdentity').textContent = '';
+      byId('customerDisplayName').value = '';
+      window.getCustomerIdToken = async () => null;
+    }
+  }
+  onAuthStateChanged(customerAuth, renderCustomer);
+}
+
+// Staff/RM role changes are shown only in the existing Admin dashboard.
+// The backend verifies the configured Admin UID and writes an audit event.
+const roleForm = byId('staffRoleForm');
+if (roleForm) {
+  roleForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const uid = byId('staffRoleUid').value.trim();
+    const role = byId('staffRoleValue').value;
+    const status = byId('staffRoleMessage');
+    if (!uid || uid.length > 128) { status.textContent = 'Enter a valid Firebase Auth UID.'; return; }
+    try {
+      const token = await window.getFirebaseIdToken?.();
+      if (!token) { status.textContent = 'Existing Admin login required.'; return; }
+      const base = window.FINEDUCATION_CONFIG?.API_BASE_URL;
+      if (!base) { status.textContent = 'API configuration is missing.'; return; }
+      const response = await fetch(base + '/admin/users/' + encodeURIComponent(uid) + '/role', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Role update failed.');
+      status.textContent = 'Role updated to ' + role + '. The user must sign in again for new claims.';
+      roleForm.reset();
+    } catch (error) {
+      console.error('Staff role update failed', error);
+      status.textContent = error.message || 'Unable to update role.';
+    }
+  });
+}
