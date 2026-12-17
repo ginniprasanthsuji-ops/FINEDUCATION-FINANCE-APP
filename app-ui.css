@@ -167,3 +167,5 @@ body.has-fin-bottom-nav>nav:not(.fin-bottom-nav){display:none!important}
 .fin-service-card a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:11px;background:#1d6fe0;color:#fff;text-decoration:none;font-weight:750}
 .fin-service-privacy{margin:16px 0;padding:13px;border-radius:12px;background:#fff7e6;border-left:4px solid #d18a16;color:#614b24;font-size:13px;line-height:1.55}
 @media(min-width:600px){.fin-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.fin-language-switch-global{position:sticky;top:0;z-index:1000;background:#f4f7fb;padding:10px 12px;margin:0 auto;box-shadow:0 2px 8px #102b5010}.fin-language-switch-global button{min-width:92px;min-height:44px;font-size:15px}.fin-language-switch-global button.active{background:#1769aa;color:#fff}
