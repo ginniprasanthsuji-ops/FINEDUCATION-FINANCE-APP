@@ -129,3 +129,17 @@ After the Functions deployment and secret setup, sign in through the existing Ad
 ## Admin identity configuration (required before enabling Admin APIs)
 
 The Admin UID is no longer embedded as a fallback in server source. Admin-only Firebase Function routes fail closed with HTTP 503 until the deployment environment contains an explicit `ADMIN_UID`; a verified Firebase ID token whose UID differs from that value receives HTTP 403. Set `ADMIN_UID` to the intended Firebase Auth user UID in the Functions environment for project `fineducation-finance-app-86376` using the supported Firebase Functions environment configuration for the deployment. Do not commit the UID or credentials into source control. After setting it, deploy Functions and verify both the intended Admin account and a non-admin account. This single-Admin gate is an interim control, not the requested Admin/Staff/RM RBAC or MFA implementation.
+
+
+## Customer phone OTP sign-in
+
+The Customer Login uses a separate named Firebase Authentication app instance so customer sign-in does not trigger or alter the existing Admin email/password listener. It uses Firebase Phone Authentication with reCAPTCHA, validates Indian 10-digit mobile numbers, supports OTP verification/resend cooldown, and stores the optional display name in the Firebase Auth profile. Customer ID tokens are exposed separately as `window.getCustomerIdToken()`; the existing Admin token helper remains unchanged.
+
+Before enabling production use in Firebase Console:
+1. Enable **Phone** under Authentication > Sign-in method.
+2. Add `fineducationinstitute.online` and any actual app host to Authentication > Settings > Authorized domains.
+3. Configure SMS region policy for India and review Firebase SMS quotas/billing.
+4. Test with Firebase fictional phone numbers before sending real SMS.
+5. Configure `ADMIN_UID` in the deployed Functions environment before using Staff/RM role assignment. Role changes are server-checked against this configured Admin UID and recorded in `securityEvents`; users must sign in again to refresh custom claims.
+
+The Customer profile screen currently saves the display name to Firebase Authentication only. A separate Firestore customer-profile collection is intentionally not exposed because the current Firestore rules deny all private client access. The API URL in `api-config.js` points to the Functions origin documented above; a source change does not deploy Functions or prove the live endpoint is healthy.
