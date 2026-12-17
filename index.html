@@ -848,14 +848,13 @@
 
     try {
       const result = await signInWithEmailAndPassword(auth, email, password);
-
-      if (!isAdmin(result.user)) {
+      const role = await getPortalRole(result.user);
+      if (!["admin", "staff", "rm"].includes(role)) {
         await signOut(auth);
-        loginMessage.textContent = "This account is not authorized as admin.";
+        loginMessage.textContent = "This account has no Admin, Staff or RM portal access.";
         return;
       }
-
-      loginMessage.textContent = "Admin login successful.";
+      loginMessage.textContent = role === "admin" ? "Admin login successful." : role.toUpperCase() + " login successful.";
       loginForm.reset();
     } catch (error) {
       console.error("Login failed:", error);
@@ -989,21 +988,28 @@
   crmFilter?.addEventListener("change", loadCrmRequests);
 
   onAuthStateChanged(auth, async (user) => {
-    const allowed = isAdmin(user);
-
+    crmCurrentRole = await getPortalRole(user);
+    const allowed = ["admin", "staff", "rm"].includes(crmCurrentRole);
+    const adminOnly = ["totalClicks", "totalApplications", "commissionDue", "commissionReceived", "leadForm", "commissionForm", "adminMessage", "leadList", "leadSearch", "leadSearchMessage", "staff-role-management"];
+    adminOnly.forEach((id) => {
+      const element = document.getElementById(id);
+      if (element) element.hidden = crmCurrentRole !== "admin";
+    });
     dashboard.classList.toggle("hidden", !allowed);
     loginForm.classList.toggle("hidden", allowed);
     logoutButton.classList.toggle("hidden", !allowed);
+    const crmHeading = document.querySelector("#customer-crm-inbox h3");
+    if (crmHeading) crmHeading.textContent = crmCurrentRole === "admin" ? "Customer Requests Inbox" : "My Assigned Customer Requests";
 
     if (user && !allowed) {
       await signOut(auth);
-      loginMessage.textContent = "This account is not authorized as admin.";
+      loginMessage.textContent = "This account has no Admin, Staff or RM portal access.";
       return;
     }
 
     if (allowed) {
-      loginMessage.textContent = "Admin signed in.";
-      await loadAdminData();
+      loginMessage.textContent = crmCurrentRole.toUpperCase() + " signed in.";
+      if (crmCurrentRole === "admin") await loadAdminData();
       await loadCrmRequests();
     } else {
       savedLeadDocs = [];
