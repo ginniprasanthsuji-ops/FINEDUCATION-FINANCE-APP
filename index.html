@@ -145,6 +145,9 @@
 <label for="fin-customer-phone">Mobile number</label><input id="fin-customer-phone" name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required>
 <label for="fin-service-subject">Subject</label><input id="fin-service-subject" name="subject" maxlength="120" required>
 <label for="fin-service-details">Details (do not include passwords, OTPs or full ID numbers)</label><textarea id="fin-service-details" name="details" rows="4" maxlength="1500" required></textarea>
+<label for="fin-service-document">Attach supporting document (optional)</label>
+<input id="fin-service-document" name="document" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+<p id="fin-service-document-status" class="fin-service-privacy">Allowed: PDF, JPG or PNG. Maximum 5 MB. The file is not uploaded automatically; attach it manually in WhatsApp after it opens. Never attach OTPs, passwords, full Aadhaar/PAN or bank credentials.</p>
 <div id="fin-tax-checklist" hidden><p><strong>Tax document checklist:</strong> PAN card copy and Form 16 may be required. Secure upload will be enabled only after private storage and access controls are configured.</p><label for="fin-pan-last4">PAN last 4 characters (optional)</label><input id="fin-pan-last4" maxlength="4" autocomplete="off"><label for="fin-tax-year">Assessment / Financial Year</label><input id="fin-tax-year" maxlength="12" placeholder="e.g. FY 2025-26"></div>
 <p id="fin-service-security" class="fin-service-privacy">Never enter your ITR portal password, bank password or OTP. We will never ask for these.</p>
 <label class="fin-consent"><input type="checkbox" id="fin-service-consent" required> I agree to share the above enquiry details with FINEDUCATION INSTITUTE through WhatsApp.</label>
