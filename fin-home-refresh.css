@@ -1,0 +1,26 @@
+/* FINEDUCATION home refresh — larger touch targets, horizontal navigation and photo cards */
+:root{--fin-nav-height:76px}
+body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
+.fin-language-switch-global{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:center;gap:10px;padding:12px 14px!important;overflow-x:auto;scrollbar-width:none}
+.fin-language-switch-global::-webkit-scrollbar{display:none}
+.fin-language-switch-global button{flex:1 1 0;min-width:0;max-width:150px;min-height:50px;padding:11px 14px!important;font-size:16px!important;font-weight:800;border-radius:999px;white-space:nowrap}
+.fin-launcher-screen{min-height:unset!important;display:block!important}
+.fin-launcher-grid{display:grid!important;grid-template-columns:1fr!important;gap:17px!important;max-width:720px;margin:16px auto 26px!important}
+.fin-launcher-button{position:relative;isolation:isolate;overflow:hidden;min-height:184px!important;padding:20px!important;border:1px solid #d8e5f2!important;border-radius:24px!important;background:#173653!important;color:#fff!important;box-shadow:0 10px 28px #102b5020!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px!important;text-align:center}
+.fin-launcher-button:before{content:"";position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;transform:scale(1.01);transition:transform .3s ease}
+.fin-launcher-button:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#081d3450 0%,#081d3470 42%,#071b35e8 100%)}
+.fin-launcher-button:active:before{transform:scale(1.05)}
+.fin-launcher-button:nth-child(1):before{background-image:url("https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1400&q=90")}
+.fin-launcher-button:nth-child(2):before{background-image:url("https://images.unsplash.com/photo-1554224154-26032ffc0d07?auto=format&fit=crop&w=1400&q=90")}
+.fin-launcher-button:nth-child(3):before{background-image:url("https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1400&q=90")}
+.fin-launcher-button:nth-child(4):before{background-image:url("https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&w=1400&q=90")}
+.fin-launcher-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#ffffffdf;color:#102b50;font-size:29px;box-shadow:0 5px 16px #061b3538}
+.fin-launcher-label{font-family:'Plus Jakarta Sans',Inter,sans-serif!important;font-size:clamp(18px,4.8vw,23px)!important;line-height:1.2;font-weight:800!important;color:#fff!important;text-shadow:0 2px 8px #061b35}
+.fin-bottom-nav{min-height:var(--fin-nav-height);display:flex!important;flex-direction:row!important;align-items:stretch;justify-content:space-around;gap:4px!important;padding:10px 8px calc(10px + env(safe-area-inset-bottom))!important;background:#fffffff2!important;border-top:1px solid #dce6f0!important;box-shadow:0 -8px 26px #102b501c!important}
+.fin-bottom-nav button{flex:1 1 0;min-width:0;min-height:48px;display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:6px!important;margin:0!important;padding:10px 5px!important;border-radius:14px!important;font-size:clamp(11px,3vw,13px)!important;font-weight:800!important;white-space:nowrap}
+.fin-bottom-nav button .fin-nav-icon{font-size:19px!important;line-height:1}
+.fin-bottom-nav button.active{background:#e8f3ff!important;color:#145f9b!important;box-shadow:inset 0 0 0 1px #d5e8fa}
+.fin-whatsapp-fab{width:58px;height:58px;bottom:calc(100px + env(safe-area-inset-bottom))!important}
+@media(min-width:600px){.fin-launcher-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.fin-launcher-button{min-height:220px!important}.fin-bottom-nav{left:50%;right:auto;width:min(720px,100%);transform:translateX(-50%);border:1px solid #dce6f0!important;border-bottom:0!important;border-radius:20px 20px 0 0}}
+@media(max-width:360px){.fin-bottom-nav button{gap:4px!important;padding-inline:2px!important;font-size:10px!important}.fin-bottom-nav button .fin-nav-icon{font-size:17px!important}.fin-language-switch-global{gap:6px}.fin-language-switch-global button{font-size:14px!important;padding-inline:8px!important}}
+@media(prefers-reduced-motion:reduce){.fin-launcher-button:before{transition:none}}
