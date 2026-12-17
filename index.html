@@ -634,6 +634,14 @@
   function isAdmin(user) {
     return Boolean(user && user.uid === ADMIN_UID);
   }
+  async function getPortalRole(user) {
+    if (!user) return "anonymous";
+    if (isAdmin(user)) return "admin";
+    try {
+      const token = await user.getIdTokenResult();
+      return ["staff", "rm"].includes(token.claims.role) ? token.claims.role : "customer";
+    } catch (_) { return "customer"; }
+  }
 
   function money(value) {
     return new Intl.NumberFormat("en-IN", {
@@ -866,6 +874,7 @@
   const crmMessage = document.getElementById("crmInboxMessage");
   const crmFilter = document.getElementById("crmRequestStatus");
   const crmStatuses = ["New", "Under Review", "Assigned", "Waiting for Customer", "In Progress", "Resolved", "Closed"];
+  let crmCurrentRole = "anonymous";
 
   async function crmApi(path, options = {}) {
     const token = await window.getFirebaseIdToken?.();
@@ -915,6 +924,7 @@
       const assignment = crmField("Assigned staff / RM UID", request.assignedTo || "");
       assignment.input.maxLength = 128;
       assignment.input.placeholder = "Firebase Auth UID";
+      assignment.label.hidden = crmCurrentRole !== "admin";
       const note = crmField("Internal follow-up note (staff only)", "");
       note.input.maxLength = 1000;
       note.input.placeholder = "Record internal follow-up; customer cannot see this note";
@@ -927,7 +937,8 @@
       save.addEventListener("click", async () => {
         save.disabled = true;
         try {
-          const payload = { status: status.input.value, assignedTo: assignment.input.value.trim() || null, adminNote: note.input.value.trim() };
+          const payload = { status: status.input.value, adminNote: note.input.value.trim() };
+          if (crmCurrentRole === "admin") payload.assignedTo = assignment.input.value.trim() || null;
           await crmApi("/admin/customer-requests/" + encodeURIComponent(request.requestId), {
             method: "PATCH", body: JSON.stringify(payload)
           });
