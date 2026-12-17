@@ -107,3 +107,24 @@ Proceed with a route/data-flow inventory and a focused threat review of the exis
 - The full Functions test suite, Firestore emulator security tests, lint and deployment have not been run in this step.
 
 **Next safe Phase 1 work:** inventory and test the existing Firebase Auth flows and Firestore ownership rules, then design Admin/Staff/RM membership and customer assignment without changing live data.
+
+
+## Phase 1 progress — assigned-record Staff/RM authorization
+
+**Implemented on 2026-12-17 in `main`:**
+- Added server-side role resolution using verified Firebase ID-token custom claims (`admin`, `staff`, `rm`); the configured Admin UID remains a fail-closed Admin path.
+- Added an assigned-record access predicate. Staff/RM can access a request only when its `assignedTo` field equals their verified UID.
+- Updated the Admin customer-request list endpoint: Admin can list all requests; Staff/RM receive only requests assigned to their UID.
+- Updated request mutation authorization: Staff/RM can update only assigned requests; only Admin can change assignment. Customer tokens are denied.
+- Added focused role/access unit tests in `functions/test/role-access.test.js`.
+
+**Verification performed:**
+- Executed the five focused Node.js role-helper tests in an isolated local harness: 5 passed, 0 failed.
+- Source-level inspection confirms list scoping and mutation checks are wired into the existing request routes.
+- Full Functions test suite, Firebase Emulator integration, Firestore rules tests, lint/build, and deployed Functions behavior have NOT yet been run/verified.
+- No Firebase custom claims were issued, no production settings were changed, and no deployment or database migration was performed.
+
+**Remaining Phase 1 security work:**
+- Add a trusted Admin-only custom-claim provisioning workflow and audit trail before enabling Staff/RM accounts.
+- Apply assigned-record checks to request activity and all future CRM endpoints; do not assume this one route completes RBAC globally.
+- Add staff/customer profile and assignment validation, Firestore/Storage isolation tests, session/MFA/device controls, and full role matrix tests.
