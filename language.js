@@ -24,7 +24,12 @@ function translateCalculator(){
    const english=Object.keys(textPairs).find(k=>textPairs[k]===key);
    if(english)target=map[english];
   }
-  if(target)n.nodeValue=original.replace(key,target);
+  if(current==='en'){
+   if(n.nodeValue!==original)n.nodeValue=original;
+  }else if(target){
+   const translated=original.replace(key,target);
+   if(n.nodeValue!==translated)n.nodeValue=translated;
+  }
   else if(current==='en')n.nodeValue=original;
  }
  root.querySelectorAll('input[aria-label],select option').forEach(el=>{
