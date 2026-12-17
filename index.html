@@ -1167,7 +1167,7 @@
       status.textContent = "Demo attempt limit reached. Generate a new OTP.";
       return;
     }
-    if (/^\\d{6}$/.test(entry.value.trim()) && entry.value.trim() === activeCode) {
+    if (/^\d{6}$/.test(entry.value.trim()) && entry.value.trim() === activeCode) {
       activeCode = "";
       status.textContent = "Demo verification successful. This is not a real customer login.";
       codeWrap.hidden = true;
