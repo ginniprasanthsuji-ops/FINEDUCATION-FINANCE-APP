@@ -1,0 +1,39 @@
+name: Firebase security and application tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firebase-emulator-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: functions/package.json
+      - name: Set up Java for Firebase Emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Functions and test dependencies
+        working-directory: functions
+        run: npm install --no-audit --no-fund
+      - name: Run application and Firestore rules tests in disposable emulator
+        working-directory: functions
+        run: npx firebase-tools emulators:exec --only firestore --project demo-fineducation-rules "npm test"
+      - name: Validate frontend and backend JavaScript syntax
+        working-directory: functions
+        run: npm run lint
