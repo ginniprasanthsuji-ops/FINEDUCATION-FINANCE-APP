@@ -37,8 +37,12 @@ function translateCalculator(){
   else {if(!el.dataset.originalOption)el.dataset.originalOption=el.textContent;const original=el.dataset.originalOption.trim();el.textContent=current==='en'?original:map[original]||original;}
  });
 }
-const calculatorObserver=new MutationObserver(()=>translateCalculator());
-document.addEventListener('DOMContentLoaded',()=>{const root=document.getElementById('financial-calculators');if(root)calculatorObserver.observe(root,{childList:true,subtree:true,characterData:true});});
+// Translate only on explicit language changes and calculator input events.
+// Avoid observing every DOM mutation: chart/result rendering can otherwise cause UI stalls.
+document.addEventListener('fin-language-change',translateCalculator);
+document.addEventListener('input',e=>{if(e.target.closest('#financial-calculators'))setTimeout(translateCalculator,0);});
+document.addEventListener('change',e=>{if(e.target.closest('#financial-calculators'))setTimeout(translateCalculator,0);});
+document.addEventListener('DOMContentLoaded',translateCalculator);
 
 
 function apply(){current=['en','te','hi'].includes(localStorage.getItem('fin-language'))?localStorage.getItem('fin-language'):'en';document.documentElement.lang=current;document.querySelectorAll('[data-language]').forEach(b=>{b.classList.toggle('active',b.dataset.language===current);b.setAttribute('aria-pressed',String(b.dataset.language===current));});
