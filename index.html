@@ -343,6 +343,15 @@
       <label for="customerDisplayName">Full name</label><input id="customerDisplayName" maxlength="100" autocomplete="name">
       <button type="button" id="customerSaveProfile">Save Profile</button>
       <button type="button" id="customerLogout">Logout</button>
+      <section id="customerFinancialDashboard" aria-labelledby="customerFinancialHeading">
+        <h3 id="customerFinancialHeading">My Financial Dashboard</h3>
+        <p class="notice">Your verified account information, service updates and educational research.</p>
+        <section class="metric"><h4>My Mutual Fund Investments</h4><div id="customerFundHoldings">Loading…</div></section>
+        <section class="metric"><h4>Admin-Published Fund &amp; Stock Research</h4><p class="notice">Educational information only. Not a buy/sell recommendation.</p><div id="customerResearchFeed">Loading…</div></section>
+        <section class="metric"><h4>My Complaint &amp; Service Status</h4><div id="customerComplaintStatus">Loading…</div></section>
+        <section class="metric" id="customerDigitalVault"><h4>My Digital Vault</h4><p class="notice">Private account documents and statements.</p><div id="customerVaultList">Loading…</div></section>
+        <button type="button" id="customerRefreshDashboard">Refresh Financial Dashboard</button>
+      </section>
       <section id="customerRequestHistory" aria-labelledby="customerRequestHeading">
         <h3 id="customerRequestHeading">My Requests / నా అభ్యర్థనలు</h3>
         <p class="notice">మీ అభ్యర్థనల స్థితి మరియు Ticket ID ఇక్కడ చూడవచ్చు.</p>
@@ -490,7 +499,7 @@
 
 <script src="./navigation.js?v=1"></script>
 <script src="./api-config.js?v=2"></script>
-<script type="module" src="./customer-auth.js?v=2"></script>
+<script type="module" src="./customer-auth.js?v=3"></script>
 <script type="module">
   import { initializeApp } from
     "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
