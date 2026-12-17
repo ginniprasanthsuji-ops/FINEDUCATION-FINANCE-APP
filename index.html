@@ -328,11 +328,19 @@
       <button type="submit">Verify OTP</button>
       <button type="button" id="customerResendOtp">Resend OTP</button>
     </form>
+    <section id="customerRegistration" hidden aria-live="polite">
+      <h3>New Customer Registration / కొత్త కస్టమర్ నమోదు</h3>
+      <p>Verify your mobile first, then complete your customer profile.</p>
+      <label for="customerRegisterName">Full name</label><input id="customerRegisterName" maxlength="100" autocomplete="name" required>
+      <label for="customerRegisterEmail">Email (optional)</label><input id="customerRegisterEmail" type="email" maxlength="160" autocomplete="email">
+      <label for="customerRegisterCity">City / Town</label><input id="customerRegisterCity" maxlength="80" autocomplete="address-level2" required>
+      <label for="customerRegisterState">State</label><input id="customerRegisterState" maxlength="80" autocomplete="address-level1" required>
+      <button type="button" id="customerCompleteRegistration">Complete Registration</button>
+    </section>
     <section id="customerProfile" hidden aria-live="polite">
       <h3>My Profile</h3>
-      <p id="customerIdentity"></p>
-      <label for="customerDisplayName">Full name</label>
-      <input id="customerDisplayName" maxlength="100" autocomplete="name">
+      <p id="customerIdentity"></p><p id="customerProfileSummary"></p>
+      <label for="customerDisplayName">Full name</label><input id="customerDisplayName" maxlength="100" autocomplete="name">
       <button type="button" id="customerSaveProfile">Save Profile</button>
       <button type="button" id="customerLogout">Logout</button>
       <section id="customerRequestHistory" aria-labelledby="customerRequestHeading">
@@ -482,7 +490,7 @@
 
 <script src="./navigation.js?v=1"></script>
 <script src="./api-config.js?v=2"></script>
-<script type="module" src="./customer-auth.js?v=1"></script>
+<script type="module" src="./customer-auth.js?v=2"></script>
 <script type="module">
   import { initializeApp } from
     "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
