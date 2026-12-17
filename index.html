@@ -333,6 +333,13 @@
       <input id="customerDisplayName" maxlength="100" autocomplete="name">
       <button type="button" id="customerSaveProfile">Save Profile</button>
       <button type="button" id="customerLogout">Logout</button>
+      <section id="customerRequestHistory" aria-labelledby="customerRequestHeading">
+        <h3 id="customerRequestHeading">My Requests / నా అభ్యర్థనలు</h3>
+        <p class="notice">మీ అభ్యర్థనల స్థితి మరియు Ticket ID ఇక్కడ చూడవచ్చు.</p>
+        <button type="button" id="customerRefreshRequests">Refresh Requests</button>
+        <p id="customerRequestsMessage" role="status" aria-live="polite"></p>
+        <div id="customerRequestsList"></div>
+      </section>
     </section>
     <p id="customerAuthMessage" role="status" aria-live="polite"></p>
     <p class="notice">Never share your OTP with anyone. OTP verification is handled by Firebase Authentication.</p>
