@@ -141,13 +141,13 @@ app.patch('/admin/customer-requests/:id',async(req,res)=>{
 
 app.get('/admin/customer-requests/:id/activity',async(req,res)=>{
  try{
-  const user=await verifiedUser(req);
-  if(!ADMIN_UID)return res.status(503).json({error:'Admin access is not configured on the server.'});
-  if(!isConfiguredAdmin(user.uid,{ADMIN_UID}))return res.status(403).json({error:'Not authorized.'});
+  const user=await verifiedUser(req),role=roleOf(user,{ADMIN_UID});
+  if(role==='customer'||role==='anonymous')return res.status(403).json({error:'Not authorized.'});
   const id=cleanText(req.params.id,128);
   if(!id)return res.status(400).json({error:'Invalid request ID.'});
   const ref=db.collection('customerServiceRequests').doc(id),snap=await ref.get();
   if(!snap.exists)return res.status(404).json({error:'Request not found.'});
+  if(!canAccessAssignedRecord(user,snap.data(),{ADMIN_UID}))return res.status(403).json({error:'This request is not assigned to your account.'});
   const [notes,history]=await Promise.all([
    ref.collection('internalNotes').orderBy('createdAt','desc').limit(100).get(),
    ref.collection('statusHistory').orderBy('createdAt','desc').limit(100).get()
