@@ -62,6 +62,31 @@ document.addEventListener('click',e=>{
  document.getElementById('fin-tax-checklist').hidden=type!=='tax';form.hidden=false;translate(window.FinLang?.current?.()||'en');form.scrollIntoView({behavior:'smooth',block:'start'});}
  if(e.target.closest('[data-close-service]'))wrap().hidden=true;
 });
+const signatureCanvas=document.getElementById('fin-service-signature');
+const signatureStatus=document.getElementById('fin-signature-status');
+const signatureContext=signatureCanvas?.getContext('2d');
+let signatureHasInk=false,signatureDrawing=false;
+if(signatureContext){signatureContext.lineWidth=5;signatureContext.lineCap='round';signatureContext.lineJoin='round';signatureContext.strokeStyle='#142b45';}
+function signaturePoint(event){
+ const rect=signatureCanvas.getBoundingClientRect();
+ return {x:(event.clientX-rect.left)*signatureCanvas.width/rect.width,y:(event.clientY-rect.top)*signatureCanvas.height/rect.height};
+}
+signatureCanvas?.addEventListener('pointerdown',event=>{
+ event.preventDefault();signatureDrawing=true;signatureCanvas.setPointerCapture?.(event.pointerId);
+ const p=signaturePoint(event);signatureContext.beginPath();signatureContext.moveTo(p.x,p.y);signatureContext.lineTo(p.x+0.1,p.y+0.1);signatureContext.stroke();signatureHasInk=true;
+ if(signatureStatus)signatureStatus.textContent='Signature captured.';
+});
+signatureCanvas?.addEventListener('pointermove',event=>{
+ if(!signatureDrawing)return;event.preventDefault();const p=signaturePoint(event);signatureContext.lineTo(p.x,p.y);signatureContext.stroke();
+});
+const finishSignature=()=>{signatureDrawing=false;};
+signatureCanvas?.addEventListener('pointerup',finishSignature);
+signatureCanvas?.addEventListener('pointercancel',finishSignature);
+signatureCanvas?.addEventListener('lostpointercapture',finishSignature);
+document.getElementById('fin-signature-clear')?.addEventListener('click',()=>{
+ signatureContext?.clearRect(0,0,signatureCanvas.width,signatureCanvas.height);signatureHasInk=false;
+ if(signatureStatus)signatureStatus.textContent='Signature required before submission.';
+});
 const documentInput=document.getElementById('fin-service-document');
 documentInput?.addEventListener('change',()=>{
  const file=documentInput.files?.[0],status=document.getElementById('fin-service-document-status');
@@ -82,6 +107,10 @@ document.getElementById('fin-service-form')?.addEventListener('submit',async e=>
  if(selectedFile&&(!['application/pdf','image/jpeg','image/png'].includes(selectedFile.type)||selectedFile.size>5*1024*1024)){status.textContent='Choose a PDF, JPG or PNG up to 5 MB.';return;}
  if(!/^[6-9][0-9]{9}$/.test(phone)){status.textContent='Enter a valid 10-digit Indian mobile number.';return;}
  if(!name||!subject||!details){status.textContent='Please complete your name, subject and request details.';return;}
+ if(!signatureHasInk){status.textContent='Customer signature is mandatory for every service. Please draw your signature before submitting.';signatureCanvas?.scrollIntoView({behavior:'smooth',block:'center'});return;}
+ const signatureBlob=await new Promise(resolve=>signatureCanvas.toBlob(resolve,'image/png'));
+ if(!signatureBlob){status.textContent='Unable to capture signature. Please sign again.';return;}
+ const signatureFile=new File([signatureBlob],'customer-signature.png',{type:'image/png'});
  const token=await window.getCustomerIdToken?.();
  if(!token){status.textContent='Please sign in with Customer OTP first, then submit your service request.';return;}
  const base=window.FINEDUCATION_CONFIG?.API_BASE_URL;
@@ -105,9 +134,19 @@ document.getElementById('fin-service-form')?.addEventListener('submit',async e=>
   const result=await response.json();
   if(!response.ok)throw new Error(result.error||'Unable to submit your request.');
   const message=['FINEDUCATION INSTITUTE – Customer Enquiry','Ticket ID: '+result.ticketId,'Service: '+apiType,'Category: '+category,'Name: '+name,'Mobile: '+phone,'Subject: '+subject,'Details: '+details,selectedFile?'Supporting document selected: '+selectedFile.name+' (attach manually in WhatsApp)':'',panLast4?'PAN last 4: '+panLast4:'',year?'Financial year: '+year:''].filter(Boolean).join('\n');
-  if(popup)popup.location.href='https://wa.me/917794097864?text='+encodeURIComponent(message);
-  status.textContent='Request saved successfully. Your Ticket ID is '+result.ticketId+'. '+(popup?'WhatsApp opened; review, attach the selected document manually if needed, then press Send.':'You can contact us on WhatsApp and quote this Ticket ID.');
+  let signatureShared=false;
+  if(navigator.share&&navigator.canShare?.({files:[signatureFile]})){
+    try{await navigator.share({title:'FINEDUCATION customer service signature',text:message,files:[signatureFile]});signatureShared=true;}
+    catch(shareError){if(shareError?.name!=='AbortError')console.warn('Signature share was unavailable',shareError);}
+  }
+  if(!signatureShared){
+    const url=URL.createObjectURL(signatureBlob),a=document.createElement('a');a.href=url;a.download='customer-signature.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    if(popup)popup.location.href='https://wa.me/917794097864?text='+encodeURIComponent(message);
+  }else if(popup){popup.close();}
+  status.textContent='Request saved. Ticket ID: '+result.ticketId+'. '+(signatureShared?'Share sheet opened; choose WhatsApp to send the signature image and enquiry.':'Signature PNG downloaded. WhatsApp opened; attach customer-signature.png and any selected document manually, then press Send.');
   e.currentTarget.reset();
+  signatureContext?.clearRect(0,0,signatureCanvas.width,signatureCanvas.height);signatureHasInk=false;
+  if(signatureStatus)signatureStatus.textContent='Signature required before submission.';
  }catch(error){
   if(popup)popup.close();
   console.error('Customer service request submission failed',error);
