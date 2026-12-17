@@ -53,7 +53,7 @@ function translate(lang){
  const select=document.getElementById('fin-service-category');if(select){[...select.options].forEach(o=>{o.textContent=lang==='en'?o.value:(categoryTranslations[lang]?.[o.value]||o.value);});}
 }
 window.FinServiceI18n=translate;
-document.addEventListener('fin-language-change',()=>translate(window.FinLang?.current?.()||'en'));
+window.addEventListener('fin-language-change',()=>translate(window.FinLang?.current?.()||'en'));
 const wrap=()=>document.getElementById('fin-service-form-wrap');
 document.addEventListener('click',e=>{
  const open=e.target.closest('[data-open-service]');if(open){const type=open.dataset.openService,form=wrap();if(!form)return;
