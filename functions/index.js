@@ -15,7 +15,7 @@ const ADMIN_UID=configuredAdminUid();
 const ORIGINS=new Set(['https://ginniprasanthsuji-ops.github.io','https://fineducationinstitute.online','https://www.fineducationinstitute.online','http://localhost:5000','http://127.0.0.1:5500']);
 const app=express();
 app.use(cors({origin(origin,cb){if(!origin||ORIGINS.has(origin))return cb(null,true);return cb(new Error('Origin not allowed'));},methods:['GET','POST','PATCH','OPTIONS'],allowedHeaders:['Content-Type','Authorization']}));
-app.use(express.json({limit:'32kb'}));
+app.use(express.json({limit:'128kb'}));
 async function jsonFetch(url,options={}){const r=await fetch(url,{...options,headers:{'User-Agent':'FINEDUCATION-FINANCE/1.0',...(options.headers||{})},signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error('Provider HTTP '+r.status);return r.json();}
 function safeKey(v){return String(v||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);}
 function indiaMinute(d=new Date()){const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d),g=t=>p.find(x=>x.type===t)?.value;return Number(g('hour'))*60+Number(g('minute'));}
@@ -107,6 +107,26 @@ app.get('/customer/financial-dashboard',async(req,res)=>{
   const complaints=requestsSnap.docs.map(d=>{const x=d.data();return {ticketId:cleanText(x.ticketId,30),subject:cleanText(x.subject,120),type:cleanText(x.type,60),status:cleanText(x.status,40),updatedAtIso:cleanText(x.updatedAtIso,40),createdAtIso:cleanText(x.createdAtIso,40)};});
   return res.json({holdings,research,vault,complaints});
  }catch(e){if(e.message==='AUTH_REQUIRED')return res.status(401).json({error:'Customer login required.'});console.error('Customer financial dashboard failed',e);return res.status(500).json({error:'Unable to load financial dashboard.'});}
+});
+app.post('/public/customer-requests',async(req,res)=>{
+ try{
+  const body=req.body||{},type=cleanText(body.type,60),subject=cleanText(body.subject,120),description=cleanText(body.description,2000),customerName=cleanText(body.customerName,100),customerPhone=cleanText(body.customerPhone,10),signatureDataUrl=typeof body.signatureDataUrl==='string'?body.signatureDataUrl:'';
+  const details=body.details&&typeof body.details==='object'&&!Array.isArray(body.details)?body.details:{};
+  if(!CUSTOMER_REQUEST_TYPES.has(type))return res.status(400).json({error:'Select a valid service request type.'});
+  if(!subject||!description||!customerName)return res.status(400).json({error:'Name, subject and request details are required.'});
+  if(!/^[6-9][0-9]{9}$/.test(customerPhone))return res.status(400).json({error:'Enter a valid 10-digit Indian mobile number.'});
+  if(body.consent!==true)return res.status(400).json({error:'Please provide consent before submitting.'});
+  if(!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(signatureDataUrl)||signatureDataUrl.length>80000)return res.status(400).json({error:'A valid drawn signature is required.'});
+  const ip=String(req.headers['x-forwarded-for']||req.ip||'unknown').split(',')[0].trim();
+  const ipHash=crypto.createHash('sha256').update(ip+'|FINEDUCATION-GUEST-REQUESTS').digest('hex');
+  const day=new Date().toISOString().slice(0,10),rateRef=db.collection('_publicRequestLimits').doc(ipHash+'-'+day);
+  const allowed=await db.runTransaction(async tx=>{const snap=await tx.get(rateRef),count=Number(snap.exists?snap.data().count:0);if(count>=5)return false;tx.set(rateRef,{count:count+1,updatedAt:FieldValue.serverTimestamp()},{merge:true});return true;});
+  if(!allowed)return res.status(429).json({error:'Daily request limit reached. Please contact FINEDUCATION through WhatsApp.'});
+  const safeDetails={};for(const key of ['category','financialYear','preferredContactTime']){const value=details[key];if(typeof value==='string')safeDetails[key]=value.slice(0,100);}
+  const ref=db.collection('customerServiceRequests').doc(),now=new Date().toISOString(),ticketId=await allocateCustomerTicketId();
+  await ref.set({requestId:ref.id,ticketId,customerUid:null,guestSubmission:true,customerName,customerPhone,customerEmail:'',type,subject,description,details:safeDetails,signatureDataUrl,status:'New',createdAt:FieldValue.serverTimestamp(),createdAtIso:now,updatedAt:FieldValue.serverTimestamp(),updatedAtIso:now,consentAt:FieldValue.serverTimestamp()});
+  return res.status(201).json({ok:true,requestId:ref.id,ticketId,status:'New',message:'Your guest request has been received.'});
+ }catch(e){console.error('Public customer request create failed',e);return res.status(500).json({error:'Unable to submit your request right now.'});}
 });
 app.post('/customer/requests',async(req,res)=>{
  try{
