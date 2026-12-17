@@ -1,12 +1,12 @@
 
-const CACHE_NAME = "fineducation-v39";
+const CACHE_NAME = "fineducation-v40";
 
 const OFFLINE_URL = "./offline.html";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(["./", OFFLINE_URL, "./app-ui.css?v=18", "./language.js?v=8", "./customer-services.js?v=2", "./functions/calculators.js?v=2", "./navigation.js?v=1"]);
+      return cache.addAll(["./", OFFLINE_URL, "./app-ui.css?v=18", "./language.js?v=8", "./customer-services.js?v=2", "./functions/calculators.js?v=2", "./navigation.js?v=1", "./assets/profile/prasanth.jpg"]);
     })
   );
 
