@@ -7,6 +7,7 @@ const {getFirestore,FieldValue}=require('firebase-admin/firestore');
 const {getAuth}=require('firebase-admin/auth');
 const {configuredAdminUid,isConfiguredAdmin,roleOf,canAccessAssignedRecord}=require('./admin-auth');
 const {customerRequestView}=require('./customer-request-view');
+const {formatTicketId}=require('./ticket-id');
 const express=require('express'),cors=require('cors'),crypto=require('node:crypto');
 initializeApp();
 const db=getFirestore(),DATA_GOV_IN_API_KEY=defineSecret('DATA_GOV_IN_API_KEY'),REGION='asia-south1';
@@ -66,6 +67,12 @@ const CUSTOMER_REQUEST_TYPES=new Set(['income_tax_filing','sip_doubt','sip_enqui
 const REQUEST_STATUSES=new Set(['New','Under Review','Assigned','Waiting for Customer','In Progress','Resolved','Closed']);
 async function verifiedUser(req){const h=String(req.headers.authorization||'').trim();if(!/^Bearer\s+/i.test(h))throw new Error('AUTH_REQUIRED');return getAuth().verifyIdToken(h.replace(/^Bearer\s+/i,''));}
 function cleanText(v,max=500){return typeof v==='string'?v.trim().slice(0,max):'';}
+async function allocateCustomerTicketId(){
+ const year=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Kolkata',year:'numeric'}).format(new Date()));
+ const ref=db.collection('_sequences').doc('customer-tickets-'+year);
+ const sequence=await db.runTransaction(async tx=>{const snap=await tx.get(ref);const value=Number(snap.exists?snap.data().value:0)+1;tx.set(ref,{value,updatedAt:FieldValue.serverTimestamp()},{merge:true});return value;});
+ return formatTicketId(year,sequence);
+}
 app.post('/customer/requests',async(req,res)=>{
  try{
   const user=await verifiedUser(req),body=req.body||{},type=cleanText(body.type,60),details=body.details&&typeof body.details==='object'&&!Array.isArray(body.details)?body.details:{};
@@ -76,10 +83,10 @@ app.post('/customer/requests',async(req,res)=>{
   for(const key of ['sipAmount','sipDate','newSipDate','schemeName','folioLast4','panLast4','financialYear','loanType','insuranceType','preferredContactTime']){
    const value=details[key];if(typeof value==='string'||typeof value==='number')safeDetails[key]=String(value).slice(0,100);
   }
-  const ref=db.collection('customerServiceRequests').doc(),now=new Date().toISOString();
-  const data={requestId:ref.id,customerUid:user.uid,customerName,customerPhone:cleanText(user.phone_number,20),customerEmail:cleanText(user.email,160),type,subject,description,details:safeDetails,status:'New',createdAt:FieldValue.serverTimestamp(),createdAtIso:now,updatedAt:FieldValue.serverTimestamp(),updatedAtIso:now};
+  const ref=db.collection('customerServiceRequests').doc(),now=new Date().toISOString(),ticketId=await allocateCustomerTicketId();
+  const data={requestId:ref.id,ticketId,customerUid:user.uid,customerName,customerPhone:cleanText(user.phone_number,20),customerEmail:cleanText(user.email,160),type,subject,description,details:safeDetails,status:'New',createdAt:FieldValue.serverTimestamp(),createdAtIso:now,updatedAt:FieldValue.serverTimestamp(),updatedAtIso:now};
   await ref.set(data);
-  return res.status(201).json({ok:true,requestId:ref.id,status:'New',message:'Your request has been received.'});
+  return res.status(201).json({ok:true,requestId:ref.id,ticketId,status:'New',message:'Your request has been received.'});
  }catch(e){if(e.message==='AUTH_REQUIRED')return res.status(401).json({error:'Customer login required.'});console.error('Customer request create failed',e);return res.status(401).json({error:'Unable to verify your login or submit the request.'});}
 });
 app.get('/customer/requests',async(req,res)=>{
