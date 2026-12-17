@@ -13,7 +13,7 @@ const db=getFirestore(),DATA_GOV_IN_API_KEY=defineSecret('DATA_GOV_IN_API_KEY'),
 const ADMIN_UID=configuredAdminUid();
 const ORIGINS=new Set(['https://fineducationinstitute.online','https://www.fineducationinstitute.online','http://localhost:5000','http://127.0.0.1:5500']);
 const app=express();
-app.use(cors({origin(origin,cb){if(!origin||ORIGINS.has(origin))return cb(null,true);return cb(new Error('Origin not allowed'));},methods:['GET','POST','OPTIONS'],allowedHeaders:['Content-Type','Authorization']}));
+app.use(cors({origin(origin,cb){if(!origin||ORIGINS.has(origin))return cb(null,true);return cb(new Error('Origin not allowed'));},methods:['GET','POST','PATCH','OPTIONS'],allowedHeaders:['Content-Type','Authorization']}));
 app.use(express.json({limit:'32kb'}));
 async function jsonFetch(url,options={}){const r=await fetch(url,{...options,headers:{'User-Agent':'FINEDUCATION-FINANCE/1.0',...(options.headers||{})},signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error('Provider HTTP '+r.status);return r.json();}
 function safeKey(v){return String(v||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);}
@@ -154,6 +154,28 @@ app.get('/admin/customer-requests/:id/activity',async(req,res)=>{
   ]);
   return res.json({requestId:id,internalNotes:notes.docs.map(d=>({id:d.id,...d.data()})),statusHistory:history.docs.map(d=>({id:d.id,...d.data()}))});
  }catch(e){if(e.message==='AUTH_REQUIRED')return res.status(401).json({error:'Admin sign-in required.'});console.error('Admin request activity failed',e);return res.status(500).json({error:'Unable to load request activity right now.'});}
+});
+
+// Only the configured Admin may grant non-admin staff roles.
+app.post('/admin/users/:uid/role',async(req,res)=>{
+ try{
+  const actor=await verifiedUser(req);
+  if(!isConfiguredAdmin(actor.uid,{ADMIN_UID}))return res.status(403).json({error:'Only the configured Admin can manage staff roles.'});
+  const uid=cleanText(req.params.uid,128),role=cleanText(req.body&&req.body.role,20);
+  if(!uid||uid===actor.uid)return res.status(400).json({error:'Select a valid user.'});
+  if(!['customer','staff','rm'].includes(role))return res.status(400).json({error:'Role must be customer, staff or rm.'});
+  const target=await getAuth().getUser(uid);
+  const claims={...(target.customClaims||{})};
+  delete claims.role;
+  if(role!=='customer')claims.role=role;
+  await getAuth().setCustomUserClaims(uid,claims);
+  await db.collection('securityEvents').add({type:'USER_ROLE_UPDATED',actorUid:actor.uid,targetUid:uid,role,createdAt:FieldValue.serverTimestamp()});
+  return res.json({ok:true,uid,role,reauthenticationRequired:true});
+ }catch(e){
+  if(e.message==='AUTH_REQUIRED')return res.status(401).json({error:'Admin sign-in required.'});
+  console.error('Role update failed',e);
+  return res.status(500).json({error:'Unable to update this user role.'});
+ }
 });
 
 app.get('/health',(req,res)=>res.status(200).json({status:'ok',time:new Date().toISOString(),service:'fineducation-finance-api',region:REGION}));
