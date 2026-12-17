@@ -863,6 +863,131 @@
     }
   });
 
+  const crmList = document.getElementById("crmRequestList");
+  const crmMessage = document.getElementById("crmInboxMessage");
+  const crmFilter = document.getElementById("crmRequestStatus");
+  const crmStatuses = ["New", "Under Review", "Assigned", "Waiting for Customer", "In Progress", "Resolved", "Closed"];
+
+  async function crmApi(path, options = {}) {
+    const token = await window.getFirebaseIdToken?.();
+    const base = window.FINEDUCATION_CONFIG?.API_BASE_URL;
+    if (!token || !base) throw new Error("Admin session or API configuration is unavailable.");
+    const response = await fetch(base + path, {
+      ...options,
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", ...(options.headers || {}) }
+    });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || "CRM request failed.");
+    return payload;
+  }
+
+  function crmField(labelText, value, type = "text") {
+    const label = document.createElement("label");
+    label.textContent = labelText;
+    const input = type === "select" ? document.createElement("select") : document.createElement("input");
+    if (type !== "select") input.type = type;
+    if (type === "select") crmStatuses.forEach((status) => {
+      const option = document.createElement("option");
+      option.value = status; option.textContent = status; input.append(option);
+    });
+    input.value = value || "";
+    label.append(input);
+    return { label, input };
+  }
+
+  function renderCrmRequests(requests) {
+    crmList.replaceChildren();
+    if (!requests.length) {
+      const empty = document.createElement("p");
+      empty.textContent = "No customer requests match this filter.";
+      crmList.append(empty);
+      return;
+    }
+    requests.forEach((request) => {
+      const card = document.createElement("article");
+      card.className = "metric";
+      const heading = document.createElement("h4");
+      heading.textContent = (request.ticketId || request.requestId) + " — " + (request.subject || request.type || "Customer request");
+      const customer = document.createElement("p");
+      customer.textContent = "Customer: " + (request.customerName || "Not provided") + " · " + (request.customerPhone || "Phone unavailable");
+      const description = document.createElement("p");
+      description.textContent = request.description || "";
+      const status = crmField("Request status", request.status || "New", "select");
+      const assignment = crmField("Assigned staff / RM UID", request.assignedTo || "");
+      assignment.input.maxLength = 128;
+      assignment.input.placeholder = "Firebase Auth UID";
+      const note = crmField("Internal follow-up note (staff only)", "");
+      note.input.maxLength = 1000;
+      note.input.placeholder = "Record internal follow-up; customer cannot see this note";
+      const save = document.createElement("button");
+      save.type = "button"; save.textContent = "Save Update";
+      const activity = document.createElement("button");
+      activity.type = "button"; activity.textContent = "View Follow-up History";
+      const activityBox = document.createElement("div");
+      activityBox.setAttribute("aria-live", "polite");
+      save.addEventListener("click", async () => {
+        save.disabled = true;
+        try {
+          const payload = { status: status.input.value, assignedTo: assignment.input.value.trim() || null, adminNote: note.input.value.trim() };
+          await crmApi("/admin/customer-requests/" + encodeURIComponent(request.requestId), {
+            method: "PATCH", body: JSON.stringify(payload)
+          });
+          crmMessage.textContent = "Updated " + (request.ticketId || request.requestId) + ".";
+          await loadCrmRequests();
+        } catch (error) {
+          crmMessage.textContent = error.message || "Unable to save request update.";
+        } finally { save.disabled = false; }
+      });
+      activity.addEventListener("click", async () => {
+        activity.disabled = true;
+        try {
+          const data = await crmApi("/admin/customer-requests/" + encodeURIComponent(request.requestId) + "/activity");
+          activityBox.replaceChildren();
+          const historyTitle = document.createElement("strong");
+          historyTitle.textContent = "Status history";
+          activityBox.append(historyTitle);
+          (data.statusHistory || []).forEach((entry) => {
+            const line = document.createElement("p");
+            line.textContent = (entry.from || "Created") + " → " + entry.to + (entry.createdAtIso ? " · " + new Date(entry.createdAtIso).toLocaleString() : "");
+            activityBox.append(line);
+          });
+          const notesTitle = document.createElement("strong");
+          notesTitle.textContent = "Internal notes";
+          activityBox.append(notesTitle);
+          (data.internalNotes || []).forEach((entry) => {
+            const line = document.createElement("p");
+            line.textContent = entry.note + (entry.createdAtIso ? " · " + new Date(entry.createdAtIso).toLocaleString() : "");
+            activityBox.append(line);
+          });
+          if (!data.statusHistory?.length && !data.internalNotes?.length) {
+            const none = document.createElement("p"); none.textContent = "No follow-up history recorded."; activityBox.append(none);
+          }
+        } catch (error) {
+          activityBox.textContent = error.message || "Unable to load follow-up history.";
+        } finally { activity.disabled = false; }
+      });
+      card.append(heading, customer, description, status.label, assignment.label, note.label, save, activity, activityBox);
+      crmList.append(card);
+    });
+  }
+
+  async function loadCrmRequests() {
+    if (!crmList || !crmMessage) return;
+    crmMessage.textContent = "Loading customer requests…";
+    crmList.replaceChildren();
+    try {
+      const filter = crmFilter?.value || "";
+      const payload = await crmApi("/admin/customer-requests" + (filter ? "?status=" + encodeURIComponent(filter) : ""));
+      const requests = Array.isArray(payload.requests) ? payload.requests : [];
+      renderCrmRequests(requests);
+      crmMessage.textContent = requests.length + " request(s) loaded. Staff/RM access is restricted to assigned records by the backend.";
+    } catch (error) {
+      crmMessage.textContent = error.message || "Unable to load customer requests.";
+    }
+  }
+  document.getElementById("crmRefreshRequests")?.addEventListener("click", loadCrmRequests);
+  crmFilter?.addEventListener("change", loadCrmRequests);
+
   onAuthStateChanged(auth, async (user) => {
     const allowed = isAdmin(user);
 
@@ -879,6 +1004,7 @@
     if (allowed) {
       loginMessage.textContent = "Admin signed in.";
       await loadAdminData();
+      await loadCrmRequests();
     } else {
       savedLeadDocs = [];
       leadList.replaceChildren();
