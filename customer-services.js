@@ -62,6 +62,14 @@ document.addEventListener('click',e=>{
  document.getElementById('fin-tax-checklist').hidden=type!=='tax';form.hidden=false;translate(window.FinLang?.current?.()||'en');form.scrollIntoView({behavior:'smooth',block:'start'});}
  if(e.target.closest('[data-close-service]'))wrap().hidden=true;
 });
+const documentInput=document.getElementById('fin-service-document');
+documentInput?.addEventListener('change',()=>{
+ const file=documentInput.files?.[0],status=document.getElementById('fin-service-document-status');
+ if(!file){status.textContent='Allowed: PDF, JPG or PNG. Maximum 5 MB. The file is not uploaded automatically; attach it manually in WhatsApp after it opens.';return;}
+ const allowed=['application/pdf','image/jpeg','image/png'];
+ if(!allowed.includes(file.type)||file.size>5*1024*1024){documentInput.value='';status.textContent='Invalid file. Choose a PDF, JPG or PNG up to 5 MB.';return;}
+ status.textContent='Selected: '+file.name+' ('+(file.size/1024/1024).toFixed(2)+' MB). After WhatsApp opens, attach this file manually using the attachment icon.';
+});
 document.getElementById('fin-service-form')?.addEventListener('submit',async e=>{
  e.preventDefault();
  const status=document.getElementById('fin-service-form-status');
@@ -70,6 +78,8 @@ document.getElementById('fin-service-form')?.addEventListener('submit',async e=>
  const selectedType=get('fin-service-type'),category=get('fin-service-category');
  const name=get('fin-customer-name'),phone=get('fin-customer-phone'),subject=get('fin-service-subject'),details=get('fin-service-details');
  const panLast4=selectedType==='tax'?get('fin-pan-last4').toUpperCase():'',year=selectedType==='tax'?get('fin-tax-year'):'';
+ const selectedFile=documentInput?.files?.[0]||null;
+ if(selectedFile&&(!['application/pdf','image/jpeg','image/png'].includes(selectedFile.type)||selectedFile.size>5*1024*1024)){status.textContent='Choose a PDF, JPG or PNG up to 5 MB.';return;}
  if(!/^[6-9][0-9]{9}$/.test(phone)){status.textContent='Enter a valid 10-digit Indian mobile number.';return;}
  if(!name||!subject||!details){status.textContent='Please complete your name, subject and request details.';return;}
  const token=await window.getCustomerIdToken?.();
@@ -94,9 +104,9 @@ document.getElementById('fin-service-form')?.addEventListener('submit',async e=>
   const response=await fetch(base+'/customer/requests',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({type:apiType,subject,description,customerName:name,details:{panLast4,financialYear:year,category,contactMobile:phone}})});
   const result=await response.json();
   if(!response.ok)throw new Error(result.error||'Unable to submit your request.');
-  const message=['FINEDUCATION INSTITUTE – Customer Enquiry','Ticket ID: '+result.ticketId,'Service: '+apiType,'Category: '+category,'Name: '+name,'Mobile: '+phone,'Subject: '+subject,'Details: '+details,panLast4?'PAN last 4: '+panLast4:'',year?'Financial year: '+year:''].filter(Boolean).join('\n');
+  const message=['FINEDUCATION INSTITUTE – Customer Enquiry','Ticket ID: '+result.ticketId,'Service: '+apiType,'Category: '+category,'Name: '+name,'Mobile: '+phone,'Subject: '+subject,'Details: '+details,selectedFile?'Supporting document selected: '+selectedFile.name+' (attach manually in WhatsApp)':'',panLast4?'PAN last 4: '+panLast4:'',year?'Financial year: '+year:''].filter(Boolean).join('\n');
   if(popup)popup.location.href='https://wa.me/917794097864?text='+encodeURIComponent(message);
-  status.textContent='Request saved successfully. Your Ticket ID is '+result.ticketId+'. '+(popup?'WhatsApp opened; review and press Send.':'You can contact us on WhatsApp and quote this Ticket ID.');
+  status.textContent='Request saved successfully. Your Ticket ID is '+result.ticketId+'. '+(popup?'WhatsApp opened; review, attach the selected document manually if needed, then press Send.':'You can contact us on WhatsApp and quote this Ticket ID.');
   e.currentTarget.reset();
  }catch(error){
   if(popup)popup.close();
