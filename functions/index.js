@@ -12,7 +12,7 @@ const express=require('express'),cors=require('cors'),crypto=require('node:crypt
 initializeApp();
 const db=getFirestore(),DATA_GOV_IN_API_KEY=defineSecret('DATA_GOV_IN_API_KEY'),REGION='asia-south1';
 const ADMIN_UID=configuredAdminUid();
-const ORIGINS=new Set(['https://fineducationinstitute.online','https://www.fineducationinstitute.online','http://localhost:5000','http://127.0.0.1:5500']);
+const ORIGINS=new Set(['https://ginniprasanthsuji-ops.github.io','https://fineducationinstitute.online','https://www.fineducationinstitute.online','http://localhost:5000','http://127.0.0.1:5500']);
 const app=express();
 app.use(cors({origin(origin,cb){if(!origin||ORIGINS.has(origin))return cb(null,true);return cb(new Error('Origin not allowed'));},methods:['GET','POST','PATCH','OPTIONS'],allowedHeaders:['Content-Type','Authorization']}));
 app.use(express.json({limit:'32kb'}));
