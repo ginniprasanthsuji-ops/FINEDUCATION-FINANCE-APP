@@ -94,8 +94,55 @@ app.get('/admin/customer-requests',async(req,res)=>{
  catch(e){return res.status(401).json({error:'Admin sign-in required.'});}
 });
 app.patch('/admin/customer-requests/:id',async(req,res)=>{
- try{const user=await verifiedUser(req);if(!ADMIN_UID)return res.status(503).json({error:'Admin access is not configured on the server.'});if(!isConfiguredAdmin(user.uid,{ADMIN_UID}))return res.status(403).json({error:'Not authorized.'});const id=cleanText(req.params.id,128),status=cleanText(req.body?.status,40),assignedTo=cleanText(req.body?.assignedTo,100),adminNote=cleanText(req.body?.adminNote,1000);if(!REQUEST_STATUSES.has(status))return res.status(400).json({error:'Select a valid request status.'});const ref=db.collection('customerServiceRequests').doc(id),snap=await ref.get();if(!snap.exists)return res.status(404).json({error:'Request not found.'});await ref.update({status,assignedTo,adminNote,updatedAt:FieldValue.serverTimestamp(),updatedAtIso:new Date().toISOString(),updatedBy:user.uid});return res.json({ok:true,requestId:id,status});}
- catch(e){return res.status(401).json({error:'Admin sign-in required.'});}
+ try{
+  const user=await verifiedUser(req);
+  if(!ADMIN_UID)return res.status(503).json({error:'Admin access is not configured on the server.'});
+  if(!isConfiguredAdmin(user.uid,{ADMIN_UID}))return res.status(403).json({error:'Not authorized.'});
+  const id=cleanText(req.params.id,128),body=req.body||{},status=cleanText(body.status,40);
+  const hasAssignment=Object.prototype.hasOwnProperty.call(body,'assignedTo');
+  const assignedTo=cleanText(body.assignedTo,128);
+  const adminNote=cleanText(body.adminNote,1000),now=new Date().toISOString();
+  if(!id)return res.status(400).json({error:'Invalid request ID.'});
+  if(status&&!REQUEST_STATUSES.has(status))return res.status(400).json({error:'Select a valid request status.'});
+  if(hasAssignment&&body.assignedTo!==null&&typeof body.assignedTo!=='string')return res.status(400).json({error:'Invalid staff assignment.'});
+  if(hasAssignment&&body.assignedTo!==null&&!assignedTo)return res.status(400).json({error:'Invalid staff assignment.'});
+  if(!status&&!hasAssignment&&!adminNote)return res.status(400).json({error:'No valid update was supplied.'});
+  const ref=db.collection('customerServiceRequests').doc(id),snap=await ref.get();
+  if(!snap.exists)return res.status(404).json({error:'Request not found.'});
+  const previous=snap.data(),nextStatus=status||previous.status;
+  const patch={updatedAt:FieldValue.serverTimestamp(),updatedAtIso:now,updatedBy:user.uid};
+  if(status)patch.status=status;
+  if(hasAssignment)patch.assignedTo=body.assignedTo===null?'':assignedTo;
+  const batch=db.batch();
+  batch.update(ref,patch);
+  if(status&&status!==previous.status){
+   const event=ref.collection('statusHistory').doc();
+   batch.set(event,{from:previous.status||null,to:status,actorUid:user.uid,createdAt:FieldValue.serverTimestamp(),createdAtIso:now});
+  }
+  if(adminNote){
+   const note=ref.collection('internalNotes').doc();
+   batch.set(note,{note:adminNote,authorUid:user.uid,createdAt:FieldValue.serverTimestamp(),createdAtIso:now});
+  }
+  await batch.commit();
+  return res.json({ok:true,requestId:id,status:nextStatus,assignmentUpdated:hasAssignment,noteAdded:Boolean(adminNote)});
+ }catch(e){if(e.message==='AUTH_REQUIRED')return res.status(401).json({error:'Admin sign-in required.'});console.error('Admin request update failed',e);return res.status(500).json({error:'Unable to update this request right now.'});}
+});
+
+app.get('/admin/customer-requests/:id/activity',async(req,res)=>{
+ try{
+  const user=await verifiedUser(req);
+  if(!ADMIN_UID)return res.status(503).json({error:'Admin access is not configured on the server.'});
+  if(!isConfiguredAdmin(user.uid,{ADMIN_UID}))return res.status(403).json({error:'Not authorized.'});
+  const id=cleanText(req.params.id,128);
+  if(!id)return res.status(400).json({error:'Invalid request ID.'});
+  const ref=db.collection('customerServiceRequests').doc(id),snap=await ref.get();
+  if(!snap.exists)return res.status(404).json({error:'Request not found.'});
+  const [notes,history]=await Promise.all([
+   ref.collection('internalNotes').orderBy('createdAt','desc').limit(100).get(),
+   ref.collection('statusHistory').orderBy('createdAt','desc').limit(100).get()
+  ]);
+  return res.json({requestId:id,internalNotes:notes.docs.map(d=>({id:d.id,...d.data()})),statusHistory:history.docs.map(d=>({id:d.id,...d.data()}))});
+ }catch(e){if(e.message==='AUTH_REQUIRED')return res.status(401).json({error:'Admin sign-in required.'});console.error('Admin request activity failed',e);return res.status(500).json({error:'Unable to load request activity right now.'});}
 });
 
 app.get('/health',(req,res)=>res.status(200).json({status:'ok',time:new Date().toISOString(),service:'fineducation-finance-api',region:REGION}));
