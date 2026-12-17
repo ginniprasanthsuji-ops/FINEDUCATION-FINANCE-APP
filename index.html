@@ -2,7 +2,7 @@
 <html lang="te">
 <head>
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./app-ui.css?v=15">
+  <link rel="stylesheet" href="./app-ui.css?v=16">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102b50">
@@ -126,13 +126,28 @@
 <div class="fin-screen-heading"><button type="button" class="fin-back-button" onclick="showSection('home')">← Home</button><h2>Customer Services / కస్టమర్ సేవలు</h2></div>
 <p class="fin-service-intro">Choose a service below. Your enquiry opens in FINEDUCATION INSTITUTE WhatsApp for follow-up.</p>
 <div class="fin-service-grid">
-<article class="fin-service-card"><span>📝</span><h3>Service Request</h3><p>General service enquiry and assistance.</p><a href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE%2C%20I%20need%20help%20with%20a%20service%20request." target="_blank" rel="noopener noreferrer">Request Service</a></article>
-<article class="fin-service-card"><span>⚠️</span><h3>Complaint</h3><p>Share an issue or request a callback about a complaint.</p><a href="https://wa.me/917794097864?text=Hello%2C%20I%20would%20like%20to%20register%20a%20complaint.%20Please%20contact%20me." target="_blank" rel="noopener noreferrer">Raise Complaint</a></article>
-<article class="fin-service-card"><span>📦</span><h3>Orders &amp; Status</h3><p>Ask about an existing service order or its status.</p><a href="https://wa.me/917794097864?text=Hello%2C%20I%20would%20like%20an%20update%20on%20my%20service%20order." target="_blank" rel="noopener noreferrer">Check Order</a></article>
-<article class="fin-service-card"><span>🧾</span><h3>Income Tax Filing</h3><p>Enquire about income tax return filing assistance.</p><a href="https://wa.me/917794097864?text=Hello%2C%20I%20need%20information%20about%20income%20tax%20filing." target="_blank" rel="noopener noreferrer">Tax Enquiry</a></article>
-<article class="fin-service-card"><span>📈</span><h3>SIP Services</h3><p>New SIP enquiry, pause, restart, top-up or date-change assistance.</p><a href="https://wa.me/917794097864?text=Hello%2C%20I%20need%20help%20with%20an%20SIP%20service.%20Please%20contact%20me." target="_blank" rel="noopener noreferrer">SIP Enquiry</a></article>
-<article class="fin-service-card"><span>🪪</span><h3>KYC Assistance</h3><p>Ask about KYC registration or update requirements.</p><a href="https://wa.me/917794097864?text=Hello%2C%20I%20need%20assistance%20with%20KYC%20registration%20or%20update." target="_blank" rel="noopener noreferrer">KYC Enquiry</a></article>
+<article class="fin-service-card"><span>⚠️</span><h3>Complaint / ఫిర్యాదు / शिकायत</h3><p>Choose a complaint category and submit details.</p><button type="button" data-open-service="complaint">Open Complaint Form</button></article>
+<article class="fin-service-card"><span>🪪</span><h3>KYC Assistance</h3><p>New KYC, update or re-KYC enquiry.</p><button type="button" data-open-service="kyc">Open KYC Form</button></article>
+<article class="fin-service-card"><span>🧾</span><h3>Income Tax Filing</h3><p>ITR filing assistance and document checklist.</p><button type="button" data-open-service="tax">Open Tax Form</button></article>
+<article class="fin-service-card"><span>📈</span><h3>SIP Services</h3><p>New SIP, pause, restart, top-up or date change.</p><button type="button" data-open-service="sip">Open SIP Form</button></article>
+<article class="fin-service-card"><span>📦</span><h3>Orders &amp; Status</h3><p>Request an update on an existing order.</p><button type="button" data-open-service="order">Open Order Form</button></article>
+<article class="fin-service-card"><span>📝</span><h3>Other Service Request</h3><p>Ask for help with another financial service.</p><button type="button" data-open-service="other">Open Request Form</button></article>
 </div>
+<div id="fin-service-form-wrap" class="fin-service-form-wrap" hidden>
+<h3 id="fin-service-form-title">Service Form</h3>
+<form id="fin-service-form">
+<input type="hidden" id="fin-service-type" name="type">
+<label for="fin-service-category">Category</label><select id="fin-service-category" required></select>
+<label for="fin-customer-name">Full name</label><input id="fin-customer-name" name="name" autocomplete="name" maxlength="100" required>
+<label for="fin-customer-phone">Mobile number</label><input id="fin-customer-phone" name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required>
+<label for="fin-service-subject">Subject</label><input id="fin-service-subject" name="subject" maxlength="120" required>
+<label for="fin-service-details">Details (do not include passwords, OTPs or full ID numbers)</label><textarea id="fin-service-details" name="details" rows="4" maxlength="1500" required></textarea>
+<div id="fin-tax-checklist" hidden><p><strong>Tax document checklist:</strong> PAN card copy and Form 16 may be required. Secure upload will be enabled only after private storage and access controls are configured.</p><label for="fin-pan-last4">PAN last 4 characters (optional)</label><input id="fin-pan-last4" maxlength="4" autocomplete="off"><label for="fin-tax-year">Assessment / Financial Year</label><input id="fin-tax-year" maxlength="12" placeholder="e.g. FY 2025-26"></div>
+<p id="fin-service-security" class="fin-service-privacy">Never enter your ITR portal password, bank password or OTP. We will never ask for these.</p>
+<label class="fin-consent"><input type="checkbox" id="fin-service-consent" required> I agree to share the above enquiry details with FINEDUCATION INSTITUTE through WhatsApp.</label>
+<button type="submit">Submit via WhatsApp</button><button type="button" class="fin-back-button" data-close-service>Close</button>
+<p id="fin-service-form-status" role="status" aria-live="polite"></p>
+</form></div>
 <p class="fin-service-privacy"><strong>Privacy notice:</strong> Do not send OTPs, passwords, full PAN/Aadhaar numbers or sensitive documents through WhatsApp. A secure document-upload facility is not yet enabled in this section.</p>
 </section>
 <section id="financial-calculators" class="fin-screen-view">
@@ -902,6 +917,7 @@ if ("serviceWorker" in navigator) {
 <script src="./functions/calculators.js" defer></script>
 <script src="./home-dashboard.js?v=4" defer></script>
 <script src="./monthly-planner.js" defer></script>
-<script src="./language.js?v=3" defer></script>
+<script src="./customer-services.js?v=1" defer></script>
+<script src="./language.js?v=4" defer></script>
 </body>
 </html>
