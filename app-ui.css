@@ -158,3 +158,12 @@ body.has-fin-bottom-nav>nav:not(.fin-bottom-nav){display:none!important}
 /* New badge for the Ludo launcher tile */
 .fin-launcher-button{position:relative}
 .fin-new-badge{position:absolute;top:7px;right:8px;padding:3px 7px;border-radius:999px;background:#16845b;color:#fff;font-size:10px;font-weight:800;line-height:1.2;box-shadow:0 2px 7px #16845b30}
+
+/* Customer services hub */
+.fin-service-intro{color:#4a5b78;line-height:1.55;margin:0 0 16px}
+.fin-service-grid{display:grid;grid-template-columns:1fr;gap:13px}
+.fin-service-card{background:#fff;border:1px solid #d9e3f2;border-radius:17px;padding:17px;box-shadow:0 4px 14px #102b500d}
+.fin-service-card>span{font-size:28px}.fin-service-card h3{margin:9px 0 6px;color:#12233f}.fin-service-card p{color:#4a5b78;line-height:1.5;min-height:38px}
+.fin-service-card a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:11px;background:#1d6fe0;color:#fff;text-decoration:none;font-weight:750}
+.fin-service-privacy{margin:16px 0;padding:13px;border-radius:12px;background:#fff7e6;border-left:4px solid #d18a16;color:#614b24;font-size:13px;line-height:1.55}
+@media(min-width:600px){.fin-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
