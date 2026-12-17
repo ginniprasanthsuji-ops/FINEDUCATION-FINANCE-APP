@@ -103,6 +103,21 @@ if (phoneForm && otpForm && profile) {
     }
   });
 
+  let customerAccessMode = 'login';
+  const loginModeButton = byId('customerLoginMode');
+  const registerModeButton = byId('customerRegisterMode');
+  function setCustomerAccessMode(mode) {
+    customerAccessMode = mode;
+    loginModeButton?.setAttribute('aria-pressed', String(mode === 'login'));
+    registerModeButton?.setAttribute('aria-pressed', String(mode === 'register'));
+    const note = byId('customerAuthModeNote');
+    if (note) note.textContent = mode === 'register'
+      ? 'New customer registration: enter your mobile number, verify Firebase OTP, then complete your name, city and state.'
+      : 'Existing customers: enter your registered mobile number and verify Firebase OTP.';
+  }
+  loginModeButton?.addEventListener('click', () => setCustomerAccessMode('login'));
+  registerModeButton?.addEventListener('click', () => setCustomerAccessMode('register'));
+
   async function customerApi(path, method='GET', body) {
     const token = await customerAuth.currentUser?.getIdToken();
     const base = window.FINEDUCATION_CONFIG?.API_BASE_URL;
