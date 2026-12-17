@@ -84,7 +84,10 @@ app.post('/customer/profile',async(req,res)=>{
   if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return res.status(400).json({error:'Enter a valid email address.'});
   if(Boolean(city)!==Boolean(state))return res.status(400).json({error:'City and state must be supplied together.'});
   const ref=db.collection('customerProfiles').doc(user.uid),existing=await ref.get(),now=new Date().toISOString();
-  const data={uid:user.uid,phone:cleanText(user.phone_number,20),fullName,email,city,state,updatedAt:FieldValue.serverTimestamp(),updatedAtIso:now};
+  const data={uid:user.uid,phone:cleanText(user.phone_number,20),fullName,updatedAt:FieldValue.serverTimestamp(),updatedAtIso:now};
+  if(Object.prototype.hasOwnProperty.call(body,'email'))data.email=email;
+  if(Object.prototype.hasOwnProperty.call(body,'city'))data.city=city;
+  if(Object.prototype.hasOwnProperty.call(body,'state'))data.state=state;
   if(!existing.exists)data.createdAt=FieldValue.serverTimestamp();
   await ref.set(data,{merge:true});return res.json({ok:true,profile:{fullName,email,city,state}});
  }catch(e){if(e.message==='AUTH_REQUIRED')return res.status(401).json({error:'Customer login required.'});console.error('Customer profile save failed',e);return res.status(500).json({error:'Unable to save customer profile.'});}
