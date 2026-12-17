@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "fineducation-v41";
+const CACHE_NAME = "fineducation-v42";
 
 const OFFLINE_URL = "./offline.html";
 
