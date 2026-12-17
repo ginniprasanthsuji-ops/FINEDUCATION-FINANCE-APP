@@ -122,26 +122,7 @@
 <button type="button" class="fin-launcher-button" onclick="showSection('financial-calculators')"><span class="fin-launcher-icon" aria-hidden="true">🧮</span><span class="fin-launcher-label" data-i18n="homeCalc">ఫైనాన్షియల్ క్యాలిక్యులేటర్స్</span></button>
 <button type="button" class="fin-launcher-button" onclick="showSection('monthly-planner')"><span class="fin-launcher-icon" aria-hidden="true">📊</span><span class="fin-launcher-label" data-i18n="homePlanner">నెల బడ్జెట్ ప్లానర్</span></button>
 <button type="button" class="fin-launcher-button" onclick="showSection('customer-services')"><span class="fin-launcher-icon" aria-hidden="true">💬</span><span class="fin-launcher-label" data-i18n="homeServices">Customer Services</span></button>
-<button type="button" class="fin-launcher-button" onclick="showSection('otp-demo')"><span class="fin-launcher-icon" aria-hidden="true">🔐</span><span class="fin-launcher-label">OTP Testing (Demo)</span></button>
-</div>
-</section>
-<section id="otp-demo" class="fin-screen-view">
-<div class="fin-screen-heading"><button type="button" class="fin-back-button" onclick="showSection('home')">← Home</button><h2>Random OTP Testing – Demo Only</h2></div>
-<div class="fin-profile-card" style="max-width:560px;margin:18px auto;padding:20px">
-<p><strong>Testing mode only.</strong> This demo does not sign in to Firebase, create a customer account, or unlock real customer data.</p>
-<label for="otpDemoMobile">Test mobile number (optional)</label>
-<input id="otpDemoMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter a test mobile number">
-<button type="button" id="otpDemoGenerate">Generate Random OTP</button>
-<div id="otpDemoCodeWrap" hidden aria-live="polite" style="margin:16px 0;padding:16px;border-radius:12px;background:#e7f0fc;text-align:center">
-<div style="font-size:13px;color:#53657c">DEMO OTP — NOT SENT BY SMS</div>
-<strong id="otpDemoCode" style="display:block;font-size:32px;letter-spacing:8px;margin:8px 0"></strong>
-<div id="otpDemoExpiry" class="notice">Valid for 2 minutes</div>
-</div>
-<label for="otpDemoEntry">Enter the demo OTP</label>
-<input id="otpDemoEntry" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit OTP">
-<button type="button" id="otpDemoVerify">Verify Demo OTP</button>
-<p id="otpDemoStatus" role="status" aria-live="polite" class="notice"></p>
-<p class="notice">For real customer access, use the existing Firebase Phone Authentication OTP flow. Never use a displayed demo OTP for production login.</p>
+<button type="button" class="fin-launcher-button" onclick="showSection('customer-login')"><span class="fin-launcher-icon" aria-hidden="true">🔐</span><span class="fin-launcher-label">Customer Login / కస్టమర్ లాగిన్</span></button>
 </div>
 </section>
 <section id="customer-services" class="fin-screen-view">
@@ -1133,52 +1114,7 @@
   });
 </script>
 
-<script>
-(() => {
-  const generate = document.getElementById("otpDemoGenerate");
-  const verify = document.getElementById("otpDemoVerify");
-  const codeWrap = document.getElementById("otpDemoCodeWrap");
-  const codeEl = document.getElementById("otpDemoCode");
-  const entry = document.getElementById("otpDemoEntry");
-  const status = document.getElementById("otpDemoStatus");
-  if (!generate || !verify || !entry || !status) return;
-  let activeCode = "";
-  let expiresAt = 0;
-  let attempts = 0;
-  generate.addEventListener("click", () => {
-    const bytes = new Uint32Array(1);
-    crypto.getRandomValues(bytes);
-    activeCode = String(bytes[0] % 1000000).padStart(6, "0");
-    expiresAt = Date.now() + 120000;
-    attempts = 0;
-    entry.value = "";
-    codeEl.textContent = activeCode;
-    codeWrap.hidden = false;
-    status.textContent = "A demo OTP has been generated on this device. No SMS was sent.";
-  });
-  verify.addEventListener("click", () => {
-    if (!activeCode || Date.now() > expiresAt) {
-      activeCode = "";
-      status.textContent = "OTP expired or not generated. Generate a new demo OTP.";
-      return;
-    }
-    attempts += 1;
-    if (attempts > 5) {
-      activeCode = "";
-      status.textContent = "Demo attempt limit reached. Generate a new OTP.";
-      return;
-    }
-    if (/^\d{6}$/.test(entry.value.trim()) && entry.value.trim() === activeCode) {
-      activeCode = "";
-      status.textContent = "Demo verification successful. This is not a real customer login.";
-      codeWrap.hidden = true;
-      entry.value = "";
-    } else {
-      status.textContent = "Incorrect demo OTP. Attempts remaining: " + (5 - attempts) + ".";
-    }
-  });
-})();
-</script>
+
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
