@@ -124,3 +124,8 @@ After the Functions deployment and secret setup, sign in through the existing Ad
 - The FY 2026–27 tax calculator is a simplified salaried-individual estimate. Surcharge marginal relief, special-rate income, age-specific rules, exemptions and eligibility conditions can change final liability. Verify with official sources before filing or making a tax decision.
 - No third-party website is scraped. No train PNR, live-running-status or seat-availability APIs are used.
 
+
+
+## Admin identity configuration (required before enabling Admin APIs)
+
+The Admin UID is no longer embedded as a fallback in server source. Admin-only Firebase Function routes fail closed with HTTP 503 until the deployment environment contains an explicit `ADMIN_UID`; a verified Firebase ID token whose UID differs from that value receives HTTP 403. Set `ADMIN_UID` to the intended Firebase Auth user UID in the Functions environment for project `fineducation-finance-app-86376` using the supported Firebase Functions environment configuration for the deployment. Do not commit the UID or credentials into source control. After setting it, deploy Functions and verify both the intended Admin account and a non-admin account. This single-Admin gate is an interim control, not the requested Admin/Staff/RM RBAC or MFA implementation.
