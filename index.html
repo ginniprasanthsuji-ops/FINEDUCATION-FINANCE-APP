@@ -315,7 +315,12 @@
 
   <section id="customer-login" class="status">
     <h2>Customer Login / కస్టమర్ లాగిన్</h2>
-    <p>Sign in securely with your Indian mobile number and Firebase OTP.</p>
+    <p>Sign in or create your FINEDUCATION customer account using your mobile number and Firebase OTP.</p>
+    <div class="customer-auth-switch" role="group" aria-label="Choose customer access">
+      <button type="button" id="customerLoginMode" aria-pressed="true">Existing Customer Login</button>
+      <button type="button" id="customerRegisterMode" aria-pressed="false">New Customer Registration</button>
+    </div>
+    <p id="customerAuthModeNote" role="status">Existing customers: enter your registered mobile number and verify OTP. New customers: choose Registration, verify your mobile number, then complete your profile.</p>
     <form id="customerPhoneForm">
       <label for="customerPhone">Mobile number</label>
       <input id="customerPhone" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit mobile number" required>
