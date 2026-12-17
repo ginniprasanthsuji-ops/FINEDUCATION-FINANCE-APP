@@ -82,8 +82,11 @@ app.post('/customer/requests',async(req,res)=>{
  }catch(e){if(e.message==='AUTH_REQUIRED')return res.status(401).json({error:'Customer login required.'});console.error('Customer request create failed',e);return res.status(401).json({error:'Unable to verify your login or submit the request.'});}
 });
 app.get('/customer/requests',async(req,res)=>{
- try{const user=await verifiedUser(req),snap=await db.collection('customerServiceRequests').where('customerUid','==',user.uid).orderBy('createdAt','desc').limit(50).get();return res.json({requests:snap.docs.map(d=>({requestId:d.id,...d.data(),createdAt:undefined,updatedAt:undefined}))});}
- catch(e){return res.status(401).json({error:'Customer login required.'});}
+ try{
+  const user=await verifiedUser(req),snap=await db.collection('customerServiceRequests').where('customerUid','==',user.uid).orderBy('createdAt','desc').limit(50).get();
+  const requests=snap.docs.map(d=>{const x=d.data();return {requestId:d.id,type:x.type,subject:x.subject,description:x.description,details:x.details||{},status:x.status,createdAtIso:x.createdAtIso||null,updatedAtIso:x.updatedAtIso||null};});
+  return res.json({requests});
+ }catch(e){if(e.message==='AUTH_REQUIRED')return res.status(401).json({error:'Customer login required.'});console.error('Customer request list failed',e);return res.status(500).json({error:'Unable to load your requests right now.'});}
 });
 app.get('/admin/customer-requests',async(req,res)=>{
  try{const user=await verifiedUser(req);if(!ADMIN_UID)return res.status(503).json({error:'Admin access is not configured on the server.'});if(!isConfiguredAdmin(user.uid,{ADMIN_UID}))return res.status(403).json({error:'Not authorized.'});const status=cleanText(req.query.status,40),snap=await db.collection('customerServiceRequests').orderBy('createdAt','desc').limit(100).get(),requests=snap.docs.map(d=>({requestId:d.id,...d.data()})).filter(x=>!status||x.status===status);return res.json({requests,count:requests.length});}
