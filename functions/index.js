@@ -5,7 +5,7 @@ const {defineSecret}=require('firebase-functions/params');
 const {initializeApp}=require('firebase-admin/app');
 const {getFirestore,FieldValue}=require('firebase-admin/firestore');
 const {getAuth}=require('firebase-admin/auth');
-const {configuredAdminUid,isConfiguredAdmin}=require('./admin-auth');
+const {configuredAdminUid,isConfiguredAdmin,roleOf,canAccessAssignedRecord}=require('./admin-auth');
 const {customerRequestView}=require('./customer-request-view');
 const express=require('express'),cors=require('cors'),crypto=require('node:crypto');
 initializeApp();
@@ -90,14 +90,22 @@ app.get('/customer/requests',async(req,res)=>{
  }catch(e){if(e.message==='AUTH_REQUIRED')return res.status(401).json({error:'Customer login required.'});console.error('Customer request list failed',e);return res.status(500).json({error:'Unable to load your requests right now.'});}
 });
 app.get('/admin/customer-requests',async(req,res)=>{
- try{const user=await verifiedUser(req);if(!ADMIN_UID)return res.status(503).json({error:'Admin access is not configured on the server.'});if(!isConfiguredAdmin(user.uid,{ADMIN_UID}))return res.status(403).json({error:'Not authorized.'});const status=cleanText(req.query.status,40),snap=await db.collection('customerServiceRequests').orderBy('createdAt','desc').limit(100).get(),requests=snap.docs.map(d=>({requestId:d.id,...d.data()})).filter(x=>!status||x.status===status);return res.json({requests,count:requests.length});}
- catch(e){return res.status(401).json({error:'Admin sign-in required.'});}
+ try{
+  const user=await verifiedUser(req),role=roleOf(user,{ADMIN_UID});
+  if(role==='customer'||role==='anonymous')return res.status(403).json({error:'Not authorized.'});
+  const status=cleanText(req.query.status,40);
+  let query=db.collection('customerServiceRequests');
+  if(role!=='admin')query=query.where('assignedTo','==',user.uid);
+  const snap=await query.orderBy('createdAt','desc').limit(100).get();
+  const requests=snap.docs.map(d=>({requestId:d.id,...d.data()})).filter(x=>!status||x.status===status);
+  return res.json({requests,count:requests.length});
+ }catch(e){return res.status(401).json({error:'Staff sign-in required.'});}
 });
 app.patch('/admin/customer-requests/:id',async(req,res)=>{
  try{
   const user=await verifiedUser(req);
-  if(!ADMIN_UID)return res.status(503).json({error:'Admin access is not configured on the server.'});
-  if(!isConfiguredAdmin(user.uid,{ADMIN_UID}))return res.status(403).json({error:'Not authorized.'});
+  const role=roleOf(user,{ADMIN_UID});
+  if(role==='customer'||role==='anonymous')return res.status(403).json({error:'Not authorized.'});
   const id=cleanText(req.params.id,128),body=req.body||{},status=cleanText(body.status,40);
   const hasAssignment=Object.prototype.hasOwnProperty.call(body,'assignedTo');
   const assignedTo=cleanText(body.assignedTo,128);
@@ -109,7 +117,10 @@ app.patch('/admin/customer-requests/:id',async(req,res)=>{
   if(!status&&!hasAssignment&&!adminNote)return res.status(400).json({error:'No valid update was supplied.'});
   const ref=db.collection('customerServiceRequests').doc(id),snap=await ref.get();
   if(!snap.exists)return res.status(404).json({error:'Request not found.'});
-  const previous=snap.data(),nextStatus=status||previous.status;
+  const previous=snap.data();
+  if(!canAccessAssignedRecord(user,previous,{ADMIN_UID}))return res.status(403).json({error:'This request is not assigned to your account.'});
+  if(role!=='admin'&&hasAssignment)return res.status(403).json({error:'Only Admin can change staff assignments.'});
+  const nextStatus=status||previous.status;
   const patch={updatedAt:FieldValue.serverTimestamp(),updatedAtIso:now,updatedBy:user.uid};
   if(status)patch.status=status;
   if(hasAssignment)patch.assignedTo=body.assignedTo===null?'':assignedTo;
