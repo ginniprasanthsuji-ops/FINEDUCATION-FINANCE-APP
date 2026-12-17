@@ -127,6 +127,46 @@ if (phoneForm && otpForm && profile) {
     }
   });
 
+  async function loadCustomerRequests() {
+    const list = byId('customerRequestsList');
+    const status = byId('customerRequestsMessage');
+    if (!list || !status) return;
+    const token = await customerAuth.currentUser?.getIdToken();
+    const base = window.FINEDUCATION_CONFIG?.API_BASE_URL;
+    if (!token || !base) { status.textContent = 'Sign in and configure the API to view requests.'; return; }
+    status.textContent = 'Loading your requests…';
+    list.replaceChildren();
+    try {
+      const response = await fetch(base + '/customer/requests', {
+        headers: { Authorization: 'Bearer ' + token }
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || 'Unable to load requests.');
+      const requests = Array.isArray(payload.requests) ? payload.requests : [];
+      if (!requests.length) { status.textContent = 'No service requests found.'; return; }
+      requests.forEach((request) => {
+        const card = document.createElement('article');
+        card.className = 'metric';
+        const title = document.createElement('h3');
+        title.textContent = request.subject || request.type || 'Service request';
+        const ticket = document.createElement('p');
+        ticket.textContent = 'Ticket ID: ' + (request.ticketId || 'Not available');
+        const state = document.createElement('p');
+        state.textContent = 'Status: ' + (request.status || 'New');
+        const date = document.createElement('small');
+        date.textContent = request.createdAtIso ? 'Submitted: ' + new Date(request.createdAtIso).toLocaleString() : '';
+        card.append(title, ticket, state, date);
+        list.append(card);
+      });
+      status.textContent = requests.length + ' request(s) loaded.';
+    } catch (error) {
+      console.error('Customer request history failed', error);
+      status.textContent = error.message || 'Unable to load your requests.';
+    }
+  }
+
+  byId('customerRefreshRequests')?.addEventListener('click', loadCustomerRequests);
+
   function renderCustomer(user) {
     const signedIn = Boolean(user);
     phoneForm.hidden = signedIn;
@@ -136,6 +176,7 @@ if (phoneForm && otpForm && profile) {
       byId('customerIdentity').textContent = user.phoneNumber || 'Verified phone account';
       byId('customerDisplayName').value = user.displayName || '';
       window.getCustomerIdToken = () => user.getIdToken();
+      loadCustomerRequests();
     } else {
       byId('customerIdentity').textContent = '';
       byId('customerDisplayName').value = '';
