@@ -5,12 +5,11 @@ const {defineSecret}=require('firebase-functions/params');
 const {initializeApp}=require('firebase-admin/app');
 const {getFirestore,FieldValue}=require('firebase-admin/firestore');
 const {getAuth}=require('firebase-admin/auth');
+const {configuredAdminUid,isConfiguredAdmin}=require('./admin-auth');
 const express=require('express'),cors=require('cors'),crypto=require('node:crypto');
 initializeApp();
 const db=getFirestore(),DATA_GOV_IN_API_KEY=defineSecret('DATA_GOV_IN_API_KEY'),REGION='asia-south1';
-const ADMIN_UID=String(process.env.ADMIN_UID||'').trim();
-function adminConfigurationReady(){return ADMIN_UID.length>0;}
-function isConfiguredAdmin(user){return adminConfigurationReady()&&Boolean(user&&user.uid===ADMIN_UID);}
+const ADMIN_UID=configuredAdminUid();
 const ORIGINS=new Set(['https://fineducationinstitute.online','https://www.fineducationinstitute.online','http://localhost:5000','http://127.0.0.1:5500']);
 const app=express();
 app.use(cors({origin(origin,cb){if(!origin||ORIGINS.has(origin))return cb(null,true);return cb(new Error('Origin not allowed'));},methods:['GET','POST','OPTIONS'],allowedHeaders:['Content-Type','Authorization']}));
@@ -87,11 +86,11 @@ app.get('/customer/requests',async(req,res)=>{
  catch(e){return res.status(401).json({error:'Customer login required.'});}
 });
 app.get('/admin/customer-requests',async(req,res)=>{
- try{const user=await verifiedUser(req);if(!adminConfigurationReady())return res.status(503).json({error:'Admin access is not configured on the server.'});if(!isConfiguredAdmin(user))return res.status(403).json({error:'Not authorized.'});const status=cleanText(req.query.status,40),snap=await db.collection('customerServiceRequests').orderBy('createdAt','desc').limit(100).get(),requests=snap.docs.map(d=>({requestId:d.id,...d.data()})).filter(x=>!status||x.status===status);return res.json({requests,count:requests.length});}
+ try{const user=await verifiedUser(req);if(!ADMIN_UID)return res.status(503).json({error:'Admin access is not configured on the server.'});if(!isConfiguredAdmin(user.uid,{ADMIN_UID}))return res.status(403).json({error:'Not authorized.'});const status=cleanText(req.query.status,40),snap=await db.collection('customerServiceRequests').orderBy('createdAt','desc').limit(100).get(),requests=snap.docs.map(d=>({requestId:d.id,...d.data()})).filter(x=>!status||x.status===status);return res.json({requests,count:requests.length});}
  catch(e){return res.status(401).json({error:'Admin sign-in required.'});}
 });
 app.patch('/admin/customer-requests/:id',async(req,res)=>{
- try{const user=await verifiedUser(req);if(!adminConfigurationReady())return res.status(503).json({error:'Admin access is not configured on the server.'});if(!isConfiguredAdmin(user))return res.status(403).json({error:'Not authorized.'});const id=cleanText(req.params.id,128),status=cleanText(req.body?.status,40),assignedTo=cleanText(req.body?.assignedTo,100),adminNote=cleanText(req.body?.adminNote,1000);if(!REQUEST_STATUSES.has(status))return res.status(400).json({error:'Select a valid request status.'});const ref=db.collection('customerServiceRequests').doc(id),snap=await ref.get();if(!snap.exists)return res.status(404).json({error:'Request not found.'});await ref.update({status,assignedTo,adminNote,updatedAt:FieldValue.serverTimestamp(),updatedAtIso:new Date().toISOString(),updatedBy:user.uid});return res.json({ok:true,requestId:id,status});}
+ try{const user=await verifiedUser(req);if(!ADMIN_UID)return res.status(503).json({error:'Admin access is not configured on the server.'});if(!isConfiguredAdmin(user.uid,{ADMIN_UID}))return res.status(403).json({error:'Not authorized.'});const id=cleanText(req.params.id,128),status=cleanText(req.body?.status,40),assignedTo=cleanText(req.body?.assignedTo,100),adminNote=cleanText(req.body?.adminNote,1000);if(!REQUEST_STATUSES.has(status))return res.status(400).json({error:'Select a valid request status.'});const ref=db.collection('customerServiceRequests').doc(id),snap=await ref.get();if(!snap.exists)return res.status(404).json({error:'Request not found.'});await ref.update({status,assignedTo,adminNote,updatedAt:FieldValue.serverTimestamp(),updatedAtIso:new Date().toISOString(),updatedBy:user.uid});return res.json({ok:true,requestId:id,status});}
  catch(e){return res.status(401).json({error:'Admin sign-in required.'});}
 });
 
@@ -108,7 +107,7 @@ app.get('/weather',async(req,res)=>{const city=String(req.query.city||'').trim()
  }catch(e){const c=await ref.get();if(c.exists)return res.json({...c.data(),stale:true,warning:'Showing the last saved weather update.'});res.status(503).json({error:'Weather is temporarily unavailable.'});}});
 app.post('/admin/fuel',async(req,res)=>{try{
  const authHeader=String(req.headers.authorization||'').trim(),token=authHeader.toLowerCase().startsWith('bearer ')?authHeader.slice(7).trim():'';if(!token)return res.status(401).json({error:'Admin sign-in required.'});
- const user=await getAuth().verifyIdToken(token);if(!adminConfigurationReady())return res.status(503).json({error:'Admin access is not configured on the server.'});if(!isConfiguredAdmin(user))return res.status(403).json({error:'Not authorized.'});
+ const user=await getAuth().verifyIdToken(token);if(!ADMIN_UID)return res.status(503).json({error:'Admin access is not configured on the server.'});if(!isConfiguredAdmin(user.uid,{ADMIN_UID}))return res.status(403).json({error:'Not authorized.'});
  const {city,petrol,diesel}=req.body||{};if(typeof city!=='string'||!city.trim()||city.length>80||!Number.isFinite(Number(petrol))||!Number.isFinite(Number(diesel))||Number(petrol)<=0||Number(diesel)<=0)return res.status(400).json({error:'Enter a city and valid petrol and diesel prices.'});
  const data={city:city.trim(),petrol:Number(petrol),diesel:Number(diesel),updatedAt:FieldValue.serverTimestamp(),updatedAtIso:new Date().toISOString(),updatedBy:user.uid};await db.doc('fuelPrices/'+safeKey(city)).set(data);res.json({ok:true,city:data.city,petrol:data.petrol,diesel:data.diesel,updatedAt:data.updatedAtIso});
  }catch(e){res.status(401).json({error:'Could not verify admin session.'});}});
