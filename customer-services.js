@@ -111,7 +111,7 @@ document.getElementById('fin-service-form')?.addEventListener('submit',async e=>
  const signatureBlob=await new Promise(resolve=>signatureCanvas.toBlob(resolve,'image/png'));
  if(!signatureBlob){status.textContent='Unable to capture signature. Please sign again.';return;}
  const signatureFile=new File([signatureBlob],'customer-signature.png',{type:'image/png'});
- const token=await window.getCustomerIdToken?.().catch(()=>null);
+ let token=null;try{if(typeof window.getCustomerIdToken==='function')token=await window.getCustomerIdToken();}catch(authError){console.info('Guest service submission selected because customer auth is unavailable.');}
  const base=window.FINEDUCATION_CONFIG?.API_BASE_URL;
  if(!base){status.textContent='Service API is not configured. Please try again later.';return;}
  const lower=category.toLowerCase();
