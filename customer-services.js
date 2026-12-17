@@ -62,14 +62,46 @@ document.addEventListener('click',e=>{
  document.getElementById('fin-tax-checklist').hidden=type!=='tax';form.hidden=false;translate(window.FinLang?.current?.()||'en');form.scrollIntoView({behavior:'smooth',block:'start'});}
  if(e.target.closest('[data-close-service]'))wrap().hidden=true;
 });
-document.getElementById('fin-service-form')?.addEventListener('submit',e=>{
- e.preventDefault();const type=document.getElementById('fin-service-type').value;
+document.getElementById('fin-service-form')?.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const status=document.getElementById('fin-service-form-status');
+ const submit=e.currentTarget.querySelector('button[type="submit"]');
  const get=id=>document.getElementById(id)?.value?.trim()||'';
- const name=get('fin-customer-name'),phone=get('fin-customer-phone'),subject=get('fin-service-subject'),details=get('fin-service-details'),category=get('fin-service-category');
- const panLast4=type==='tax'?get('fin-pan-last4').toUpperCase():'',year=type==='tax'?get('fin-tax-year'):'';
- if(!/^[6-9][0-9]{9}$/.test(phone)){document.getElementById('fin-service-form-status').textContent='Enter a valid 10-digit Indian mobile number.';return;}
- const message=['FINEDUCATION INSTITUTE – Customer Enquiry','Service: '+type,'Category: '+category,'Name: '+name,'Mobile: '+phone,'Subject: '+subject,'Details: '+details,panLast4?'PAN last 4: '+panLast4:'',year?'Financial year: '+year:''].filter(Boolean).join('\n');
- window.open('https://wa.me/917794097864?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
- document.getElementById('fin-service-form-status').textContent='WhatsApp opened with your enquiry text. Please review and press Send in WhatsApp.';
+ const selectedType=get('fin-service-type'),category=get('fin-service-category');
+ const name=get('fin-customer-name'),phone=get('fin-customer-phone'),subject=get('fin-service-subject'),details=get('fin-service-details');
+ const panLast4=selectedType==='tax'?get('fin-pan-last4').toUpperCase():'',year=selectedType==='tax'?get('fin-tax-year'):'';
+ if(!/^[6-9][0-9]{9}$/.test(phone)){status.textContent='Enter a valid 10-digit Indian mobile number.';return;}
+ if(!name||!subject||!details){status.textContent='Please complete your name, subject and request details.';return;}
+ const token=await window.getCustomerIdToken?.();
+ if(!token){status.textContent='Please sign in with Customer OTP first, then submit your service request.';return;}
+ const base=window.FINEDUCATION_CONFIG?.API_BASE_URL;
+ if(!base){status.textContent='Service API is not configured. Please try again later.';return;}
+ const lower=category.toLowerCase();
+ let apiType='general_service';
+ if(selectedType==='complaint')apiType='complaint';
+ else if(selectedType==='kyc')apiType='kyc_support';
+ else if(selectedType==='tax')apiType='income_tax_filing';
+ else if(selectedType==='sip'){
+  apiType=lower.includes('new sip')?'sip_new_registration':lower.includes('pause')?'sip_pause':lower.includes('restart')?'sip_resume':lower.includes('top-up')?'sip_top_up':lower.includes('date change')?'sip_date_change':'sip_enquiry';
+ }else if(lower.includes('loan'))apiType='loan_enquiry';
+ else if(lower.includes('insurance'))apiType='insurance_enquiry';
+ else if(lower.includes('sip'))apiType='sip_doubt';
+ const description=[details,'Category: '+category,'Contact mobile: '+phone,panLast4?'PAN last 4: '+panLast4:'',year?'Financial year: '+year:''].filter(Boolean).join('\n');
+ const popup=window.open('about:blank','_blank');
+ if(submit)submit.disabled=true;
+ status.textContent='Submitting securely and creating your ticket…';
+ try{
+  const response=await fetch(base+'/customer/requests',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({type:apiType,subject,description,customerName:name,details:{panLast4,financialYear:year,category,contactMobile:phone}})});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||'Unable to submit your request.');
+  const message=['FINEDUCATION INSTITUTE – Customer Enquiry','Ticket ID: '+result.ticketId,'Service: '+apiType,'Category: '+category,'Name: '+name,'Mobile: '+phone,'Subject: '+subject,'Details: '+details,panLast4?'PAN last 4: '+panLast4:'',year?'Financial year: '+year:''].filter(Boolean).join('\n');
+  if(popup)popup.location.href='https://wa.me/917794097864?text='+encodeURIComponent(message);
+  status.textContent='Request saved successfully. Your Ticket ID is '+result.ticketId+'. '+(popup?'WhatsApp opened; review and press Send.':'You can contact us on WhatsApp and quote this Ticket ID.');
+  e.currentTarget.reset();
+ }catch(error){
+  if(popup)popup.close();
+  console.error('Customer service request submission failed',error);
+  status.textContent=error.message||'Unable to submit your request. Please retry.';
+ }finally{if(submit)submit.disabled=false;}
 });
 })();
