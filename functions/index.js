@@ -6,6 +6,7 @@ const {initializeApp}=require('firebase-admin/app');
 const {getFirestore,FieldValue}=require('firebase-admin/firestore');
 const {getAuth}=require('firebase-admin/auth');
 const {configuredAdminUid,isConfiguredAdmin}=require('./admin-auth');
+const {customerRequestView}=require('./customer-request-view');
 const express=require('express'),cors=require('cors'),crypto=require('node:crypto');
 initializeApp();
 const db=getFirestore(),DATA_GOV_IN_API_KEY=defineSecret('DATA_GOV_IN_API_KEY'),REGION='asia-south1';
@@ -84,7 +85,7 @@ app.post('/customer/requests',async(req,res)=>{
 app.get('/customer/requests',async(req,res)=>{
  try{
   const user=await verifiedUser(req),snap=await db.collection('customerServiceRequests').where('customerUid','==',user.uid).orderBy('createdAt','desc').limit(50).get();
-  const requests=snap.docs.map(d=>{const x=d.data();return {requestId:d.id,type:x.type,subject:x.subject,description:x.description,details:x.details||{},status:x.status,createdAtIso:x.createdAtIso||null,updatedAtIso:x.updatedAtIso||null};});
+  const requests=snap.docs.map(d=>customerRequestView(d.id,d.data()));
   return res.json({requests});
  }catch(e){if(e.message==='AUTH_REQUIRED')return res.status(401).json({error:'Customer login required.'});console.error('Customer request list failed',e);return res.status(500).json({error:'Unable to load your requests right now.'});}
 });
