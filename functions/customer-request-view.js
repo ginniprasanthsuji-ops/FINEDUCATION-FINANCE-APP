@@ -4,6 +4,7 @@
 function customerRequestView(id, data = {}) {
   return {
     requestId: id,
+    ticketId: data.ticketId || '',
     type: data.type || '',
     subject: data.subject || '',
     description: data.description || '',
