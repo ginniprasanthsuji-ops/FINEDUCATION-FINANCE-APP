@@ -435,6 +435,20 @@
     <p id="leadSearchMessage" class="notice" aria-live="polite"></p>
     <div id="leadList"></div>
 
+    <section class="metric" id="customer-crm-inbox">
+      <h3>Customer Requests Inbox</h3>
+      <label for="crmRequestStatus">Filter by status</label>
+      <select id="crmRequestStatus">
+        <option value="">All statuses</option>
+        <option>New</option><option>Under Review</option><option>Assigned</option>
+        <option>Waiting for Customer</option><option>In Progress</option>
+        <option>Resolved</option><option>Closed</option>
+      </select>
+      <button type="button" id="crmRefreshRequests">Refresh Inbox</button>
+      <p id="crmInboxMessage" role="status" aria-live="polite"></p>
+      <div id="crmRequestList"></div>
+    </section>
+
     <section class="metric" id="staff-role-management">
       <h3>Staff / Relationship Manager Access</h3>
       <form id="staffRoleForm">
