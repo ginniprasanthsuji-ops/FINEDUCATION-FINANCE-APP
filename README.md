@@ -33,7 +33,7 @@ Firebase project: `fineducation-finance-app-86376`. Functions region: `asia-sout
 Required server secret:
 - `DATA_GOV_IN_API_KEY`: free API key from data.gov.in, used only by the Agmarknet scheduled job.
 
-The existing Admin UID is checked by the server before fuel prices can be written. The default configured UID is the same existing admin account. If it changes, update `ADMIN_UID` in `functions/index.js`.
+The server checks the Admin UID before privileged operations. Configure `ADMIN_UID` in the Functions environment as described below; no fallback UID is embedded in server source.
 
 No provider key is needed for Yahoo Finance's public chart endpoint, Gold API, Frankfurter or Open-Meteo. Do not put provider credentials in frontend JavaScript.
 
