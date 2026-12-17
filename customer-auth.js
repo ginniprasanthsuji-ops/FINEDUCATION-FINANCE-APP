@@ -76,7 +76,8 @@ if (phoneForm && otpForm && profile) {
     try {
       await confirmation.confirm(code);
       confirmation = null;
-      say('Customer login successful.');
+      say('Mobile verified successfully. Checking your customer registration…');
+      await loadCustomerProfile(customerAuth.currentUser);
     } catch (error) {
       console.error('Customer OTP verification failed', error);
       say(error.code === 'auth/invalid-verification-code'
@@ -102,19 +103,45 @@ if (phoneForm && otpForm && profile) {
     }
   });
 
-  byId('customerSaveProfile').addEventListener('click', async () => {
-    const user = customerAuth.currentUser;
-    const displayName = byId('customerDisplayName').value.trim();
-    if (!user) return say('Please sign in first.', true);
-    if (!displayName || displayName.length > 100) return say('Enter your name (1–100 characters).', true);
+  async function customerApi(path, method='GET', body) {
+    const token = await customerAuth.currentUser?.getIdToken();
+    const base = window.FINEDUCATION_CONFIG?.API_BASE_URL;
+    if (!token || !base) throw new Error('Customer session or API configuration is unavailable.');
+    const response = await fetch(base + path, {
+      method, headers: { Authorization: 'Bearer ' + token, ...(body ? {'Content-Type':'application/json'} : {}) },
+      ...(body ? { body: JSON.stringify(body) } : {})
+    });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || 'Customer profile request failed.');
+    return payload;
+  }
+  async function loadCustomerProfile(user) {
     try {
-      await updateProfile(user, { displayName });
-      say('Profile name saved securely to your Firebase Authentication profile.');
-      renderCustomer(user);
-    } catch (error) {
-      console.error('Customer profile update failed', error);
-      say('Unable to save profile. Please try again.', true);
-    }
+      const result = await customerApi('/customer/profile');
+      const data = result.profile;
+      if (!data || !data.fullName) {
+        byId('customerRegistration').hidden = false; profile.hidden = true;
+        byId('customerRegisterName').value = user.displayName || ''; return;
+      }
+      byId('customerRegistration').hidden = true; profile.hidden = false;
+      byId('customerIdentity').textContent = user.phoneNumber || 'Verified phone account';
+      byId('customerDisplayName').value = data.fullName || user.displayName || '';
+      byId('customerProfileSummary').textContent = [data.email, data.city, data.state].filter(Boolean).join(' · ');
+      loadCustomerRequests();
+    } catch (error) { console.error('Customer profile load failed', error); say(error.message || 'Unable to load customer profile.', true); }
+  }
+  byId('customerCompleteRegistration').addEventListener('click', async () => {
+    const fullName=byId('customerRegisterName').value.trim(),email=byId('customerRegisterEmail').value.trim(),city=byId('customerRegisterCity').value.trim(),state=byId('customerRegisterState').value.trim();
+    if(!fullName||fullName.length>100||!city||city.length>80||!state||state.length>80)return say('Enter your full name, city and state.',true);
+    try { await updateProfile(customerAuth.currentUser,{displayName:fullName}); await customerApi('/customer/profile','POST',{fullName,email,city,state}); say('Customer registration completed successfully.'); await loadCustomerProfile(customerAuth.currentUser); }
+    catch(error){console.error('Customer registration failed',error);say(error.message||'Unable to complete registration.',true);}
+  });
+  byId('customerSaveProfile').addEventListener('click', async () => {
+    const user=customerAuth.currentUser,fullName=byId('customerDisplayName').value.trim();
+    if(!user)return say('Please sign in first.',true);
+    if(!fullName||fullName.length>100)return say('Enter your name (1–100 characters).',true);
+    try { await updateProfile(user,{displayName:fullName}); await customerApi('/customer/profile','POST',{fullName}); say('Profile updated successfully.'); await loadCustomerProfile(user); }
+    catch(error){console.error('Customer profile update failed',error);say(error.message||'Unable to save profile.',true);}
   });
 
   byId('customerLogout').addEventListener('click', async () => {
@@ -172,14 +199,16 @@ if (phoneForm && otpForm && profile) {
     phoneForm.hidden = signedIn;
     otpForm.hidden = signedIn || !confirmation;
     profile.hidden = !signedIn;
+    byId('customerRegistration').hidden = true;
     if (signedIn) {
       byId('customerIdentity').textContent = user.phoneNumber || 'Verified phone account';
       byId('customerDisplayName').value = user.displayName || '';
       window.getCustomerIdToken = () => user.getIdToken();
-      loadCustomerRequests();
+      loadCustomerProfile(user);
     } else {
       byId('customerIdentity').textContent = '';
       byId('customerDisplayName').value = '';
+      byId('customerRegistration').hidden = true;
       window.getCustomerIdToken = async () => null;
     }
   }
