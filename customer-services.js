@@ -111,8 +111,7 @@ document.getElementById('fin-service-form')?.addEventListener('submit',async e=>
  const signatureBlob=await new Promise(resolve=>signatureCanvas.toBlob(resolve,'image/png'));
  if(!signatureBlob){status.textContent='Unable to capture signature. Please sign again.';return;}
  const signatureFile=new File([signatureBlob],'customer-signature.png',{type:'image/png'});
- const token=await window.getCustomerIdToken?.();
- if(!token){status.textContent='Please sign in with Customer OTP first, then submit your service request.';return;}
+ const token=await window.getCustomerIdToken?.().catch(()=>null);
  const base=window.FINEDUCATION_CONFIG?.API_BASE_URL;
  if(!base){status.textContent='Service API is not configured. Please try again later.';return;}
  const lower=category.toLowerCase();
@@ -130,7 +129,9 @@ document.getElementById('fin-service-form')?.addEventListener('submit',async e=>
  if(submit)submit.disabled=true;
  status.textContent='Submitting securely and creating your ticket…';
  try{
-  const response=await fetch(base+'/customer/requests',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({type:apiType,subject,description,customerName:name,details:{panLast4,financialYear:year,category,contactMobile:phone}})});
+  const endpoint=token?'/customer/requests':'/public/customer-requests';
+  const headers={'Content-Type':'application/json'};if(token)headers.Authorization='Bearer '+token;
+  const response=await fetch(base+endpoint,{method:'POST',headers,body:JSON.stringify(token?{type:apiType,subject,description,customerName:name,details:{panLast4,financialYear:year,category,contactMobile:phone}}:{type:apiType,subject,description,customerName:name,customerPhone:phone,consent:document.getElementById('fin-service-consent')?.checked===true,signatureDataUrl:signatureCanvas.toDataURL('image/png'),details:{financialYear:year,category}})});
   const result=await response.json();
   if(!response.ok)throw new Error(result.error||'Unable to submit your request.');
   const message=['FINEDUCATION INSTITUTE – Customer Enquiry','Ticket ID: '+result.ticketId,'Service: '+apiType,'Category: '+category,'Name: '+name,'Mobile: '+phone,'Subject: '+subject,'Details: '+details,selectedFile?'Supporting document selected: '+selectedFile.name+' (attach manually in WhatsApp)':'',panLast4?'PAN last 4: '+panLast4:'',year?'Financial year: '+year:''].filter(Boolean).join('\n');
