@@ -128,6 +128,7 @@ if (phoneForm && otpForm && profile) {
       byId('customerDisplayName').value = data.fullName || user.displayName || '';
       byId('customerProfileSummary').textContent = [data.email, data.city, data.state].filter(Boolean).join(' · ');
       loadCustomerRequests();
+      loadFinancialDashboard();
     } catch (error) { console.error('Customer profile load failed', error); say(error.message || 'Unable to load customer profile.', true); }
   }
   byId('customerCompleteRegistration').addEventListener('click', async () => {
@@ -153,6 +154,23 @@ if (phoneForm && otpForm && profile) {
       say('Logout failed. Please retry.', true);
     }
   });
+
+  async function loadFinancialDashboard() {
+    const token=await customerAuth.currentUser?.getIdToken(),base=window.FINEDUCATION_CONFIG?.API_BASE_URL;
+    const targets={holdings:byId('customerFundHoldings'),research:byId('customerResearchFeed'),vault:byId('customerVaultList'),complaints:byId('customerComplaintStatus')};
+    if(!token||!base)return;
+    Object.values(targets).forEach(el=>{if(el)el.textContent='Loading…';});
+    try{
+      const response=await fetch(base+'/customer/financial-dashboard',{headers:{Authorization:'Bearer '+token}});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||'Dashboard load failed.');
+      const render=(el,items,empty,formatter)=>{el.replaceChildren();if(!items.length){el.textContent=empty;return;}items.forEach(item=>{const card=document.createElement('article');card.className='metric';formatter(card,item);el.append(card);});};
+      render(targets.holdings,data.holdings||[],'No investment records have been added to your account.',(card,x)=>{const h=document.createElement('strong');h.textContent=x.name||'Investment';const p=document.createElement('p');p.textContent=[x.category,x.folioLast4?'Folio •••• '+x.folioLast4:'',x.units?'Units: '+x.units:'',x.status].filter(Boolean).join(' · ');card.append(h,p);});
+      render(targets.research,data.research||[],'No admin-published research is available yet.',(card,x)=>{const h=document.createElement('strong');h.textContent=(x.assetType||'Research')+': '+(x.name||'');const p=document.createElement('p');p.textContent=x.symbol||'';const s=document.createElement('p');s.textContent=x.summary||'';const risk=document.createElement('small');risk.textContent=x.riskNote||'For financial education only. Not investment advice.';card.append(h,p,s,risk);});
+      render(targets.vault,data.vault||[],'Your digital vault is ready. No documents have been added yet.',(card,x)=>{const h=document.createElement('strong');h.textContent=x.title||x.fileName||'Document';const p=document.createElement('p');p.textContent=[x.documentType,x.uploadedAtIso].filter(Boolean).join(' · ');card.append(h,p);if(x.downloadUrl){const a=document.createElement('a');a.href=x.downloadUrl;a.rel='noopener noreferrer';a.textContent='Open document';card.append(a);}});
+      render(targets.complaints,data.complaints||[],'No complaints or service requests found.',(card,x)=>{const h=document.createElement('strong');h.textContent=x.subject||x.type||'Request';const p=document.createElement('p');p.textContent='Ticket: '+(x.ticketId||'—')+' | Status: '+(x.status||'New');card.append(h,p);});
+    }catch(error){Object.values(targets).forEach(el=>{if(el)el.textContent=error.message||'Unable to load dashboard.';});}
+  }
+  byId('customerRefreshDashboard')?.addEventListener('click',loadFinancialDashboard);
 
   async function loadCustomerRequests() {
     const list = byId('customerRequestsList');
