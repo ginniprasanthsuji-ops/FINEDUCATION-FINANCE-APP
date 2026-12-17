@@ -109,6 +109,7 @@
   <button type="button" onclick="showSection('home')">Home</button>
   <button type="button" onclick="showSection('products')">Financial Products</button>
   <button type="button" onclick="showSection('about')">About Us</button>
+  <button type="button" onclick="showSection('customer-login')">Customer Login</button>
   <button type="button" onclick="showSection('admin-login')">Admin Login</button>
 </nav>
 
@@ -427,6 +428,22 @@
     <p id="leadSearchMessage" class="notice" aria-live="polite"></p>
     <div id="leadList"></div>
 
+    <section class="metric" id="staff-role-management">
+      <h3>Staff / Relationship Manager Access</h3>
+      <form id="staffRoleForm">
+        <label for="staffRoleUid">Firebase Authentication User UID</label>
+        <input id="staffRoleUid" maxlength="128" autocomplete="off" required>
+        <label for="staffRoleValue">Assign role</label>
+        <select id="staffRoleValue" required>
+          <option value="staff">Staff</option>
+          <option value="rm">Relationship Manager (RM)</option>
+          <option value="customer">Customer</option>
+        </select>
+        <button type="submit">Update User Role</button>
+        <p id="staffRoleMessage" role="status" aria-live="polite"></p>
+        <p class="notice">Only the configured Admin can change roles. The target user must sign in again after a role update.</p>
+      </form>
+    </section>
     <button type="button" id="adminLogout">Logout</button>
   </section>
 </main>
@@ -441,6 +458,8 @@
 </footer>
 
 <script src="./navigation.js?v=1"></script>
+<script src="./api-config.js?v=2"></script>
+<script type="module" src="./customer-auth.js?v=1"></script>
 <script type="module">
   import { initializeApp } from
     "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
