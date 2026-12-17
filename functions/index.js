@@ -92,6 +92,22 @@ app.post('/customer/profile',async(req,res)=>{
   await ref.set(data,{merge:true});return res.json({ok:true,profile:{fullName,email,city,state}});
  }catch(e){if(e.message==='AUTH_REQUIRED')return res.status(401).json({error:'Customer login required.'});console.error('Customer profile save failed',e);return res.status(500).json({error:'Unable to save customer profile.'});}
 });
+app.get('/customer/financial-dashboard',async(req,res)=>{
+ try{
+  const user=await verifiedUser(req);
+  const [holdingsSnap,researchSnap,vaultSnap,requestsSnap]=await Promise.all([
+   db.collection('customerInvestmentRecords').where('customerUid','==',user.uid).limit(100).get(),
+   db.collection('publishedFinancialResearch').where('published','==',true).orderBy('publishedAt','desc').limit(50).get(),
+   db.collection('customerVault').where('customerUid','==',user.uid).orderBy('createdAt','desc').limit(100).get(),
+   db.collection('customerServiceRequests').where('customerUid','==',user.uid).orderBy('createdAt','desc').limit(50).get()
+  ]);
+  const holdings=holdingsSnap.docs.map(d=>{const x=d.data();return {id:d.id,category:cleanText(x.category,40),name:cleanText(x.name,120),folioLast4:cleanText(x.folioLast4,4),units:cleanText(x.units,40),asOf:cleanText(x.asOf,40),status:cleanText(x.status,40)};});
+  const research=researchSnap.docs.map(d=>{const x=d.data();return {id:d.id,assetType:cleanText(x.assetType,20),name:cleanText(x.name,120),symbol:cleanText(x.symbol,30),summary:cleanText(x.summary,1200),riskNote:cleanText(x.riskNote,500),publishedAtIso:cleanText(x.publishedAtIso,40)};});
+  const vault=vaultSnap.docs.map(d=>{const x=d.data();return {id:d.id,title:cleanText(x.title,120),documentType:cleanText(x.documentType,50),fileName:cleanText(x.fileName,180),uploadedAtIso:cleanText(x.uploadedAtIso,40),downloadUrl:cleanText(x.downloadUrl,1000)};});
+  const complaints=requestsSnap.docs.map(d=>{const x=d.data();return {ticketId:cleanText(x.ticketId,30),subject:cleanText(x.subject,120),type:cleanText(x.type,60),status:cleanText(x.status,40),updatedAtIso:cleanText(x.updatedAtIso,40),createdAtIso:cleanText(x.createdAtIso,40)};});
+  return res.json({holdings,research,vault,complaints});
+ }catch(e){if(e.message==='AUTH_REQUIRED')return res.status(401).json({error:'Customer login required.'});console.error('Customer financial dashboard failed',e);return res.status(500).json({error:'Unable to load financial dashboard.'});}
+});
 app.post('/customer/requests',async(req,res)=>{
  try{
   const user=await verifiedUser(req),body=req.body||{},type=cleanText(body.type,60),details=body.details&&typeof body.details==='object'&&!Array.isArray(body.details)?body.details:{};
