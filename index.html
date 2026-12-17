@@ -148,6 +148,15 @@
 <label for="fin-service-document">Attach supporting document (optional)</label>
 <input id="fin-service-document" name="document" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
 <p id="fin-service-document-status" class="fin-service-privacy">Allowed: PDF, JPG or PNG. Maximum 5 MB. The file is not uploaded automatically; attach it manually in WhatsApp after it opens. Never attach OTPs, passwords, full Aadhaar/PAN or bank credentials.</p>
+<fieldset class="fin-signature-field" style="margin:18px 0;padding:14px;border:1px solid #cbd5e1;border-radius:14px">
+<legend><strong>Customer Signature (Mandatory for all services) *</strong></legend>
+<p>Please draw your signature below using your finger or stylus.</p>
+<canvas id="fin-service-signature" width="900" height="280" aria-label="Draw your signature here" style="display:block;width:100%;height:150px;background:#fff;border:1px solid #94a3b8;border-radius:10px;touch-action:none"></canvas>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">
+<button type="button" id="fin-signature-clear">Clear Signature</button>
+<span id="fin-signature-status" role="status" aria-live="polite">Signature required before submission.</span>
+</div>
+</fieldset>
 <div id="fin-tax-checklist" hidden><p><strong>Tax document checklist:</strong> PAN card copy and Form 16 may be required. Secure upload will be enabled only after private storage and access controls are configured.</p><label for="fin-pan-last4">PAN last 4 characters (optional)</label><input id="fin-pan-last4" maxlength="4" autocomplete="off"><label for="fin-tax-year">Assessment / Financial Year</label><input id="fin-tax-year" maxlength="12" placeholder="e.g. FY 2025-26"></div>
 <p id="fin-service-security" class="fin-service-privacy">Never enter your ITR portal password, bank password or OTP. We will never ask for these.</p>
 <label class="fin-consent"><input type="checkbox" id="fin-service-consent" required> I agree to share the above enquiry details with FINEDUCATION INSTITUTE through WhatsApp.</label>
