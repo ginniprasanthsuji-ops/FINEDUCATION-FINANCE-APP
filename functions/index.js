@@ -88,9 +88,9 @@ async function updateFnoUniverse(){
  if(headerIndex<0)throw new Error('NSE F&O file header could not be identified');
  const stocks=[],seen=new Set();
  for(const line of lines.slice(headerIndex+1)){
-  const cols=parseCsvRow(line),symbol=String(cols[0]||'').toUpperCase().replace(/[^A-Z0-9&_-]/g,'');
+  const cols=parseCsvRow(line),name=String(cols[0]||'').trim(),symbol=String(cols[1]||'').toUpperCase().replace(/[^A-Z0-9&_-]/g,'');
   if(!symbol||FNO_INDEX_SYMBOLS.has(symbol)||seen.has(symbol)||!/[A-Z]/.test(symbol))continue;
-  const name=String(cols[1]||symbol).trim();if(!name||/^(symbol|total|note)/i.test(name))continue;
+  if(!name||/^(underlying|total|note)/i.test(name))continue;
   const lotValues=cols.slice(2).map(x=>Number(String(x).replace(/,/g,''))).filter(x=>Number.isInteger(x)&&x>0);
   if(!lotValues.length)continue;
   seen.add(symbol);stocks.push({symbol,name,sector:FNO_SECTORS[symbol]||'Other / Sector review',lotSize:lotValues[0],exchange:'NSE',instrumentType:'Equity F&O'});
