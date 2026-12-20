@@ -330,7 +330,7 @@ app.post('/admin/fuel',async(req,res)=>{try{
  }catch(e){res.status(401).json({error:'Could not verify admin session.'});}});
 exports.api=onRequest({region:REGION,cors:false,maxInstances:5},app);
 exports.dailyFnoUniverseJob=onSchedule({schedule:'30 8 * * 1-5',timeZone:'Asia/Kolkata',region:REGION,retryCount:1},async()=>updateFnoUniverse());
-exports.fnoQuotesJob=onSchedule({schedule:'every 5 minutes',timeZone:'Asia/Kolkata',region:REGION,retryCount:1,timeoutSeconds:540,memory:'1GiB'},async()=>{if(!isMarketWindow())return;const ref=db.doc('publicData/fnoMarketSnapshot');try{await updateFnoQuotes();}catch(e){console.error('F&O quote refresh failed',e);await markStale(ref,e);}});
+exports.fnoQuotesJob=onSchedule({schedule:'every 5 minutes',timeZone:'Asia/Kolkata',region:REGION,retryCount:1,timeoutSeconds:540,memory:'1GiB'},async()=>{if(process.env.FNO_QUOTES_ENABLED!=='true'||!isMarketWindow())return;const ref=db.doc('publicData/fnoMarketSnapshot');try{await updateFnoQuotes();}catch(e){console.error('F&O quote refresh failed',e);await markStale(ref,e);}});
 exports.marketTickerJob=onSchedule({schedule:'every 1 minutes',timeZone:'Asia/Kolkata',region:REGION,retryCount:1},async()=>updateTicker());
 exports.dailyMetalsJob=onSchedule({schedule:'15 7 * * *',timeZone:'Asia/Kolkata',region:REGION,retryCount:1},async()=>updateMetals());
 exports.dailyMandiJob=onSchedule({schedule:'45 7 * * *',timeZone:'Asia/Kolkata',region:REGION,secrets:[DATA_GOV_IN_API_KEY],timeoutSeconds:540,memory:'1GiB',retryCount:1},async()=>updateMandi());
