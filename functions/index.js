@@ -64,11 +64,11 @@ async function updateMandi(){
 }
 
 
-const FNO_INDEX_SYMBOLS=new Set(['NIFTY','BANKNIFTY','FINNIFTY','MIDCPNIFTY','NIFTYNXT50','NIFTYFPI150']);
+const FNO_INDEX_SYMBOLS=new Set(['NIFTY','BANKNIFTY','FINNIFTY','MIDCPNIFTY','NIFTYNXT50','NIFTYFPI150','NIFTY50','NIFTYBANK','NIFTYFINSERVICE','NIFTYMIDSELECT','NIFTYINDIAFPI150']);
 const FNO_SECTORS={
  HDFCBANK:'Banking & Finance',ICICIBANK:'Banking & Finance',SBIN:'Banking & Finance',AXISBANK:'Banking & Finance',KOTAKBANK:'Banking & Finance',INDUSINDBK:'Banking & Finance',BANKBARODA:'Banking & Finance',PNB:'Banking & Finance',FEDERALBNK:'Banking & Finance',IDFCFIRSTB:'Banking & Finance',CANBK:'Banking & Finance',UNIONBANK:'Banking & Finance',AUBANK:'Banking & Finance',BAJFINANCE:'Banking & Finance',BAJAJFINSV:'Banking & Finance',SHRIRAMFIN:'Banking & Finance',CHOLAFIN:'Banking & Finance',MUTHOOTFIN:'Banking & Finance',SBILIFE:'Banking & Finance',HDFCLIFE:'Banking & Finance',ICICIPRULI:'Banking & Finance',ICICIGI:'Banking & Finance',RECLTD:'Banking & Finance',PFC:'Banking & Finance',LICHSGFIN:'Banking & Finance',
  TCS:'IT & Technology',INFY:'IT & Technology',WIPRO:'IT & Technology',HCLTECH:'IT & Technology',TECHM:'IT & Technology',LTIM:'IT & Technology',MPHASIS:'IT & Technology',PERSISTENT:'IT & Technology',COFORGE:'IT & Technology',OFSS:'IT & Technology',LTTS:'IT & Technology',
- MARUTI:'Auto & EV',TATAMOTORS:'Auto & EV',M&M:'Auto & EV',HEROMOTOCO:'Auto & EV',BAJAJ_AUTO:'Auto & EV',EICHERMOT:'Auto & EV',TVSMOTOR:'Auto & EV',ASHOKLEY:'Auto & EV',BOSCHLTD:'Auto & EV',MOTHERSON:'Auto & EV',BALKRISIND:'Auto & EV',TIINDIA:'Auto & EV',
+ MARUTI:'Auto & EV',TATAMOTORS:'Auto & EV',M&M:'Auto & EV',HEROMOTOCO:'Auto & EV','BAJAJ-AUTO':'Auto & EV',EICHERMOT:'Auto & EV',TVSMOTOR:'Auto & EV',ASHOKLEY:'Auto & EV',BOSCHLTD:'Auto & EV',MOTHERSON:'Auto & EV',BALKRISIND:'Auto & EV',TIINDIA:'Auto & EV',
  SUNPHARMA:'Pharma & Healthcare',DRREDDY:'Pharma & Healthcare',CIPLA:'Pharma & Healthcare',DIVISLAB:'Pharma & Healthcare',APOLLOHOSP:'Pharma & Healthcare',MAXHEALTH:'Pharma & Healthcare',LUPIN:'Pharma & Healthcare',AUROPHARMA:'Pharma & Healthcare',TORNTPHARM:'Pharma & Healthcare',ZYDUSLIFE:'Pharma & Healthcare',ALKEM:'Pharma & Healthcare',BIOCON:'Pharma & Healthcare',
  TATASTEEL:'Metals & Mining',JSWSTEEL:'Metals & Mining',HINDALCO:'Metals & Mining',VEDL:'Metals & Mining',COALINDIA:'Metals & Mining',NMDC:'Metals & Mining',SAIL:'Metals & Mining',JINDALSTEL:'Metals & Mining',NATIONALUM:'Metals & Mining',HINDZINC:'Metals & Mining',
  RELIANCE:'Oil & Gas',ONGC:'Oil & Gas',IOC:'Oil & Gas',BPCL:'Oil & Gas',HINDPETRO:'Oil & Gas',GAIL:'Oil & Gas',PETRONET:'Oil & Gas',OIL:'Oil & Gas',IGL:'Oil & Gas',MGL:'Oil & Gas',
