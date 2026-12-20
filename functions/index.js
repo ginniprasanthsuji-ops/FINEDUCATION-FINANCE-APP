@@ -63,6 +63,45 @@ async function updateMandi(){
  await saveLastGood(db.doc('publicData/mandiStatus'),{totalSaved,pages,refreshedAt:new Date().toISOString()},'data.gov.in Agmarknet');
 }
 
+
+const FNO_INDEX_SYMBOLS=new Set(['NIFTY','BANKNIFTY','FINNIFTY','MIDCPNIFTY','NIFTYNXT50','NIFTYFPI150']);
+const FNO_SECTORS={
+ HDFCBANK:'Banking & Finance',ICICIBANK:'Banking & Finance',SBIN:'Banking & Finance',AXISBANK:'Banking & Finance',KOTAKBANK:'Banking & Finance',INDUSINDBK:'Banking & Finance',BANKBARODA:'Banking & Finance',PNB:'Banking & Finance',FEDERALBNK:'Banking & Finance',IDFCFIRSTB:'Banking & Finance',CANBK:'Banking & Finance',UNIONBANK:'Banking & Finance',AUBANK:'Banking & Finance',BAJFINANCE:'Banking & Finance',BAJAJFINSV:'Banking & Finance',SHRIRAMFIN:'Banking & Finance',CHOLAFIN:'Banking & Finance',MUTHOOTFIN:'Banking & Finance',SBILIFE:'Banking & Finance',HDFCLIFE:'Banking & Finance',ICICIPRULI:'Banking & Finance',ICICIGI:'Banking & Finance',RECLTD:'Banking & Finance',PFC:'Banking & Finance',LICHSGFIN:'Banking & Finance',
+ TCS:'IT & Technology',INFY:'IT & Technology',WIPRO:'IT & Technology',HCLTECH:'IT & Technology',TECHM:'IT & Technology',LTIM:'IT & Technology',MPHASIS:'IT & Technology',PERSISTENT:'IT & Technology',COFORGE:'IT & Technology',OFSS:'IT & Technology',LTTS:'IT & Technology',
+ MARUTI:'Auto & EV',TATAMOTORS:'Auto & EV',M&M:'Auto & EV',HEROMOTOCO:'Auto & EV',BAJAJ_AUTO:'Auto & EV',EICHERMOT:'Auto & EV',TVSMOTOR:'Auto & EV',ASHOKLEY:'Auto & EV',BOSCHLTD:'Auto & EV',MOTHERSON:'Auto & EV',BALKRISIND:'Auto & EV',TIINDIA:'Auto & EV',
+ SUNPHARMA:'Pharma & Healthcare',DRREDDY:'Pharma & Healthcare',CIPLA:'Pharma & Healthcare',DIVISLAB:'Pharma & Healthcare',APOLLOHOSP:'Pharma & Healthcare',MAXHEALTH:'Pharma & Healthcare',LUPIN:'Pharma & Healthcare',AUROPHARMA:'Pharma & Healthcare',TORNTPHARM:'Pharma & Healthcare',ZYDUSLIFE:'Pharma & Healthcare',ALKEM:'Pharma & Healthcare',BIOCON:'Pharma & Healthcare',
+ TATASTEEL:'Metals & Mining',JSWSTEEL:'Metals & Mining',HINDALCO:'Metals & Mining',VEDL:'Metals & Mining',COALINDIA:'Metals & Mining',NMDC:'Metals & Mining',SAIL:'Metals & Mining',JINDALSTEL:'Metals & Mining',NATIONALUM:'Metals & Mining',HINDZINC:'Metals & Mining',
+ RELIANCE:'Oil & Gas',ONGC:'Oil & Gas',IOC:'Oil & Gas',BPCL:'Oil & Gas',HINDPETRO:'Oil & Gas',GAIL:'Oil & Gas',PETRONET:'Oil & Gas',OIL:'Oil & Gas',IGL:'Oil & Gas',MGL:'Oil & Gas',
+ ITC:'FMCG & Consumer',HINDUNILVR:'FMCG & Consumer',NESTLEIND:'FMCG & Consumer',BRITANNIA:'FMCG & Consumer',TATACONSUM:'FMCG & Consumer',DABUR:'FMCG & Consumer',GODREJCP:'FMCG & Consumer',MARICO:'FMCG & Consumer',COLPAL:'FMCG & Consumer',UNITDSPR:'FMCG & Consumer',TRENT:'FMCG & Consumer',TITAN:'FMCG & Consumer',
+ LT:'Infra & Capital Goods',ULTRACEMCO:'Cement & Infra',GRASIM:'Cement & Infra',SHREECEM:'Cement & Infra',AMBUJACEM:'Cement & Infra',ACC:'Cement & Infra',DALBHARAT:'Cement & Infra',ADANIPORTS:'Infra & Capital Goods',SIEMENS:'Infra & Capital Goods',ABB:'Infra & Capital Goods',BEL:'Defence & Engineering',HAL:'Defence & Engineering',BHEL:'Power & Capital Goods',CUMMINSIND:'Capital Goods',POLYCAB:'Capital Goods',
+ POWERGRID:'Power & Energy',NTPC:'Power & Energy',TATAPOWER:'Power & Energy',ADANIPOWER:'Power & Energy',NHPC:'Power & Energy',TORNTPOWER:'Power & Energy',JSWENERGY:'Power & Energy',CESC:'Power & Energy',
+ DLF:'Realty',GODREJPROP:'Realty',OBEROIRLTY:'Realty',PRESTIGE:'Realty',PHOENIXLTD:'Realty',LODHA:'Realty',
+ PIDILITIND:'Chemicals',SRF:'Chemicals',UPL:'Chemicals',DEEPAKNTR:'Chemicals',AARTIIND:'Chemicals',NAVINFLUOR:'Chemicals',ATUL:'Chemicals',PIIND:'Chemicals'
+};
+function parseCsvRow(line){const out=[];let value='',quoted=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'&&quoted){value+='"';i++;}else if(c==='"')quoted=!quoted;else if(c===','&&!quoted){out.push(value.trim());value='';}else value+=c;}out.push(value.trim());return out;}
+async function updateFnoUniverse(){
+ const url='https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv';
+ const response=await fetch(url,{headers:{'User-Agent':'Mozilla/5.0 FINEDUCATION-MarketWatch/1.0','Accept':'text/csv,*/*','Referer':'https://www.nseindia.com/'} ,signal:AbortSignal.timeout(20000)});
+ if(!response.ok)throw new Error('NSE permitted-lot CSV HTTP '+response.status);
+ const csv=await response.text(),lines=csv.split(/\r?\n/).filter(Boolean);if(lines.length<3)throw new Error('NSE F&O lot-size file is empty or malformed');
+ const headerIndex=lines.findIndex(line=>/SYMBOL/i.test(line)&&/UNDERLYING/i.test(line));
+ if(headerIndex<0)throw new Error('NSE F&O file header could not be identified');
+ const stocks=[],seen=new Set();
+ for(const line of lines.slice(headerIndex+1)){
+  const cols=parseCsvRow(line),symbol=String(cols[0]||'').toUpperCase().replace(/[^A-Z0-9&_-]/g,'');
+  if(!symbol||FNO_INDEX_SYMBOLS.has(symbol)||seen.has(symbol)||!/[A-Z]/.test(symbol))continue;
+  const name=String(cols[1]||symbol).trim();if(!name||/^(symbol|total|note)/i.test(name))continue;
+  const lotValues=cols.slice(2).map(x=>Number(String(x).replace(/,/g,''))).filter(x=>Number.isInteger(x)&&x>0);
+  if(!lotValues.length)continue;
+  seen.add(symbol);stocks.push({symbol,name,sector:FNO_SECTORS[symbol]||'Other / Sector review',lotSize:lotValues[0],exchange:'NSE',instrumentType:'Equity F&O'});
+ }
+ if(stocks.length<100)throw new Error('NSE F&O universe returned too few stock rows: '+stocks.length);
+ stocks.sort((a,b)=>a.sector.localeCompare(b.sector)||a.symbol.localeCompare(b.symbol));
+ const now=new Date().toISOString(),ref=db.doc('publicData/fnoUniverse');
+ await saveLastGood(ref,{stocks,stockCount:stocks.length,sectorCount:new Set(stocks.map(x=>x.sector)).size,sourceUrl:url,updatedAt:FieldValue.serverTimestamp(),updatedAtIso:now},'NSE permitted lot-size CSV');
+ return {stockCount:stocks.length,sectorCount:new Set(stocks.map(x=>x.sector)).size,updatedAt:now};
+}
+
 const CUSTOMER_REQUEST_TYPES=new Set(['income_tax_filing','sip_doubt','sip_enquiry','sip_new_registration','sip_date_change','sip_pause','sip_resume','sip_top_up','kyc_support','loan_enquiry','insurance_enquiry','credit_card_enquiry','general_service','complaint']);
 const REQUEST_STATUSES=new Set(['New','Under Review','Assigned','Waiting for Customer','In Progress','Resolved','Closed']);
 async function verifiedUser(req){const h=String(req.headers.authorization||'').trim();if(!/^Bearer\s+/i.test(h))throw new Error('AUTH_REQUIRED');return getAuth().verifyIdToken(h.replace(/^Bearer\s+/i,''));}
@@ -247,6 +286,7 @@ app.post('/admin/users/:uid/role',async(req,res)=>{
 });
 
 app.get('/health',(req,res)=>res.status(200).json({status:'ok',time:new Date().toISOString(),service:'fineducation-finance-api',region:REGION}));
+app.get('/market/fno',async(req,res)=>{try{const snap=await db.doc('publicData/fnoUniverse').get();if(!snap.exists)return res.status(503).json({error:'NSE F&O universe is not yet synced. The daily exchange-list job must run first.'});const d=snap.data()||{};res.set('Cache-Control','public, max-age=300, stale-while-revalidate=900').json({stocks:d.stocks||[],stockCount:d.stockCount||0,sectorCount:d.sectorCount||0,updatedAt:d.updatedAtIso||null,source:d.source||'NSE',stale:Boolean(d.stale),message:d.stale?'Showing last successfully synced NSE F&O universe.':''});}catch(e){console.error('F&O universe read failed',e);res.status(503).json({error:'F&O market watch data is temporarily unavailable.'});}});
 app.get('/home',async(req,res)=>{try{const ids=['marketTicker','metals','mandiStatus'],docs=await Promise.all(ids.map(id=>db.doc('publicData/'+id).get())),data={};docs.forEach((d,i)=>data[ids[i]]=d.exists?d.data():null);res.set('Cache-Control','public, max-age=30, stale-while-revalidate=120').json(data);}catch(e){res.status(503).json({error:'Dashboard data is temporarily unavailable.'});}});
 app.get('/fuel',async(req,res)=>{const city=String(req.query.city||'').trim();if(!city||city.length>80)return res.status(400).json({error:'Enter a valid city.'});try{const s=await db.doc('fuelPrices/'+safeKey(city)).get();if(!s.exists)return res.status(404).json({error:'No fuel price has been entered for this city yet.'});res.set('Cache-Control','public, max-age=60').json(s.data());}catch(e){res.status(503).json({error:'Fuel prices are temporarily unavailable.'});}});
 app.get('/mandi/filters',async(req,res)=>{const {state='',district='',market=''}=req.query,type=!state?'state':!district?'district':!market?'market':'commodity';try{let q=db.collection('mandiLookups').where('type','==',type);if(state)q=q.where('state','==',String(state));if(district)q=q.where('district','==',String(district));if(market)q=q.where('market','==',String(market));const s=await q.limit(3000).get(),options=[...new Set(s.docs.map(d=>d.data().value).filter(Boolean))].sort();res.set('Cache-Control','public, max-age=300').json({options,count:options.length});}catch(e){res.status(503).json({error:'Mandi filters are temporarily unavailable.'});}});
@@ -264,6 +304,7 @@ app.post('/admin/fuel',async(req,res)=>{try{
  const data={city:city.trim(),petrol:Number(petrol),diesel:Number(diesel),updatedAt:FieldValue.serverTimestamp(),updatedAtIso:new Date().toISOString(),updatedBy:user.uid};await db.doc('fuelPrices/'+safeKey(city)).set(data);res.json({ok:true,city:data.city,petrol:data.petrol,diesel:data.diesel,updatedAt:data.updatedAtIso});
  }catch(e){res.status(401).json({error:'Could not verify admin session.'});}});
 exports.api=onRequest({region:REGION,cors:false,maxInstances:5},app);
+exports.dailyFnoUniverseJob=onSchedule({schedule:'30 8 * * 1-5',timeZone:'Asia/Kolkata',region:REGION,retryCount:1},async()=>updateFnoUniverse());
 exports.marketTickerJob=onSchedule({schedule:'every 1 minutes',timeZone:'Asia/Kolkata',region:REGION,retryCount:1},async()=>updateTicker());
 exports.dailyMetalsJob=onSchedule({schedule:'15 7 * * *',timeZone:'Asia/Kolkata',region:REGION,retryCount:1},async()=>updateMetals());
 exports.dailyMandiJob=onSchedule({schedule:'45 7 * * *',timeZone:'Asia/Kolkata',region:REGION,secrets:[DATA_GOV_IN_API_KEY],timeoutSeconds:540,memory:'1GiB',retryCount:1},async()=>updateMandi());
