@@ -4,6 +4,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="./app-ui.css?v=18">
   <link rel="stylesheet" href="./fin-home-refresh.css?v=2">
+  <link rel="stylesheet" href="./market-watch.css?v=1">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102b50">
@@ -121,9 +122,21 @@
 <div class="fin-launcher-grid">
 <button type="button" class="fin-launcher-button" onclick="showSection('financial-calculators')"><span class="fin-launcher-icon" aria-hidden="true">🧮</span><span class="fin-launcher-label" data-i18n="homeCalc">ఫైనాన్షియల్ క్యాలిక్యులేటర్స్</span></button>
 <button type="button" class="fin-launcher-button" onclick="showSection('monthly-planner')"><span class="fin-launcher-icon" aria-hidden="true">📊</span><span class="fin-launcher-label" data-i18n="homePlanner">నెల బడ్జెట్ ప్లానర్</span></button>
+<button type="button" class="fin-launcher-button" onclick="showSection('fno-market-watch')"><span class="fin-launcher-icon" aria-hidden="true">📈</span><span class="fin-launcher-label">F&amp;O Market Watch</span></button>
 <button type="button" class="fin-launcher-button" onclick="showSection('customer-services')"><span class="fin-launcher-icon" aria-hidden="true">💬</span><span class="fin-launcher-label" data-i18n="homeServices">Customer Services</span></button>
 <button type="button" class="fin-launcher-button" onclick="showSection('customer-login')"><span class="fin-launcher-icon" aria-hidden="true">🔐</span><span class="fin-launcher-label">Customer Login / కస్టమర్ లాగిన్</span></button>
 </div>
+</section>
+<section id="fno-market-watch" class="fin-screen-view fin-market-screen">
+<div class="fin-screen-heading"><button type="button" class="fin-back-button" onclick="showSection('home')">← Home</button><h2>F&amp;O Market Watch</h2></div>
+<div class="fin-market-hero"><h2>FINEDUCATION MARKET WATCH</h2><p>All NSE F&amp;O eligible stocks, sector-wise watchlists, daily top gainers and top losers. Market data may be delayed.</p></div>
+<div class="fin-market-metrics"><div class="fin-market-metric"><small>F&amp;O Stocks</small><strong id="finMarketCount">—</strong></div><div class="fin-market-metric"><small>Top Gainers</small><strong id="finMarketGainerCount">—</strong></div><div class="fin-market-metric"><small>Top Losers</small><strong id="finMarketLoserCount">—</strong></div></div>
+<p id="finMarketStale" class="fin-market-warning" hidden>Latest refresh failed. Showing previously saved data, if available.</p>
+<div class="fin-market-controls"><div class="fin-market-filters" role="group" aria-label="Market watch filters">
+<button type="button" class="active" data-market-filter="all">All F&amp;O</button><button type="button" data-market-filter="gainers">Top Gainers</button><button type="button" data-market-filter="losers">Top Losers</button><button type="button" data-market-filter="fno-gainers">F&amp;O Gainers</button><button type="button" data-market-filter="fno-losers">F&amp;O Losers</button><button type="button" data-market-filter="sector">Sector</button>
+</div><label for="finMarketSearch">Search stock / sector</label><input id="finMarketSearch" type="search" placeholder="e.g. BANK, RELIANCE, IT"><button type="button" id="finMarketRefresh" class="fin-market-refresh">Refresh Market Data</button><p id="finMarketStatus" class="notice" role="status" aria-live="polite">Connecting to market data…</p><p id="finMarketUpdated" class="notice">Market data not loaded</p></div>
+<div id="finMarketRows" aria-live="polite"><p class="fin-market-empty">Loading F&amp;O market data…</p></div>
+<p class="fin-market-disclaimer">For financial education and market information only. Not investment advice or a buy/sell recommendation. Quotes may be delayed or unavailable. Verify data with the exchange or your broker before making decisions.</p>
 </section>
 <section id="customer-services" class="fin-screen-view">
 <div class="fin-screen-heading"><button type="button" class="fin-back-button" onclick="showSection('home')">← Home</button><h2>Customer Services / కస్టమర్ సేవలు</h2></div>
@@ -515,6 +528,7 @@
 </footer>
 
 <script src="./navigation.js?v=1"></script>
+<script src="./market-watch.js?v=1"></script>
 <script src="./api-config.js?v=2"></script>
 <script type="module" src="./customer-auth.js?v=5"></script>
 <script type="module">
