@@ -102,6 +102,32 @@ async function updateFnoUniverse(){
  return {stockCount:stocks.length,sectorCount:new Set(stocks.map(x=>x.sector)).size,updatedAt:now};
 }
 
+
+async function updateFnoQuotes(){
+ const universeSnap=await db.doc('publicData/fnoUniverse').get();
+ if(!universeSnap.exists)throw new Error('F&O universe has not been synced');
+ const universe=universeSnap.data()||{},stocks=Array.isArray(universe.stocks)?universe.stocks:[];
+ if(stocks.length<100)throw new Error('F&O universe is incomplete');
+ const results=[],failures=[];let cursor=0;
+ async function worker(){while(cursor<stocks.length){const item=stocks[cursor++];try{
+  const ticker=encodeURIComponent(item.symbol+'.NS');
+  const p=await jsonFetch('https://query1.finance.yahoo.com/v8/finance/chart/'+ticker+'?range=5d&interval=15m');
+  const r=p.chart?.result?.[0],q=r?.indicators?.quote?.[0],closes=q?.close||[],times=r?.timestamp||[];
+  const valid=[];for(let i=0;i<Math.min(closes.length,times.length);i++)if(Number.isFinite(Number(closes[i])))valid.push({price:Number(closes[i]),time:Number(times[i])});
+  if(!valid.length)throw new Error('No quote candles');
+  const latest=valid[valid.length-1],previous=Number(r.meta?.chartPreviousClose||r.meta?.previousClose);
+  if(!(previous>0))throw new Error('Previous close unavailable');
+  const change=latest.price-previous;
+  results.push({...item,price:latest.price,previousClose:previous,change,changePercent:change/previous*100,quoteTime:new Date(latest.time*1000).toISOString()});
+ }catch(e){failures.push({symbol:item.symbol,error:String(e.message||e).slice(0,100)});}}}
+ await Promise.all(Array.from({length:6},()=>worker()));
+ if(results.length<Math.min(100,Math.ceil(stocks.length*.65)))throw new Error('Insufficient successful quotes: '+results.length+'/'+stocks.length);
+ const sorted=[...results].sort((a,b)=>b.changePercent-a.changePercent),now=new Date().toISOString();
+ const data={stocks:results,stockCount:results.length,universeCount:stocks.length,topGainers:sorted.slice(0,20),topLosers:[...sorted].reverse().slice(0,20),fnoTopGainers:sorted.slice(0,20),fnoTopLosers:[...sorted].reverse().slice(0,20),failures:failures.slice(0,30),failedCount:failures.length,updatedAt:now,delayedMinutes:15,provider:'Yahoo Finance chart endpoint (unofficial; delayed)',stale:false};
+ await saveLastGood(db.doc('publicData/fnoMarketSnapshot'),data,data.provider);
+ return {quoted:results.length,universe:stocks.length,failed:failures.length,updatedAt:now};
+}
+
 const CUSTOMER_REQUEST_TYPES=new Set(['income_tax_filing','sip_doubt','sip_enquiry','sip_new_registration','sip_date_change','sip_pause','sip_resume','sip_top_up','kyc_support','loan_enquiry','insurance_enquiry','credit_card_enquiry','general_service','complaint']);
 const REQUEST_STATUSES=new Set(['New','Under Review','Assigned','Waiting for Customer','In Progress','Resolved','Closed']);
 async function verifiedUser(req){const h=String(req.headers.authorization||'').trim();if(!/^Bearer\s+/i.test(h))throw new Error('AUTH_REQUIRED');return getAuth().verifyIdToken(h.replace(/^Bearer\s+/i,''));}
@@ -286,8 +312,7 @@ app.post('/admin/users/:uid/role',async(req,res)=>{
 });
 
 app.get('/health',(req,res)=>res.status(200).json({status:'ok',time:new Date().toISOString(),service:'fineducation-finance-api',region:REGION}));
-app.get('/market/fno',async(req,res)=>{try{const snap=await db.doc('publicData/fnoUniverse').get();if(!snap.exists)return res.status(503).json({error:'NSE F&O universe is not yet synced. The daily exchange-list job must run first.'});const d=snap.data()||{};res.set('Cache-Control','public, max-age=300, stale-while-revalidate=900').json({stocks:d.stocks||[],stockCount:d.stockCount||0,sectorCount:d.sectorCount||0,updatedAt:d.updatedAtIso||null,source:d.source||'NSE',stale:Boolean(d.stale),message:d.stale?'Showing last successfully synced NSE F&O universe.':''});}catch(e){console.error('F&O universe read failed',e);res.status(503).json({error:'F&O market watch data is temporarily unavailable.'});}});
-app.get('/home',async(req,res)=>{try{const ids=['marketTicker','metals','mandiStatus'],docs=await Promise.all(ids.map(id=>db.doc('publicData/'+id).get())),data={};docs.forEach((d,i)=>data[ids[i]]=d.exists?d.data():null);res.set('Cache-Control','public, max-age=30, stale-while-revalidate=120').json(data);}catch(e){res.status(503).json({error:'Dashboard data is temporarily unavailable.'});}});
+app.get('/market/fno',async(req,res)=>{try{const [universeSnap,quoteSnap]=await Promise.all([db.doc('publicData/fnoUniverse').get(),db.doc('publicData/fnoMarketSnapshot').get()]);if(!universeSnap.exists)return res.status(503).json({error:'NSE F&O universe is not yet synced.'});const u=universeSnap.data()||{},q=quoteSnap.exists?quoteSnap.data()||{}:{};const stocks=Array.isArray(q.stocks)?q.stocks:(u.stocks||[]).map(x=>({...x,price:null,changePercent:null}));res.set('Cache-Control','public, max-age=60, stale-while-revalidate=180').json({stocks,stockCount:stocks.length,universeCount:u.stockCount||0,sectorCount:u.sectorCount||0,topGainers:q.topGainers||[],topLosers:q.topLosers||[],fnoTopGainers:q.fnoTopGainers||[],fnoTopLosers:q.fnoTopLosers||[],updatedAt:q.updatedAt||u.updatedAtIso||null,provider:q.provider||'NSE universe only; quote feed not yet available',stale:Boolean(q.stale),message:quoteSnap.exists?'':'Stock universe is ready; quote feed has not completed its first refresh.'});}catch(e){console.error('F&O market read failed',e);res.status(503).json({error:'F&O market data is temporarily unavailable.'});}});app.get('/home',async(req,res)=>{try{const ids=['marketTicker','metals','mandiStatus'],docs=await Promise.all(ids.map(id=>db.doc('publicData/'+id).get())),data={};docs.forEach((d,i)=>data[ids[i]]=d.exists?d.data():null);res.set('Cache-Control','public, max-age=30, stale-while-revalidate=120').json(data);}catch(e){res.status(503).json({error:'Dashboard data is temporarily unavailable.'});}});
 app.get('/fuel',async(req,res)=>{const city=String(req.query.city||'').trim();if(!city||city.length>80)return res.status(400).json({error:'Enter a valid city.'});try{const s=await db.doc('fuelPrices/'+safeKey(city)).get();if(!s.exists)return res.status(404).json({error:'No fuel price has been entered for this city yet.'});res.set('Cache-Control','public, max-age=60').json(s.data());}catch(e){res.status(503).json({error:'Fuel prices are temporarily unavailable.'});}});
 app.get('/mandi/filters',async(req,res)=>{const {state='',district='',market=''}=req.query,type=!state?'state':!district?'district':!market?'market':'commodity';try{let q=db.collection('mandiLookups').where('type','==',type);if(state)q=q.where('state','==',String(state));if(district)q=q.where('district','==',String(district));if(market)q=q.where('market','==',String(market));const s=await q.limit(3000).get(),options=[...new Set(s.docs.map(d=>d.data().value).filter(Boolean))].sort();res.set('Cache-Control','public, max-age=300').json({options,count:options.length});}catch(e){res.status(503).json({error:'Mandi filters are temporarily unavailable.'});}});
 app.get('/mandi/rates',async(req,res)=>{const state=String(req.query.state||''),district=String(req.query.district||''),market=String(req.query.market||''),commodity=String(req.query.commodity||'');if(!state||!district||!market||!commodity)return res.status(400).json({error:'Select State, District, Market and Commodity.'});try{const s=await db.collection('mandiRates').where('state','==',state).where('district','==',district).where('market','==',market).where('commodity','==',commodity).orderBy('arrivalDateSort','desc').limit(30).get(),rows=s.docs.map(d=>d.data()).map(r=>({...r,minPerKg:r.minPrice/100,maxPerKg:r.maxPrice/100,modalPerKg:r.modalPrice/100}));res.set('Cache-Control','public, max-age=120').json({rows,label:'Wholesale mandi price'});}catch(e){res.status(503).json({error:'Mandi rates are temporarily unavailable.'});}});
@@ -305,6 +330,7 @@ app.post('/admin/fuel',async(req,res)=>{try{
  }catch(e){res.status(401).json({error:'Could not verify admin session.'});}});
 exports.api=onRequest({region:REGION,cors:false,maxInstances:5},app);
 exports.dailyFnoUniverseJob=onSchedule({schedule:'30 8 * * 1-5',timeZone:'Asia/Kolkata',region:REGION,retryCount:1},async()=>updateFnoUniverse());
+exports.fnoQuotesJob=onSchedule({schedule:'every 5 minutes',timeZone:'Asia/Kolkata',region:REGION,retryCount:1,timeoutSeconds:540,memory:'1GiB'},async()=>{if(isMarketWindow())await updateFnoQuotes();});
 exports.marketTickerJob=onSchedule({schedule:'every 1 minutes',timeZone:'Asia/Kolkata',region:REGION,retryCount:1},async()=>updateTicker());
 exports.dailyMetalsJob=onSchedule({schedule:'15 7 * * *',timeZone:'Asia/Kolkata',region:REGION,retryCount:1},async()=>updateMetals());
 exports.dailyMandiJob=onSchedule({schedule:'45 7 * * *',timeZone:'Asia/Kolkata',region:REGION,secrets:[DATA_GOV_IN_API_KEY],timeoutSeconds:540,memory:'1GiB',retryCount:1},async()=>updateMandi());
