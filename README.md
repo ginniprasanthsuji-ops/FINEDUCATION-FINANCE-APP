@@ -143,3 +143,13 @@ Before enabling production use in Firebase Console:
 5. Configure `ADMIN_UID` in the deployed Functions environment before using Staff/RM role assignment. Role changes are server-checked against this configured Admin UID and recorded in `securityEvents`; users must sign in again to refresh custom claims.
 
 The Customer profile screen currently saves the display name to Firebase Authentication only. A separate Firestore customer-profile collection is intentionally not exposed because the current Firestore rules deny all private client access. The API URL in `api-config.js` points to the Functions origin documented above; a source change does not deploy Functions or prove the live endpoint is healthy.
+
+
+## F&O Market Watch (implementation in progress)
+
+- The PWA includes a dedicated F&O Market Watch screen with All F&O, Gainers, Losers, F&O Gainers, F&O Losers, sector filter and search controls.
+- The Firebase API includes `GET /market/fno`, which serves the last successfully synced NSE F&O equity-underlying universe from `publicData/fnoUniverse`.
+- `dailyFnoUniverseJob` is scheduled for 08:30 Asia/Kolkata on weekdays and downloads NSE's permitted-lot CSV at `https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv`. It excludes index underlyings and keeps equity F&O stocks.
+- Sector labels are initially assigned from a maintained symbol map; unclassified symbols are explicitly labelled `Other / Sector review`, not guessed.
+- The F&O price feed, market-wide gainers/losers ranking, sector performance, data-provider licensing and QA are not complete yet. The screen must not be treated as live market data until those stages are implemented and deployed.
+- NSE's official Equity Derivatives Contract Information page publishes the permitted lot-size CSV: https://www.nseindia.com/static/products-services/equity-derivatives-contract-information.
