@@ -149,6 +149,8 @@ The Customer profile screen currently saves the display name to Firebase Authent
 
 - The PWA includes a dedicated F&O Market Watch screen with All F&O, Gainers, Losers, F&O Gainers, F&O Losers, sector filter and search controls.
 - The Firebase API includes `GET /market/fno`, which serves the last successfully synced NSE F&O equity-underlying universe from `publicData/fnoUniverse`.
+- An authenticated Admin can trigger the first/early universe sync with `POST /market/fno/sync` under the API base URL (full path: `/admin/market/fno/sync`). Send the existing Admin Firebase ID token as `Authorization: Bearer <ID_TOKEN>`. The endpoint rejects non-Admin users and does not enable or fetch market quotes.
+- After deployment, verify `GET /market/fno` returns `200` and a non-empty `stocks` array. Before the first successful sync it intentionally returns `503`; this is an uninitialized-data state, not a frontend quote error. The scheduled job then refreshes the universe on weekdays at 08:30 IST.
 - `dailyFnoUniverseJob` is scheduled for 08:30 Asia/Kolkata on weekdays and downloads NSE's permitted-lot CSV at `https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv`. It excludes index underlyings and keeps equity F&O stocks.
 - Sector labels are initially assigned from a maintained symbol map; unclassified symbols are explicitly labelled `Other / Sector review`, not guessed.
 - F&O quote polling is disabled by default and will run only when `FNO_QUOTES_ENABLED=true` is explicitly configured. The current Yahoo Finance chart adapter is unofficial and must not be enabled for public redistribution without confirming provider terms and obtaining appropriate market-data rights. A licensed feed adapter and market-wide (non-F&O) gainers/losers are still pending.
