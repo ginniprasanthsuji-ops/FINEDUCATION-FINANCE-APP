@@ -11,6 +11,7 @@
   <meta name="description" content="Explore financial products and partner services with FINEDUCATION FINANCE.">
 
   <style>
+    .fin-market-tool-link { display:inline-flex; align-items:center; justify-content:center; margin-top:10px; padding:11px 14px; border-radius:10px; background:#1769aa; color:#fff; font-weight:700; text-decoration:none; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -121,10 +122,37 @@
 <div class="fin-launcher-grid">
 <button type="button" class="fin-launcher-button" onclick="showSection('financial-calculators')"><span class="fin-launcher-icon" aria-hidden="true">🧮</span><span class="fin-launcher-label" data-i18n="homeCalc">ఫైనాన్షియల్ క్యాలిక్యులేటర్స్</span></button>
 <button type="button" class="fin-launcher-button" onclick="showSection('monthly-planner')"><span class="fin-launcher-icon" aria-hidden="true">📊</span><span class="fin-launcher-label" data-i18n="homePlanner">నెల బడ్జెట్ ప్లానర్</span></button>
-<a class="fin-launcher-button" href="https://www.nseindia.in/market-data/live-market-indices/heatmap" target="_blank" rel="noopener noreferrer" aria-label="Open official NSE Heat Map"><span class="fin-launcher-icon" aria-hidden="true">🗺️</span><span class="fin-launcher-label">NSE Heat Map</span></a>
+<button type="button" class="fin-launcher-button" onclick="showSection('nse-market-tools')"><span class="fin-launcher-icon" aria-hidden="true">🗺️</span><span class="fin-launcher-label">NSE Heat Map</span></button>
 <button type="button" class="fin-launcher-button" onclick="showSection('customer-services')"><span class="fin-launcher-icon" aria-hidden="true">💬</span><span class="fin-launcher-label" data-i18n="homeServices">Customer Services</span></button>
 <button type="button" class="fin-launcher-button" onclick="showSection('customer-login')"><span class="fin-launcher-icon" aria-hidden="true">🔐</span><span class="fin-launcher-label">Customer Login / కస్టమర్ లాగిన్</span></button>
 </div>
+</section>
+<section id="nse-market-tools" class="fin-screen-view">
+  <div class="fin-screen-heading">
+    <button type="button" class="fin-back-button" onclick="showSection('home')">← Home</button>
+    <h2>NSE Market Tools</h2>
+  </div>
+  <p class="notice">Choose an official NSE market-data page.</p>
+  <div class="grid">
+    <article class="card">
+      <div class="emoji" aria-hidden="true">📊</div>
+      <h3>1. Most Active Underlying</h3>
+      <p>View the most active underlying symbols in the derivatives market.</p>
+      <a class="fin-market-tool-link" href="https://www.nseindia.com/market-data/most-active-underlying" target="_blank" rel="noopener noreferrer">Open Most Active Underlying ↗</a>
+    </article>
+    <article class="card">
+      <div class="emoji" aria-hidden="true">🚀</div>
+      <h3>2. Top Gainers / Top Losers</h3>
+      <p>View the top gaining and losing stocks on NSE.</p>
+      <a class="fin-market-tool-link" href="https://www.nseindia.com/market-data/top-gainers-losers" target="_blank" rel="noopener noreferrer">Open Top Gainers / Losers ↗</a>
+    </article>
+    <article class="card">
+      <div class="emoji" aria-hidden="true">🗺️</div>
+      <h3>3. NSE Heat Map</h3>
+      <p>Open the official NSE market heat map.</p>
+      <a class="fin-market-tool-link" href="https://www.nseindia.in/market-data/live-market-indices/heatmap" target="_blank" rel="noopener noreferrer">Open NSE Heat Map ↗</a>
+    </article>
+  </div>
 </section>
 
 <section id="customer-services" class="fin-screen-view">
