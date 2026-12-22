@@ -11,6 +11,14 @@
   <meta name="description" content="Explore financial products and partner services with FINEDUCATION FINANCE.">
 
   <style>
+    .fin-nse-tools-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:16px 0 28px}
+    .fin-nse-tool-card{min-width:0;padding:18px;border:1px solid #dce6f0;border-radius:16px;background:#fff;box-shadow:0 5px 18px #173d650d}
+    .fin-nse-tool-card .emoji{height:auto!important;min-height:0!important;padding:0!important;margin:0 0 10px!important;background:none!important;font-size:34px!important;line-height:1.2!important}
+    .fin-nse-tool-card .emoji:after{display:none!important}
+    .fin-nse-tool-card h3{margin:0 0 8px!important;font-size:17px!important}
+    .fin-nse-tool-card p{min-height:0!important;margin:0 0 12px!important;font-size:13px;line-height:1.5;color:#5b6b80}
+    .fin-nse-tool-card .fin-market-tool-link{display:flex;width:100%;min-height:44px;align-items:center;justify-content:center;text-align:center;margin:0;padding:11px 14px;border-radius:10px;background:#1769aa;color:#fff;font-weight:700;text-decoration:none}
+    @media(min-width:700px){.fin-nse-tools-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.fin-nse-tool-card{padding:20px}}
     .fin-market-tool-link { display:inline-flex; align-items:center; justify-content:center; margin-top:10px; padding:11px 14px; border-radius:10px; background:#1769aa; color:#fff; font-weight:700; text-decoration:none; }
     * { box-sizing: border-box; }
     body {
@@ -133,20 +141,20 @@
     <h2>NSE Market Tools</h2>
   </div>
   <p class="notice">Choose an official NSE market-data page.</p>
-  <div class="grid">
-    <article class="card">
+  <div class="fin-nse-tools-grid">
+    <article class="fin-nse-tool-card">
       <div class="emoji" aria-hidden="true">📊</div>
       <h3>1. Most Active Underlying</h3>
       <p>View the most active underlying symbols in the derivatives market.</p>
       <a class="fin-market-tool-link" href="https://www.nseindia.in/market-data/most-active-underlying" target="_blank" rel="noopener noreferrer">Open Most Active Underlying ↗</a>
     </article>
-    <article class="card">
+    <article class="fin-nse-tool-card">
       <div class="emoji" aria-hidden="true">🚀</div>
       <h3>2. Top Gainers / Top Losers</h3>
       <p>View the top gaining and losing stocks on NSE.</p>
       <a class="fin-market-tool-link" href="https://www.nseindia.in/market-data/top-gainers-losers" target="_blank" rel="noopener noreferrer">Open Top Gainers / Losers ↗</a>
     </article>
-    <article class="card">
+    <article class="fin-nse-tool-card">
       <div class="emoji" aria-hidden="true">🗺️</div>
       <h3>3. NSE Heat Map</h3>
       <p>Open the official NSE market heat map.</p>
