@@ -211,10 +211,38 @@
 <button type="button" data-calc-tab="sip">SIP</button>
 <button type="button" data-calc-tab="emi">EMI</button>
 <button type="button" data-calc-tab="tax">Income Tax</button>
+<button type="button" data-calc-tab="position">Position Sizing</button>
 </div>
 <div id="calculator-detail" hidden>
 <button type="button" id="calculator-back" class="fin-back-button">← Back to calculators</button>
 
+    <div data-calc-panel="position" class="fin-calc-panel" hidden>
+      <div class="fin-calc-intro"><span class="fin-calc-kicker">TRADING RISK TOOL</span><h4>Position Sizing Calculator</h4><p>Calculate quantity from your account size, risk limit and stop-loss distance.</p></div>
+      <div class="fin-position-layout">
+        <div class="fin-position-inputs">
+          <div class="fin-position-field"><label for="posCapital">Trading capital (₹)</label><input id="posCapital" type="number" min="1" max="1000000000" step="1000" value="100000" inputmode="decimal"></div>
+          <div class="fin-position-field"><label for="posRisk">Risk per trade (%)</label><input id="posRisk" type="number" min="0.01" max="100" step="0.1" value="1" inputmode="decimal"><small>Maximum amount you are willing to lose if stop-loss is hit.</small></div>
+          <div class="fin-position-field"><label for="posDirection">Trade direction</label><select id="posDirection"><option value="long">Long / Buy</option><option value="short">Short / Sell</option></select></div>
+          <div class="fin-position-field"><label for="posEntry">Entry price (₹)</label><input id="posEntry" type="number" min="0.01" step="0.05" value="250" inputmode="decimal"></div>
+          <div class="fin-position-field"><label for="posStop">Stop-loss price (₹)</label><input id="posStop" type="number" min="0.01" step="0.05" value="240" inputmode="decimal"></div>
+          <div class="fin-position-field"><label for="posTarget">Target price (₹) <span>Optional</span></label><input id="posTarget" type="number" min="0" step="0.05" value="270" inputmode="decimal"></div>
+          <button type="button" id="posReset" class="fin-position-reset">Reset values</button>
+        </div>
+        <div class="fin-position-results">
+          <div class="fin-position-main-result"><span>Suggested quantity</span><strong id="posQuantity">100 shares</strong><small id="posSummary">Based on your 1% risk limit</small></div>
+          <div class="fin-position-metrics">
+            <div><span>Risk amount</span><strong id="posRiskAmount">₹1,000</strong></div>
+            <div><span>Position value</span><strong id="posValue">₹25,000</strong></div>
+            <div><span>Risk per share</span><strong id="posPerShare">₹10</strong></div>
+            <div><span>Actual trade risk</span><strong id="posActualRisk">₹1,000</strong></div>
+            <div><span>Reward : Risk</span><strong id="posRR">1 : 2.00</strong></div>
+            <div><span>Potential reward</span><strong id="posReward">₹2,000</strong></div>
+          </div>
+          <div class="fin-position-bar-wrap"><div class="fin-position-bar-label"><span>Capital at risk</span><strong id="posRiskPercent">1.00%</strong></div><div class="fin-position-bar"><span id="posRiskBar"></span></div><p id="posMessage" class="fin-position-message" role="status" aria-live="polite">Risk is within your selected limit.</p></div>
+        </div>
+      </div>
+      <p class="fin-footnote">Educational risk-management calculator only. Quantity is rounded down to whole shares and excludes brokerage, taxes, slippage, liquidity and gap risk. This is not a trade recommendation.</p>
+    </div>
     <div data-calc-panel="tax" class="fin-calc-panel" hidden><div class="fin-calc-intro"><h4>Income Tax Calculator</h4><p>Estimate income tax under the New Tax Regime for FY 2026–27.</p></div><div class="fin-input-card"><label for="taxSalary">Gross salary <span id="taxGrossLabel" class="fin-input-value">₹12,00,000 yearly</span></label><div class="fin-input-row"><input id="taxSalary" type="number" min="0" max="100000000" step="10000" value="1200000"><label class="fin-toggle"><input id="taxMonthly" type="checkbox"> Enter monthly salary</label></div><input id="taxSalaryRange" type="range" min="0" max="5000000" step="10000" value="1200000" aria-label="Gross annual salary slider"></div><div class="fin-result-grid"><div class="fin-result-card fin-result-highlight"><small>New Regime · Estimated yearly tax</small><strong id="taxNewValue">₹0</strong></div></div><div class="fin-regime-note"><strong>New Tax Regime calculation</strong><p id="taxNote">Simplified educational estimate. Verify with official sources.</p></div><p class="fin-footnote">Illustrative estimate for salaried individuals. Actual tax may vary based on income type, surcharge and applicable rules.</p></div>
     <div data-calc-panel="sip" class="fin-calc-panel" hidden>
       <div class="fin-calc-intro"><h4>SIP Calculator</h4><p>Estimate long-term growth with or without an annual step-up.</p></div>
