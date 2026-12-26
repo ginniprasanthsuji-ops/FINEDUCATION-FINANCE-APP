@@ -21,6 +21,16 @@ function calculateFd({principal,annualRate,years,compounding=4,seniorCitizen=fal
   const table=Array.from({length:term},(_,i)=>({year:i+1,value:Math.round(maturityAt(i+1)),interest:Math.round(maturityAt(i+1)-p)}));
   return {maturityAmount:Math.round(maturityAt(term)),interestEarned:Math.round(maturityAt(term)-p),fiveYear:Math.round(maturityAt(5)),tenYear:Math.round(maturityAt(10)),table};
 }
-const FinCalculators={TAX_CONFIG,slabTax,calculateIncomeTax,calculateSip,calculateEmi,calculateFd};
+function calculatePositionSize({capital,riskPercent,entryPrice,stopLoss,targetPrice=0,direction='long'}){
+  const account=Math.max(0,Number(capital)||0),riskPct=Math.max(0,Number(riskPercent)||0),entry=Number(entryPrice)||0,stop=Number(stopLoss)||0,target=Number(targetPrice)||0;
+  const side=direction==='short'?'short':'long',riskAmount=account*riskPct/100,perShare=Math.abs(entry-stop);
+  const validPrices=entry>0&&stop>0&&entry!==stop;
+  const stopValid=side==='long'?stop<entry:stop>entry;
+  const targetValid=target>0&&(side==='long'?target>entry:target<entry);
+  if(!account||!riskPct||!validPrices||!stopValid)return{valid:false,reason:!account?'Enter a trading capital greater than zero.':!riskPct?'Enter a risk percentage greater than zero.':!validPrices?'Entry and stop-loss prices must be positive and different.':side==='long'?'For a Long trade, stop-loss must be below entry price.':'For a Short trade, stop-loss must be above entry price.',quantity:0,riskAmount,perShare};
+  const quantity=Math.floor(riskAmount/perShare),positionValue=quantity*entry,actualRisk=quantity*perShare,rewardPerShare=targetValid?Math.abs(target-entry):0,potentialReward=quantity*rewardPerShare;
+  return{valid:true,quantity,riskAmount,perShare,positionValue,actualRisk,actualRiskPercent:account?actualRisk/account*100:0,rewardRisk:targetValid?rewardPerShare/perShare:null,potentialReward,targetValid,side};
+}
+const FinCalculators={TAX_CONFIG,slabTax,calculateIncomeTax,calculateSip,calculateEmi,calculateFd,calculatePositionSize};
 if(typeof module!=='undefined'&&module.exports)module.exports=FinCalculators;
 if(typeof globalThis!=='undefined')globalThis.FinCalculators=FinCalculators;
