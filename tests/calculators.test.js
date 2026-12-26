@@ -1,5 +1,5 @@
 'use strict';
-const test=require('node:test');const assert=require('node:assert/strict');const {calculateIncomeTax,calculateSip,calculateEmi,calculateFd,TAX_CONFIG}=require('../functions/calculators');
+const test=require('node:test');const assert=require('node:assert/strict');const {calculateIncomeTax,calculateSip,calculateEmi,calculateFd,calculatePositionSize,TAX_CONFIG}=require('../functions/calculators');
 test('New Regime standard deduction and rebate at threshold',()=>{const r=calculateIncomeTax(1275000);assert.equal(r.newRegime.taxableIncome,1200000);assert.equal(r.newRegime.total,0);});
 test('New Regime calculates tax without Old Regime comparison or deductions',()=>{const r=calculateIncomeTax(1800000);assert.equal(r.newRegime.taxableIncome,1725000);assert.ok(r.newRegime.total>0);assert.equal('oldNoSavings' in r,false);});
 test('SIP at zero return equals total contributions',()=>{const r=calculateSip({monthlyAmount:1000,annualReturn:0,years:2});assert.equal(r.invested,24000);assert.equal(r.futureValue,24000);assert.equal(r.wealthGained,0);});
@@ -9,3 +9,8 @@ test('EMI year-wise amortization closes balance',()=>{const r=calculateEmi({prin
 test('FD quarterly compounding and senior rate premium',()=>{const a=calculateFd({principal:500000,annualRate:7,years:5}),b=calculateFd({principal:500000,annualRate:7,years:5,seniorCitizen:true});assert.ok(a.maturityAmount>500000);assert.ok(b.maturityAmount>a.maturityAmount);assert.equal(a.table.length,5);});
 test('tax standard deduction and cess are centralized',()=>{assert.equal(TAX_CONFIG.cessRate,.04);assert.equal(TAX_CONFIG.standardDeduction,75000);});
 test('New Regime rebate keeps 12 lakh gross salary tax-free after standard deduction',()=>{const r=calculateIncomeTax(1200000);assert.equal(r.newRegime.taxableIncome,1125000);assert.equal(r.newRegime.total,0);});
+
+test('position sizing calculates whole-share quantity from fixed risk',()=>{const r=calculatePositionSize({capital:100000,riskPercent:1,entryPrice:250,stopLoss:240,targetPrice:270,direction:'long'});assert.equal(r.valid,true);assert.equal(r.quantity,100);assert.equal(r.positionValue,25000);assert.equal(r.actualRisk,1000);assert.equal(r.rewardRisk,2);});
+test('position sizing rounds quantity down and never exceeds risk budget',()=>{const r=calculatePositionSize({capital:50000,riskPercent:1,entryPrice:120,stopLoss:113.5,direction:'long'});assert.equal(r.quantity,76);assert.ok(r.actualRisk<=r.riskAmount);});
+test('position sizing validates stop direction for long and short trades',()=>{assert.equal(calculatePositionSize({capital:10000,riskPercent:1,entryPrice:100,stopLoss:105,direction:'long'}).valid,false);assert.equal(calculatePositionSize({capital:10000,riskPercent:1,entryPrice:100,stopLoss:105,direction:'short'}).valid,true);});
+test('position sizing handles risk budget below one share',()=>{const r=calculatePositionSize({capital:1000,riskPercent:.1,entryPrice:100,stopLoss:90});assert.equal(r.quantity,0);assert.equal(r.valid,true);});
