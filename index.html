@@ -20,36 +20,6 @@
     .fin-nse-tool-card .fin-market-tool-link{display:flex;width:100%;min-height:44px;align-items:center;justify-content:center;text-align:center;margin:0;padding:11px 14px;border-radius:10px;background:#1769aa;color:#fff;font-weight:700;text-decoration:none}
     @media(min-width:700px){.fin-nse-tools-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.fin-nse-tool-card{padding:20px}}
     .fin-market-tool-link { display:inline-flex; align-items:center; justify-content:center; margin-top:10px; padding:11px 14px; border-radius:10px; background:#1769aa; color:#fff; font-weight:700; text-decoration:none; }
-    .fin-truedata-section{margin-top:28px;padding-top:22px;border-top:1px solid #dce6f0}
-    .fin-truedata-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-    .fin-truedata-header h3{margin:0;font-size:20px;color:#102b50}
-    .fin-truedata-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:#e6f4f1;color:#0b6b5e;font-size:11px;font-weight:800;letter-spacing:.5px}
-    .fin-truedata-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:14px 0 22px}
-    .fin-truedata-card{display:flex;flex-direction:column;min-width:0;padding:18px;border:1px solid #dce6f0;border-radius:16px;background:#fff;box-shadow:0 5px 18px #173d650d;transition:border-color .18s ease,box-shadow .18s ease}
-    .fin-truedata-card.is-active{border-color:#0e7a6d;box-shadow:0 6px 22px #0e7a6d22}
-    .fin-truedata-card .emoji{height:auto!important;min-height:0!important;padding:0!important;margin:0 0 8px!important;background:none!important;font-size:32px!important;line-height:1.2!important}
-    .fin-truedata-card h4{margin:0 0 6px;font-size:17px;color:#102b50}
-    .fin-truedata-card p{flex:1 1 auto;min-height:0!important;margin:0 0 14px!important;font-size:13px;line-height:1.5;color:#5b6b80}
-    .fin-truedata-actions{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch}
-    .fin-truedata-open-btn{margin:0!important;min-height:44px;padding:10px 14px!important;border-radius:10px!important;background:#0e7a6d!important;color:#fff!important;font-size:14px;font-weight:700;text-align:center}
-    .fin-truedata-open-btn:hover{background:#0b6358!important}
-    .fin-truedata-ext-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 13px;border:1px solid #c7d7e6;border-radius:10px;background:#f4f8fc;color:#174b7b;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
-    .fin-truedata-ext-link:hover{background:#e7f0fa}
-    @media(min-width:640px){.fin-truedata-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
-    @media(min-width:920px){.fin-truedata-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-    .fin-truedata-viewer{margin-top:18px;border:1px solid #cbd9e8;border-radius:18px;background:#fff;box-shadow:0 10px 30px #102b5016;overflow:hidden}
-    .fin-truedata-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:#102b50;color:#fff}
-    .fin-truedata-toolbar-title{display:flex;align-items:center;gap:8px;min-width:0}
-    .fin-truedata-toolbar-title strong{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .fin-truedata-toolbar-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-    .fin-truedata-tool-btn{margin:0!important;min-height:38px;padding:8px 12px!important;border-radius:9px!important;background:#1c4373!important;color:#fff!important;font-size:13px!important;font-weight:700}
-    .fin-truedata-tool-btn.is-fallback{display:inline-flex;align-items:center;justify-content:center;background:#0e7a6d!important;text-decoration:none}
-    .fin-truedata-tool-btn.is-close{background:#9b2c2c!important}
-    .fin-truedata-switcher{display:flex;flex-wrap:nowrap;gap:8px;padding:10px 14px;background:#f4f8fc;border-bottom:1px solid #dce6f0;overflow-x:auto}
-    .fin-truedata-pill{margin:0!important;flex:0 0 auto;min-height:36px;padding:7px 12px!important;border:1px solid #cbd9e8!important;border-radius:999px!important;background:#fff!important;color:#173d65!important;font-size:12px!important;font-weight:700;white-space:nowrap}
-    .fin-truedata-pill.is-active{background:#0e7a6d!important;border-color:#0e7a6d!important;color:#fff!important}
-    .fin-truedata-status{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;background:#fffbeb;border-bottom:1px solid #f3e2a9;color:#664d03;font-size:12px;line-height:1.45}
-    .fin-truedata-frame{display:block;width:100%;height:clamp(460px,70vh,760px);border:0;background:#fff}
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -160,7 +130,7 @@
 <div class="fin-launcher-grid">
 <button type="button" class="fin-launcher-button" onclick="showSection('financial-calculators')"><span class="fin-launcher-icon" aria-hidden="true">🧮</span><span class="fin-launcher-label" data-i18n="homeCalc">ఫైనాన్షియల్ క్యాలిక్యులేటర్స్</span></button>
 <button type="button" class="fin-launcher-button" onclick="showSection('monthly-planner')"><span class="fin-launcher-icon" aria-hidden="true">📊</span><span class="fin-launcher-label" data-i18n="homePlanner">నెల బడ్జెట్ ప్లానర్</span></button>
-<button type="button" class="fin-launcher-button" onclick="showSection('nse-market-tools')"><span class="fin-launcher-icon" aria-hidden="true">🗺️</span><span class="fin-launcher-label">NSE Heat Map &amp; TrueData</span></button>
+<button type="button" class="fin-launcher-button" onclick="showSection('nse-market-tools')"><span class="fin-launcher-icon" aria-hidden="true">🗺️</span><span class="fin-launcher-label">NSE Heat Map</span></button>
 <button type="button" class="fin-launcher-button" onclick="showSection('customer-services')"><span class="fin-launcher-icon" aria-hidden="true">💬</span><span class="fin-launcher-label" data-i18n="homeServices">Customer Services</span></button>
 <button type="button" class="fin-launcher-button" onclick="showSection('customer-login')"><span class="fin-launcher-icon" aria-hidden="true">🔐</span><span class="fin-launcher-label">Customer Login / కస్టమర్ లాగిన్</span></button>
 </div>
@@ -168,9 +138,9 @@
 <section id="nse-market-tools" class="fin-screen-view">
   <div class="fin-screen-heading">
     <button type="button" class="fin-back-button" onclick="showSection('home')">← Home</button>
-    <h2>NSE Market Tools &amp; TrueData</h2>
+    <h2>NSE Market Tools</h2>
   </div>
-  <p class="notice">Choose an official NSE market-data page or open TrueData portals below.</p>
+  <p class="notice">Choose an official NSE market-data page.</p>
   <div class="fin-nse-tools-grid">
     <article class="fin-nse-tool-card">
       <div class="emoji" aria-hidden="true">📊</div>
@@ -190,91 +160,6 @@
       <p>Open the official NSE market heat map.</p>
       <a class="fin-market-tool-link" href="https://www.nseindia.in/market-data/live-market-indices/heatmap" target="_blank" rel="noopener noreferrer">Open NSE Heat Map ↗</a>
     </article>
-  </div>
-
-  <div class="fin-truedata-section" aria-labelledby="fin-truedata-heading">
-    <div class="fin-truedata-header">
-      <h3 id="fin-truedata-heading">TrueData Market Data &amp; Workspace</h3>
-      <span class="fin-truedata-badge">TRUEDATA.IN</span>
-    </div>
-    <p class="notice">Tap <strong>Open in App</strong> to load inside the embedded viewer, or tap <strong>Open ↗</strong> to launch directly in a new browser tab.</p>
-
-    <div class="fin-truedata-grid">
-      <article class="fin-truedata-card" data-truedata-card="https://www.truedata.in/">
-        <div class="emoji" aria-hidden="true">🌐</div>
-        <h4>1. TrueData Website</h4>
-        <p>Official TrueData portal for authorized real-time NSE, BSE &amp; MCX market data, APIs and Velocity feeds.</p>
-        <div class="fin-truedata-actions">
-          <button type="button" class="fin-truedata-open-btn" data-truedata-open="https://www.truedata.in/" data-truedata-title="TrueData Website">Open in App</button>
-          <a class="fin-truedata-ext-link" href="https://www.truedata.in/" target="_blank" rel="noopener noreferrer" aria-label="Open TrueData Website in new tab">Open ↗</a>
-        </div>
-      </article>
-
-      <article class="fin-truedata-card" data-truedata-card="https://wealth.truedata.in/">
-        <div class="emoji" aria-hidden="true">🏛️</div>
-        <h4>2. TrueWealth Portal</h4>
-        <p>Explore Indian stock market data, mutual fund NAVs, company financials, shareholding &amp; corporate announcements.</p>
-        <div class="fin-truedata-actions">
-          <button type="button" class="fin-truedata-open-btn" data-truedata-open="https://wealth.truedata.in/" data-truedata-title="TrueWealth Portal">Open in App</button>
-          <a class="fin-truedata-ext-link" href="https://wealth.truedata.in/" target="_blank" rel="noopener noreferrer" aria-label="Open TrueWealth Portal in new tab">Open ↗</a>
-        </div>
-      </article>
-
-      <article class="fin-truedata-card" data-truedata-card="https://www.truedata.in/workspace/signalx">
-        <div class="emoji" aria-hidden="true">📈</div>
-        <h4>3. SignalX Charts</h4>
-        <p>Professional real-time trading charts for NSE, BSE &amp; MCX with full option chains, OI and market overlays.</p>
-        <div class="fin-truedata-actions">
-          <button type="button" class="fin-truedata-open-btn" data-truedata-open="https://www.truedata.in/workspace/signalx" data-truedata-title="TrueData SignalX">Open in App</button>
-          <a class="fin-truedata-ext-link" href="https://www.truedata.in/workspace/signalx" target="_blank" rel="noopener noreferrer" aria-label="Open SignalX Charts in new tab">Open ↗</a>
-        </div>
-      </article>
-
-      <article class="fin-truedata-card" data-truedata-card="https://www.truedata.in/workspace/sheets">
-        <div class="emoji" aria-hidden="true">📑</div>
-        <h4>4. TrueData Sheets</h4>
-        <p>Live streaming LTP, open interest and option chains in real-time web spreadsheets with formulas.</p>
-        <div class="fin-truedata-actions">
-          <button type="button" class="fin-truedata-open-btn" data-truedata-open="https://www.truedata.in/workspace/sheets" data-truedata-title="TrueData Sheets">Open in App</button>
-          <a class="fin-truedata-ext-link" href="https://www.truedata.in/workspace/sheets" target="_blank" rel="noopener noreferrer" aria-label="Open TrueData Sheets in new tab">Open ↗</a>
-        </div>
-      </article>
-
-      <article class="fin-truedata-card" data-truedata-card="https://options-decoder.truedata.in/">
-        <div class="emoji" aria-hidden="true">🎯</div>
-        <h4>5. Options Decoder</h4>
-        <p>Live option chain analysis, multi-strike OI buildup, Max Pain and IV analytics for derivatives traders.</p>
-        <div class="fin-truedata-actions">
-          <button type="button" class="fin-truedata-open-btn" data-truedata-open="https://options-decoder.truedata.in/" data-truedata-title="TrueData Options Decoder">Open in App</button>
-          <a class="fin-truedata-ext-link" href="https://options-decoder.truedata.in/" target="_blank" rel="noopener noreferrer" aria-label="Open Options Decoder in new tab">Open ↗</a>
-        </div>
-      </article>
-    </div>
-
-    <div id="fin-truedata-viewer" class="fin-truedata-viewer" hidden>
-      <div class="fin-truedata-toolbar">
-        <div class="fin-truedata-toolbar-title">
-          <span aria-hidden="true">🌐</span>
-          <strong id="fin-truedata-viewer-title">TrueData Website</strong>
-        </div>
-        <div class="fin-truedata-toolbar-actions">
-          <button type="button" id="fin-truedata-reload" class="fin-truedata-tool-btn">↻ Reload</button>
-          <a id="fin-truedata-fallback-link" class="fin-truedata-tool-btn is-fallback" href="https://www.truedata.in/" target="_blank" rel="noopener noreferrer">Open in New Tab ↗</a>
-          <button type="button" id="fin-truedata-close" class="fin-truedata-tool-btn is-close">✕ Close</button>
-        </div>
-      </div>
-      <div class="fin-truedata-switcher" role="tablist" aria-label="Switch TrueData portal">
-        <button type="button" class="fin-truedata-pill" data-truedata-open="https://www.truedata.in/" data-truedata-title="TrueData Website">TrueData</button>
-        <button type="button" class="fin-truedata-pill" data-truedata-open="https://wealth.truedata.in/" data-truedata-title="TrueWealth Portal">TrueWealth</button>
-        <button type="button" class="fin-truedata-pill" data-truedata-open="https://www.truedata.in/workspace/signalx" data-truedata-title="TrueData SignalX">SignalX</button>
-        <button type="button" class="fin-truedata-pill" data-truedata-open="https://www.truedata.in/workspace/sheets" data-truedata-title="TrueData Sheets">Sheets</button>
-        <button type="button" class="fin-truedata-pill" data-truedata-open="https://options-decoder.truedata.in/" data-truedata-title="TrueData Options Decoder">Options Decoder</button>
-      </div>
-      <div id="fin-truedata-status" class="fin-truedata-status" role="status" aria-live="polite">
-        <span>If the page stays blank because TrueData blocks embedded frames, tap <strong>Open in New Tab ↗</strong> above.</span>
-      </div>
-      <iframe id="fin-truedata-frame" class="fin-truedata-frame" title="TrueData Portal Viewer" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allow="fullscreen"></iframe>
-    </div>
   </div>
 </section>
 
@@ -1352,90 +1237,5 @@ if ("serviceWorker" in navigator) {
 <script src="./monthly-planner.js" defer></script>
 <script src="./customer-services.js?v=7" defer></script>
 <script src="./language.js?v=9" defer></script>
-<script>
-(() => {
-  "use strict";
-  const ALLOWED_URLS = new Set([
-    "https://www.truedata.in/",
-    "https://wealth.truedata.in/",
-    "https://www.truedata.in/workspace/signalx",
-    "https://www.truedata.in/workspace/sheets",
-    "https://options-decoder.truedata.in/"
-  ]);
-
-  const viewer = document.getElementById("fin-truedata-viewer");
-  const frame = document.getElementById("fin-truedata-frame");
-  const titleEl = document.getElementById("fin-truedata-viewer-title");
-  const fallbackLink = document.getElementById("fin-truedata-fallback-link");
-  const statusEl = document.getElementById("fin-truedata-status");
-  const reloadBtn = document.getElementById("fin-truedata-reload");
-  const closeBtn = document.getElementById("fin-truedata-close");
-  if (!viewer || !frame || !titleEl || !fallbackLink || !statusEl) return;
-
-  let activeUrl = "";
-  let activeTitle = "TrueData Website";
-
-  function setStatus(html) {
-    statusEl.innerHTML = html;
-  }
-
-  function updateActiveIndicators(url) {
-    document.querySelectorAll("[data-truedata-card]").forEach((card) => {
-      card.classList.toggle("is-active", card.dataset.truedataCard === url);
-    });
-    document.querySelectorAll(".fin-truedata-pill").forEach((pill) => {
-      const isActive = pill.dataset.truedataOpen === url;
-      pill.classList.toggle("is-active", isActive);
-      pill.setAttribute("aria-selected", String(isActive));
-    });
-  }
-
-  function openTrueDataPortal(url, title) {
-    if (!ALLOWED_URLS.has(url)) return;
-    activeUrl = url;
-    activeTitle = title || "TrueData";
-    titleEl.textContent = activeTitle;
-    fallbackLink.href = activeUrl;
-    updateActiveIndicators(activeUrl);
-    viewer.hidden = false;
-    setStatus(
-      "<span>Loading <strong>" +
-      activeTitle.replace(/[<>&"]/g, "") +
-      "</strong> inside the app… If it stays blank due to site security settings, tap <strong>Open in New Tab ↗</strong> above.</span>"
-    );
-    frame.src = activeUrl;
-    viewer.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
-
-  frame.addEventListener("load", () => {
-    if (!activeUrl || viewer.hidden) return;
-    setStatus(
-      "<span>Showing <strong>" +
-      activeTitle.replace(/[<>&"]/g, "") +
-      "</strong>. If the frame appears blank or blocked by browser security, tap <strong>Open in New Tab ↗</strong> above.</span>"
-    );
-  });
-
-  document.addEventListener("click", (event) => {
-    const trigger = event.target.closest("[data-truedata-open]");
-    if (!trigger) return;
-    event.preventDefault();
-    openTrueDataPortal(trigger.dataset.truedataOpen, trigger.dataset.truedataTitle);
-  });
-
-  reloadBtn?.addEventListener("click", () => {
-    if (!activeUrl) return;
-    setStatus("<span>Reloading portal…</span>");
-    frame.src = activeUrl;
-  });
-
-  closeBtn?.addEventListener("click", () => {
-    viewer.hidden = true;
-    activeUrl = "";
-    frame.src = "about:blank";
-    updateActiveIndicators("");
-  });
-})();
-</script>
 </body>
 </html>
